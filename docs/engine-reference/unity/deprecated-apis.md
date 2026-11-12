@@ -154,3 +154,28 @@ rootVisualElement.Q<Label>("score-label").text = "Score: 100";
 **Sources:**
 - https://docs.unity3d.com/6000.0/Documentation/Manual/deprecated-features.html
 - https://docs.unity3d.com/Packages/com.unity.inputsystem@1.11/manual/Migration.html
+
+---
+
+## 6.3 LTS → 6.6
+
+**Added:** 2026-11-12. Sources: upgrade guides 6.4/6.5/6.6 (URLs in `breaking-changes.md` § 6.3 LTS → 6.6).
+
+| Deprecated / removed | Use instead | Since |
+|---|---|---|
+| `GetInstanceID()` / `InstanceID` APIs | `GetEntityId()` / `EntityId` (8 bytes) | 6.5 (error) |
+| `GameObject.rigidbody` / `.renderer` / `.collider` / `.camera` …, `AddComponent(string)` | `GetComponent<T>()`, `AddComponent<T>()` | 6.5 (removed) |
+| `Entities.ForEach`, `Job.WithCode`, `IAspect` | `IJobEntity` + `SystemAPI.Query`, `IJob`, `EntityQuery` | 6.5 (removed) |
+| `ModelImporter.optimizeMesh`, `normalImportMode`, `isFileScaleUsed`, `resampleRotations`, `splitTangentsAcrossSeams` | `optimizeMeshPolygons`/`optimizeMeshVertices`, `importNormals`, `useFileScale`, `resampleCurves`, `importTangents` | 6.5 (error) |
+| Built-In Render Pipeline | URP | 6.5 (deprecated) |
+| URP Compatibility Mode, `URP_COMPATIBILITY_MODE` | Render Graph API | 6.4 (removed) |
+| `IVolume` | `VolumeGizmoDrawer` | 6.4 (removed) |
+| `#if DEVELOPMENT_BUILD` | `UNITY_ENABLE_CHECKS` / `UNITY_INCLUDE_INSTRUMENTATION` / `Debug.isDebugBuild` | 6.6 (warning; removed 6.8) |
+| `#if UNITY_64` | runtime `IntPtr.Size` | 6.6 (warning; removed 6.8) |
+| `BuildOptions.ForceEnableAssertions` | `PlayerSettings.SetManagedCodeVariant(..., ManagedCodeVariant.Checked)` | 6.6 |
+| Dynamic batching | SRP Batcher / GPU Resident Drawer / instancing | 6.6 (obsolete) |
+| UXML Factory/Traits | `[UxmlElement]`, `[UxmlAttribute]` | 6.6 (removed) |
+| `UIToolkitInputConfiguration.SetRuntimeInputBackend` | delete the call | 6.6 (compile error) |
+| `DebugState`, `DebugState<T>`, legacy `DebugUIDrawer` | `ISerializedDebugDisplaySettings`, `DebugUI.Widget.Create()` | 6.6 (compile error) |
+| Cinemachine 2 | Cinemachine 3 (core package) | 6.6 |
+| Progressive CPU Lightmapper | Progressive GPU Lightmapper / Unity Compute Light Baker | 6.6 (deprecated) |

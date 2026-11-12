@@ -373,3 +373,19 @@ Debug.Log($"Player {playerName} scored {score} points");
 - https://docs.unity3d.com/6000.0/Documentation/Manual/BestPracticeGuides.html
 - https://docs.unity3d.com/Packages/com.unity.entities@1.3/manual/index.html
 - https://docs.unity3d.com/Packages/com.unity.inputsystem@1.11/manual/index.html
+
+---
+
+## 6.3 LTS → 6.6 (project guidance for VECTOR DUEL)
+
+**Added:** 2026-11-12. Facts are from the sources in `breaking-changes.md` § 6.3 LTS → 6.6; the last bullet is a project decision, labelled as such.
+
+- **Render pipeline: URP only.** Built-In RP is deprecated (6.5); custom passes use Render Graph (URP Compatibility Mode removed in 6.4).
+- **Draw calls:** dynamic batching is gone (6.6) — rely on SRP Batcher / GPU Resident Drawer / GPU instancing (300 draw-call Web budget).
+- **Web graphics:** keep WebGL 2 as fallback and opt into WebGPU above it (6.6). Do not rely on WebAssembly64 — Safari does not support it.
+- **Cameras:** use Cinemachine **3** APIs for the multi-view camera system (tank / overview / X·Y·Z / free).
+- **Diagnostics:** never write `#if DEVELOPMENT_BUILD`; use `UNITY_ENABLE_CHECKS` / `UNITY_INCLUDE_INSTRUMENTATION`; set Managed Code Variant per platform (Checked while developing, Release for shipping).
+- **Object identity:** `EntityId` (8 bytes), never `int` instance IDs.
+- **Data:** `[SerializeField] Dictionary<TKey,TValue>` is native in 6.6 — usable for character/weapon tables.
+- **UI Toolkit custom controls:** `[UxmlElement]` / `[UxmlAttribute]` only.
+- *(Project decision, not from Unity docs)* Ballistics, wind, tornado, amplifier, damage and turn-delay rules live in an engine-independent pure C# assembly with deterministic fixed-step math, so server and client agree and an engine swap stays possible. PhysX is not used for projectile flight.

@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Engine Version** | Unity 6.3 LTS |
-| **Installed at pin time** | NOT DETERMINED — `/setup-engine` §3 probes the installed editor and records the result here. |
-| **Release Date** | December 2025 |
+| **Engine Version** | Unity 6.6 (6000.6.4f1) — Supported release (not LTS) |
+| **Installed at pin time** | 6000.6.4f1 — Unity Hub editor folder `/Applications/Unity/Hub/Editor/6000.6.4f1` found on the developer's Mac (2026-11-12); `-version` not executed (probe ran from a Linux VM that cannot run the macOS editor) |
+| **Release Date** | 6.6: editor 6000.6.0f1 Aug 31, 2026, announced Sep 1, 2026 (6.3 LTS: December 2025) |
 | **Latest editor on the pinned line** | 6000.3.26f1 (Oct 8, 2026) |
-| **Project Pinned** | 2026-02-13 |
-| **Last Docs Verified** | 2026-10-17 (release timeline, newer releases, latest 6.3 LTS editor); 2026-02-13 (rest of directory) |
+| **Project Pinned** | 2026-11-12 (ggShooting / VECTOR DUEL — re-pinned from template default 6.3 LTS) |
+| **Last Docs Verified** | 2026-11-12 (upgrade guides 6.4, 6.5, 6.6; support page; 6.6 announcement); 2026-10-17 (release timeline); 2026-02-13 (rest of directory) |
 | **LLM Knowledge Cutoff** | May 2025 |
 
 ## Knowledge Gap Warning
@@ -33,7 +33,20 @@ version-qualified claim** — `NOT DETERMINED` means the gap is unknown, not abs
 | 6.2 | Aug 2025 | MEDIUM | Supported Update release: Unity AI (beta) in the Editor, Mesh LOD, World Space UI for UI Toolkit, Graph Toolkit, Android XR hand mesh |
 | 6.3 LTS | Dec 2025 | HIGH | First LTS since 6.0 (two years of support): Platform Toolkit, Nintendo Switch 2 support, Android XR, desktop screen reader support, Shader Build Settings |
 
-## Newer Releases After the Pin (6.4 to 6.7)
+## Pin Decision (2026-11-12)
+
+This project pins **Unity 6.6 (6000.6.4f1)**, the installed editor, instead of 6.3 LTS:
+web-first release (6.6 makes WebGPU production-ready for Web builds and adds Progressive
+Asset Loading), new production (Unity recommends Supported/Update releases for new
+productions — https://unity.com/releases/unity-6/support), and the editor is already
+installed. **Planned:** move to the 6.7 LTS when it ships, before release lock.
+6.6 is supported "until the next release - in this case 6.7 - arrives"
+(https://discussions.unity.com/t/unity-6-6-is-now-available/1735357).
+
+Breaking changes 6.3 → 6.6 are appended to `breaking-changes.md`, `deprecated-apis.md`
+and `current-best-practices.md` under `## 6.3 LTS → 6.6`.
+
+## Releases After 6.3 LTS (6.4 to 6.7) — historical table, now covers the pin
 
 **The pin does not change: it stays Unity 6.3 LTS, the newest LTS.** These are
 Supported Update releases that shipped after it. Nothing else in this directory
