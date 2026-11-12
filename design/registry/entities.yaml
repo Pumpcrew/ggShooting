@@ -54,7 +54,7 @@
 #   in any other shape is reported as unsupported layout, with its number.
 
 version: 1
-last_updated: ""
+last_updated: "2026-11-12"
 
 # ─── ENTITIES ────────────────────────────────────────────────────────────────
 # Named game-world objects: enemies, NPCs, characters, factions, bosses.
@@ -123,7 +123,36 @@ items: []
 #   output_range[min, max], added
 # Optional: expression (the actual formula), notes
 
-formulas: []
+formulas:
+  - name: max_hp_per_participant
+    status: active
+    source: design/gdd/match-setup-roster.md
+    referenced_by:
+      - design/gdd/match-setup-roster.md
+      - design/gdd/deterministic-simulation-core.md
+      - design/gdd/character-weapon-archetypes.md
+      - design/gdd/damage-health-elimination.md
+    variables:
+      - participant_count
+      - hp_bp
+    output_range: [531, 2875]
+    expression: "floor(5000 * hp_bp / (participant_count * 10000))"
+    notes: "Integer HP (core Rule 14). hp_bp = frame class 8500/10000/11500 (character-weapon-archetypes Rule 4). Standard N 2..8: 2500, 1250, 833, 625."
+    added: 2026-11-12
+    revised: "2026-11-12"
+  - name: rng_stream_seed
+    status: active
+    source: design/gdd/deterministic-simulation-core.md
+    referenced_by:
+      - design/gdd/deterministic-simulation-core.md
+    variables:
+      - match_seed
+      - stream_index
+    output_range: [0, 18446744073709551615]
+    expression: "PCG32 seeded with SplitMix64(match_seed + (2k+1)*GAMMA), SplitMix64(match_seed + (2k+2)*GAMMA); k=0 match stream, k=1+participant private"
+    notes: "F3/F4. Any GDD drawing randomness uses these streams and declares its draw order."
+    added: 2026-11-12
+    revised: ""
 
 # Example:
 #
@@ -156,7 +185,291 @@ formulas: []
 #
 # Required fields: name, status, source, referenced_by, value, unit, added
 
-constants: []
+  - name: damage_scale
+    status: active
+    source: design/gdd/match-setup-roster.md
+    referenced_by:
+      - design/gdd/match-setup-roster.md
+    variables:
+      - participant_count
+    output_range: [2.5, 10]
+    expression: "20 / participant_count"
+    notes: "Multiplier on weapon base damage; integer rounding owned by Damage, Health & Elimination. Keeps hits-to-eliminate constant across modes."
+    added: 2026-11-12
+    revised: ""
+  - name: turn_limit
+    status: active
+    source: design/gdd/match-setup-roster.md
+    referenced_by:
+      - design/gdd/match-setup-roster.md
+      - design/gdd/deterministic-simulation-core.md
+    variables:
+      - participant_count
+    output_range: [50, 110]
+    expression: "50 + 10 * (participant_count - 2)"
+    notes: "Turns completed before team-HP-total decision (core Rule 8: limit N = N turns completed)."
+    added: 2026-11-12
+    revised: ""
+constants:
+  - name: min_soil_depth_m
+    status: active
+    source: design/gdd/arena-level.md
+    value: 8
+    unit: m above bedrock
+    referenced_by: [design/gdd/destructible-terrain.md]
+    added: 2026-11-12
+    revised: ""
+  - name: arena_max_height_m
+    status: active
+    source: design/gdd/arena-level.md
+    value: 60
+    unit: m
+    referenced_by: [design/gdd/destructible-terrain.md]
+    added: 2026-11-12
+    revised: ""
+  - name: range_max_flat_m
+    status: active
+    source: design/gdd/arena-level.md
+    value: 180
+    unit: m (power 100, 45 deg, G 20)
+    referenced_by: [design/gdd/ballistics.md]
+    added: 2026-11-12
+    revised: ""
+  - name: gauge_per_hp_ratio
+    status: active
+    source: design/gdd/special-gauge.md
+    value: 12000
+    unit: gauge 0.01-units per 100% of target max HP
+    referenced_by: [design/gdd/game-concept.md]
+    added: 2026-11-12
+    revised: ""
+  - name: low_hp_gauge_boost
+    status: active
+    source: design/gdd/special-gauge.md
+    value: "hp <= 30% -> x1.5 (15000 bp)"
+    unit: multiplier
+    referenced_by: []
+    added: 2026-11-12
+    revised: ""
+  - name: defense_cue_lead_ms
+    status: active
+    source: design/gdd/defense-timing-judgement.md
+    value: 1200
+    unit: ms
+    referenced_by: []
+    added: 2026-11-12
+    revised: ""
+  - name: defense_windows_ms
+    status: active
+    source: design/gdd/defense-timing-judgement.md
+    value: "perfect 70 / great 160"
+    unit: ms (half-width)
+    referenced_by: [design/gdd/damage-health-elimination.md, design/gdd/game-concept.md]
+    added: 2026-11-12
+    revised: ""
+  - name: defense_grace_ms
+    status: active
+    source: design/gdd/defense-timing-judgement.md
+    value: 2000
+    unit: ms
+    referenced_by: [design/gdd/deterministic-simulation-core.md]
+    added: 2026-11-12
+    revised: ""
+  - name: max_climb_deg
+    status: active
+    source: design/gdd/tank-movement.md
+    value: 40
+    unit: deg
+    referenced_by: []
+    added: 2026-11-12
+    revised: ""
+  - name: cliff_drop_m
+    status: active
+    source: design/gdd/tank-movement.md
+    value: 1.0
+    unit: m per tick
+    referenced_by: []
+    added: 2026-11-12
+    revised: ""
+  - name: min_tank_gap_move_m
+    status: active
+    source: design/gdd/tank-movement.md
+    value: 10
+    unit: m
+    referenced_by: [design/gdd/game-concept.md]
+    added: 2026-11-12
+    revised: ""
+  - name: charge_rate
+    status: active
+    source: design/gdd/aiming.md
+    value: 40
+    unit: power per second
+    referenced_by: []
+    added: 2026-11-12
+    revised: ""
+  - name: guide_ticks
+    status: active
+    source: design/gdd/aiming.md
+    value: "assist 90 / competitive 36"
+    unit: ticks
+    referenced_by: [design/gdd/ballistics.md]
+    added: 2026-11-12
+    revised: ""
+  - name: frame_hp_bp
+    status: active
+    source: design/gdd/character-weapon-archetypes.md
+    value: "light 8500 / standard 10000 / heavy 11500"
+    unit: basis points
+    referenced_by: [design/gdd/match-setup-roster.md]
+    added: 2026-11-12
+    revised: ""
+  - name: frame_move_m
+    status: active
+    source: design/gdd/character-weapon-archetypes.md
+    value: "light 24 / standard 20 / heavy 16"
+    unit: m per turn
+    referenced_by: []
+    added: 2026-11-12
+    revised: ""
+  - name: sat_beam_delay_s
+    status: active
+    source: design/gdd/character-weapon-archetypes.md
+    value: 1.0
+    unit: s after beacon impact
+    referenced_by: [design/gdd/deterministic-simulation-core.md]
+    added: 2026-11-12
+    revised: ""
+  - name: inner_full_damage_m
+    status: active
+    source: design/gdd/damage-health-elimination.md
+    value: 2.0
+    unit: m
+    referenced_by: []
+    added: 2026-11-12
+    revised: ""
+  - name: splash_edge_falloff_bp
+    status: active
+    source: design/gdd/damage-health-elimination.md
+    value: 5000
+    unit: basis points
+    referenced_by: []
+    added: 2026-11-12
+    revised: ""
+  - name: wind_acc_per_level
+    status: active
+    source: design/gdd/field-effects.md
+    value: 0.6
+    unit: m/s² per level
+    referenced_by: [design/gdd/ballistics.md]
+    added: 2026-11-12
+    revised: ""
+  - name: wind_change_bp
+    status: active
+    source: design/gdd/field-effects.md
+    value: 4500
+    unit: basis points
+    referenced_by: [design/gdd/ballistics.md]
+    added: 2026-11-12
+    revised: ""
+  - name: tornado_turn_deg_per_tick
+    status: active
+    source: design/gdd/field-effects.md
+    value: 3
+    unit: deg per tick
+    referenced_by: [design/gdd/ballistics.md]
+    added: 2026-11-12
+    revised: ""
+  - name: tornado_max_turn_deg
+    status: active
+    source: design/gdd/field-effects.md
+    value: 120
+    unit: deg per projectile
+    referenced_by: [design/gdd/ballistics.md]
+    added: 2026-11-12
+    revised: ""
+  - name: amp_damage_mul
+    status: active
+    source: design/gdd/field-effects.md
+    value: 1.5
+    unit: multiplier
+    referenced_by: [design/gdd/ballistics.md]
+    added: 2026-11-12
+    revised: ""
+  - name: field_life_turns
+    status: active
+    source: design/gdd/field-effects.md
+    value: [4, 10]
+    unit: turn ends (Active)
+    referenced_by: [design/gdd/ballistics.md]
+    added: 2026-11-12
+    revised: ""
+  - name: field_dormant_turns
+    status: active
+    source: design/gdd/field-effects.md
+    value: [2, 5]
+    unit: turn ends (Dormant)
+    referenced_by: [design/gdd/ballistics.md]
+    added: 2026-11-12
+    revised: ""
+  - name: terrain_cell_size
+    status: active
+    source: design/gdd/destructible-terrain.md
+    value: 1.0
+    unit: m
+    referenced_by: [design/gdd/ballistics.md]
+    added: 2026-11-12
+    revised: ""
+  - name: terrain_grid_size
+    status: active
+    source: design/gdd/destructible-terrain.md
+    value: 257
+    unit: vertices per side
+    referenced_by: [design/gdd/deterministic-simulation-core.md]
+    added: 2026-11-12
+    revised: ""
+  - name: safe_fall_m
+    status: active
+    source: design/gdd/destructible-terrain.md
+    value: 2.0
+    unit: m
+    referenced_by: []
+    added: 2026-11-12
+    revised: ""
+  - name: fall_dmg_per_m
+    status: active
+    source: design/gdd/destructible-terrain.md
+    value: 5
+    unit: HP per m (before damage scale)
+    referenced_by: []
+    added: 2026-11-12
+    revised: ""
+  - name: sim_tick_rate
+    status: active
+    source: design/gdd/deterministic-simulation-core.md
+    referenced_by:
+      - design/gdd/deterministic-simulation-core.md
+    value: 60
+    unit: Hz
+    added: 2026-11-12
+    revised: ""
+  - name: flight_tick_limit
+    status: active
+    source: design/gdd/deterministic-simulation-core.md
+    referenced_by:
+      - design/gdd/deterministic-simulation-core.md
+    value: 1500
+    unit: ticks
+    added: 2026-11-12
+    revised: ""
+  - name: hash_position_quantum
+    status: active
+    source: design/gdd/deterministic-simulation-core.md
+    referenced_by:
+      - design/gdd/deterministic-simulation-core.md
+    value: 0.001
+    unit: m
+    added: 2026-11-12
+    revised: ""
 
 # Example:
 #
@@ -183,3 +496,31 @@ constants: []
 #     unit: slots
 #     added: 2026-03-26
 #     revised: ""
+  - name: min_spawn_gap
+    status: active
+    source: design/gdd/match-setup-roster.md
+    referenced_by:
+      - design/gdd/match-setup-roster.md
+    value: 10
+    unit: m
+    notes: "Must equal Tank Movement minimum tank gap."
+    added: 2026-11-12
+    revised: ""
+  - name: barrel_sync_quantum
+    status: active
+    source: design/gdd/information-visibility.md
+    referenced_by:
+      - design/gdd/information-visibility.md
+    value: 0.1
+    unit: deg
+    added: 2026-11-12
+    revised: ""
+  - name: barrel_sync_max_hz
+    status: active
+    source: design/gdd/information-visibility.md
+    referenced_by:
+      - design/gdd/information-visibility.md
+    value: 10
+    unit: Hz
+    added: 2026-11-12
+    revised: ""

@@ -48,8 +48,8 @@ and `current-best-practices.md` under `## 6.3 LTS → 6.6`.
 
 ## Releases After 6.3 LTS (6.4 to 6.7) — historical table, now covers the pin
 
-**The pin does not change: it stays Unity 6.3 LTS, the newest LTS.** These are
-Supported Update releases that shipped after it. Nothing else in this directory
+*(Historical note, written 2026-10-17 when the template pinned 6.3 LTS — superseded by the Pin Decision above: this project pins 6.6.)* These are
+Supported Update releases that shipped after 6.3 LTS. Nothing else in this directory
 covers their APIs, so treat any 6.4+ API as unconfirmed until checked against
 Unity's docs for that release. 6.0 LTS support ends in October 2026.
 
@@ -74,8 +74,8 @@ supported "until the next release - in this case 6.7 - arrives" and that it
 come from Unity's release API
 https://services.api.unity.com/unity/editor/release/v1/releases (6.3 LTS first
 editor 6000.3.0f1 on Dec 3, 2025; latest 6000.3.26f1 on Oct 8, 2026). Upgrading
-the pin is a decision for when 6.7 LTS ships and `/setup-engine` re-pins; until
-then new projects stay on 6.3 LTS.
+the pin is a decision for when 6.7 LTS ships and `/setup-engine` re-pins
+(this project: planned move from 6.6 to 6.7 LTS before release lock).
 
 ## Unity 6 Releases Before the Cutoff
 
