@@ -39,8 +39,8 @@ per-tick field rules that Ballistics calls, and the RNG draws for fields and win
    (compass on the X–Z plane, 0 = +X, counter-clockwise from above). Integer state keeps the
    canonical bytes exact.
 2. **Wind force.** Every flying projectile gets a horizontal acceleration of
-   `windLevel × WIND_ACC` (0.6 m/s² per level) in `windDirDeg` (F1), added to Ballistics'
-   `a_field` every tick. Wind does not act on tanks.
+   `windLevel × WIND_ACC` (0.6 m/s² per level) in `windDirDeg` (F1), multiplied by the weapon's
+   `windMul` (0 with the wind breaker item) and added to Ballistics' `a_field` every tick (Ballistics F3). Wind does not act on tanks.
 3. **Initial wind.** At setup, two draws: level `rand_range(WIND_MAX + 1)`, direction
    `rand_range(360)`.
 4. **Wind change.** At each turn end, one draw `rand_bp(WIND_CHANGE_BP)` (4,500 = 45%); if
@@ -73,7 +73,9 @@ per-tick field rules that Ballistics calls, and the RNG draws for fields and win
     contains no alive tank (horizontal distance from tank > `r + TANK_CLEARANCE`; an `Inactive` practice target does not count — Practice Mode Rule 10). At setup, tanks are not placed yet — spawns instead avoid field footprints (Match Setup Rule 8); a practice match places its tanks first, so this tank check applies there (Practice Mode Rule 6).
     A tank that later drives into a field is allowed (Tank Movement).
 
-**Per-tick rules (called by Ballistics Rule 4)**
+**Per-tick rules (called by Ballistics Rule 6)**
+
+Order each tick (Ballistics Rule 6): integrate → Rule 12 rotation on the new position (the rotated velocity is used from the next tick) → Rule 14 amplify test on the new position → collision. Ballistics emits the `enteredTornado` / `leftTornado` and `amplified` timeline events (Ballistics Rule 11).
 
 11. **Inside test.** A point is inside a field when its horizontal distance to the centre is
     `< r` and `fieldBaseY ≤ y ≤ fieldBaseY + h`.
@@ -118,7 +120,7 @@ Telegraph is a flag on the slot for the one turn before the change.
 | System | Interaction |
 |---|---|
 | Deterministic Simulation Core | field and wind state in `MatchState`; turn-end draws on the match stream |
-| Ballistics | `a_field` (wind) and heading rotation (tornado) in Rule 4(a); amplify test in 4(b) |
+| Ballistics | `a_field` (wind × `windMul`) in Rule 6(a); heading rotation (tornado) and amplify test in Rule 6(b) |
 | Match Setup & Roster | placement draws between first team and spawns; footprints for spawn exclusion |
 | Information Visibility | Public geometry/telegraph/wind, Authority-only countdown |
 | Damage, Health & Elimination | applies `AMP_DAMAGE_MUL` to amplified explosions |
@@ -184,7 +186,7 @@ The field_placement formula is defined as:
 |----------|------|-------|--------|-------------|
 | zone | rect (m) | arena-defined | data file (Arena) | Field zone |
 | FIELD_GAP | float32 (m) | 6 | data file | Extra gap between field cylinders |
-| TANK_CLEARANCE | float32 (m) | 3 | data file | Tank sphere radius (Ballistics) |
+| TANK_CLEARANCE | float32 (m) | 3 | registry `tank_hit_radius` | Tank sphere radius (Ballistics F4) |
 
 Positions are quantized to 0.1 m after drawing (stored as int32 decimetres).
 **Output Range:** 2–128 draws per placement. No valid spot in 64 attempts → "stay" (Rule 8).
@@ -218,7 +220,7 @@ The field_lifecycle formula is defined as:
 
 **Upstream:**
 - Deterministic Simulation Core — `MatchState`, match stream, `DetMath`, turn-end step.
-- Ballistics — the per-tick hook (Rule 4) and the projectile's `turned` and `amplified` fields.
+- Ballistics — the per-tick hook (Rule 6) and the projectile's `turned` and `amplified` fields.
 
 **Downstream:**
 - Match Setup & Roster — placement draws and spawn exclusion footprints.

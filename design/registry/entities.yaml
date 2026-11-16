@@ -233,12 +233,13 @@ constants:
     revised: ""
   - name: range_max_flat_m
     status: active
-    source: design/gdd/arena-level.md
+    source: design/gdd/ballistics.md
     value: 180
     unit: m (power 100, 45 deg, G 20)
-    referenced_by: [design/gdd/ballistics.md]
+    referenced_by: [design/gdd/arena-level.md]
+    notes: "Analytic (100 x power_to_speed)^2 / g_base; conservative - simulated max with muzzle height is about 187 m at 44 deg (ballistics F3)."
     added: 2026-11-12
-    revised: ""
+    revised: 2026-11-16
   - name: gauge_per_hp_ratio
     status: active
     source: design/gdd/special-gauge.md
@@ -461,6 +462,7 @@ constants:
     source: design/gdd/deterministic-simulation-core.md
     referenced_by:
       - design/gdd/deterministic-simulation-core.md
+      - design/gdd/ballistics.md
     value: 1500
     unit: ticks
     added: 2026-11-12
@@ -589,5 +591,116 @@ constants:
     value: 4
     unit: ticks per frame
     notes: "Local turn clock advances at most this many turn ticks per rendered frame; excess dropped (core Rule 4a)."
+    added: 2026-11-16
+    revised: ""
+  - name: g_base
+    status: active
+    source: design/gdd/ballistics.md
+    referenced_by:
+      - design/gdd/arena-level.md
+    value: 20
+    unit: m/s^2
+    notes: "Base gravity; weapon gMul 0.5-1.5 scales it (ballistics F3)."
+    added: 2026-11-16
+    revised: ""
+  - name: power_to_speed
+    status: active
+    source: design/gdd/ballistics.md
+    referenced_by:
+      - design/gdd/arena-level.md
+    value: 0.6
+    unit: m/s per power unit
+    notes: "Launch speed = (power x power_to_speed) x speedMul (ballistics F2)."
+    added: 2026-11-16
+    revised: ""
+  - name: tank_hit_radius
+    status: active
+    source: design/gdd/ballistics.md
+    referenced_by:
+      - design/gdd/field-effects.md
+      - design/gdd/arena-level.md
+    value: 3.0
+    unit: m
+    notes: "Tank hit-sphere radius; Field Effects TANK_CLEARANCE refers here (ballistics F4)."
+    added: 2026-11-16
+    revised: ""
+  - name: tank_hit_center_y
+    status: active
+    source: design/gdd/ballistics.md
+    referenced_by:
+      - design/gdd/damage-health-elimination.md
+    value: 1.5
+    unit: m above tank ground position
+    notes: "Hit-sphere centre height; Damage TANK_CENTER_Y refers here."
+    added: 2026-11-16
+    revised: ""
+  - name: pivot_offset_y
+    status: active
+    source: design/gdd/ballistics.md
+    referenced_by:
+      - design/gdd/ballistics.md
+    value: 2.2
+    unit: m above tank origin
+    notes: "Barrel pivot (chassis). Chassis invariant: tip farther than tank_hit_radius from the sphere centre at every angle (ballistics F2)."
+    added: 2026-11-16
+    revised: ""
+  - name: barrel_length
+    status: active
+    source: design/gdd/ballistics.md
+    referenced_by:
+      - design/gdd/ballistics.md
+    value: 3.5
+    unit: m
+    notes: "Pivot to barrel tip (chassis)."
+    added: 2026-11-16
+    revised: ""
+  - name: weapon_mul_ranges
+    status: active
+    source: design/gdd/ballistics.md
+    referenced_by:
+      - design/gdd/character-weapon-archetypes.md
+    value: "speedMul 0.7-1.5; gMul 0.5-1.5; windMul 0.5-1.5"
+    unit: factor
+    notes: "Weapon data validation ranges (archetypes Rule 3); windMul 0 only via the wind breaker item."
+    added: 2026-11-16
+    revised: ""
+  - name: kill_y
+    status: active
+    source: design/gdd/ballistics.md
+    referenced_by:
+      - design/gdd/arena-level.md
+    value: -20
+    unit: m (world y)
+    notes: "Below this a projectile resolves OutOfBounds (ballistics Rule 9)."
+    added: 2026-11-16
+    revised: ""
+  - name: oob_margin_m
+    status: active
+    source: design/gdd/ballistics.md
+    referenced_by:
+      - design/gdd/arena-level.md
+    value: 40
+    unit: m beyond the heightmap edge
+    notes: "Horizontal limit |x|,|z| > 128 + this resolves OutOfBounds (ballistics Rule 6d)."
+    added: 2026-11-16
+    revised: ""
+  - name: terrain_substep_m
+    status: active
+    source: design/gdd/ballistics.md
+    referenced_by:
+      - design/gdd/arena-level.md
+    value: 0.5
+    unit: m
+    notes: "Maximum sub-segment length for terrain contact (ballistics Rule 7, F5)."
+    added: 2026-11-16
+    revised: ""
+  - name: terrain_bisect_steps
+    status: active
+    source: design/gdd/ballistics.md
+    referenced_by:
+      - design/gdd/destructible-terrain.md
+    value: 6
+    unit: iterations
+    notes: "Fixed bisection count for the terrain impact point (ballistics F5)."
     added: 2026-11-16
     revised: ""

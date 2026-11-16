@@ -34,13 +34,13 @@ events.
 
 **Hits**
 
-1. **Explosion sources.** Each Ballistics impact record of kind `Tank` or `Terrain` is one
+1. **Explosion sources.** Each Ballistics impact record with `explodes = true` (Ballistics Rule 10; always of kind `Tank` or `Terrain`) is one
    explosion at the impact point with the weapon's base damage `B` (integer) and explosion
    radius `R` (from Character & Weapon Archetypes). A satellite beam strike is one explosion
-   at the beam's ground point (owned by Archetypes). `OutOfBounds` and tick-limit records make
-   no explosion.
+   at the beam's ground point (owned by Archetypes). `OutOfBounds`, `TickLimit`, satellite marker and teleport-shell records
+   (`explodes = false`) make no explosion.
 2. **Who is hit.** For each explosion, every alive tank (except an `Inactive` practice target — Practice Mode Rule 10) is tested with its centre point
-   `c = (x, y + TANK_CENTER_Y, z)` (1.5 m above its ground position, same as Ballistics'
+   `c = (x, y + TANK_CENTER_Y, z)` (`TANK_CENTER_Y` = registry `tank_hit_center_y`, 1.5 m above its ground position, same as Ballistics'
    hit sphere):
    - the tank named by a `Tank` impact takes a **direct hit**: falloff 100%;
    - any other tank with distance `d = |c − impact| < R + INNER_FULL_M` takes **splash**

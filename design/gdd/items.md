@@ -192,7 +192,7 @@ The teleport_landing formula is defined as:
 
 ## Edge Cases (예외 상황)
 
-- **듀얼 샷 두 번째 탄이 첫 탄 크레이터로**: 지형은 비행 중 고정(Ballistics Rule 10) — 두 탄 모두 처음 지형 기준, 크레이터는 정산에서 둘 다.
+- **듀얼 샷 두 번째 탄이 첫 탄 크레이터로**: 지형은 비행 중 고정(Ballistics Rule 14) — 두 탄 모두 처음 지형 기준, 크레이터는 정산에서 둘 다.
 - **실드 + PERFECT**: 피해 × 0.5 × 0.7 = 0.35.
 - **수리 키트를 체력 가득일 때**: 사용 가능하지만 회복 0(경고 표시 후 확인).
 - **텔레포트로 장외 착지**: 탄이 경계 밖이면 실패 처리 — 장외로 옮겨지지 않는다.
@@ -214,7 +214,7 @@ The teleport_landing formula is defined as:
 - Match Setup Rule 1: 슬롯별 `loadout`(최대 5).
 - 컨셉: 비즈니스 모델에 "아이템(게임 재화, 초기 유료 구매 없음)" 추가, 랭크 아이템전/노아이템전.
 - Systems Index: #34 Items 우선순위 MVP(효과·로컬) / Alpha(골드·상점).
-- Ballistics: 관통탄 훅 — 첫 지형 접촉 후 지형 안을 지나는 거리가 12 m 이하면 계속 비행(지형 밖으로 나올 때까지 지형 충돌 무시).
+- Ballistics: 관통탄·윈드 브레이커·듀얼 샷·텔레포트 탄 훅 — Ballistics Rule 12(2026-11-16 정식 규칙으로 옮김). 관통탄은 첫 지형 안 경로가 12 m를 넘는 순간 진입점에서 착탄하고, 지형 안에서도 탱크에 닿으면 폭발한다. 텔레포트 탄은 착탄 기록 `explodes = false`.
 - Destructible Terrain Rule 4: 흙벽 아이템도 지형 상승 예외(지형 성형 원형과 같은 처리, 최대 높이 제한).
 
 ## Visual/Audio Requirements (시각/청각 요구사항)

@@ -76,7 +76,7 @@
     표적 상태는 `AtPoint` / `Deferred` / `Inactive`이며 코어 F6 (7)에 있다(밀림·낙하 직후의 `Displaced`는 이 피해 단계 안에서만
     쓰이고 저장되지 않는다). `Deferred`·`Inactive`는 매 피해 단계 끝에 다시 검사한다.
     **`Inactive`는 어떤 시스템에서도 엔티티가 아니다** — 이 문단이 기준이고 다른 문서는 이곳을 가리킨다: 좌표는 지정 위치로
-    저장하고, 보이지 않으며, 탄 충돌(Ballistics Rule 5), 최소 간격(Tank Movement Rule 5(b)), 필드 배치(Field Effects Rule 10),
+    저장하고, 보이지 않으며, 탄 충돌(Ballistics Rule 8), 최소 간격(Tank Movement Rule 5(b)), 필드 배치(Field Effects Rule 10),
     피격(Damage Rule 2), 안착·낙하(Damage Rule 8(e))에서 모두 제외된다.
     연습에서는 장외로 나간 탱크도 체력이 줄지 않으므로, Damage Rule 8(e)의 안착·낙하는 그 피해 단계의 (d)에서 장외로 나간 탱크를 건너뛴다. 이동 중 장외(Tank Movement Rule 8)도 같다: 그 tick에 턴이 끝나고(코어 Rule 4a) 내 탱크는 원위치로 돌아온다. 낙하 피해 숫자는
     이벤트로만 표시한다.

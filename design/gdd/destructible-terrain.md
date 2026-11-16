@@ -38,8 +38,8 @@ it; CPU AI aims over it; Arena & Level authors it.
    Bedrock is height 0 everywhere; the arena's authored surface is ≥ `MIN_SOIL_DEPTH` above
    bedrock in every place a tank can spawn.
 3. **Height query.** `H(x, z)` returns the bilinear interpolation of the four surrounding
-   vertices, in metres (F1). Outside the footprint, `H` reports "no terrain" (Ballistics
-   Rule 6).
+   vertices, in metres (F1). Outside the footprint, `H` reports "no terrain"; Ballistics also treats `holeMask` cells as no terrain (Ballistics
+   Rule 7).
 4. **Terrain mostly goes down.** Explosions lower vertices. The one exception is the
    terrain-shaping archetype (Character & Weapon Archetypes #12, Full Vision), which raises
    ground like Fortress's dirt weapons (user decision 2026-11-12): vertices in its mound are
@@ -50,12 +50,12 @@ it; CPU AI aims over it; Arena & Level authors it.
    or driven off the edge — Tank Movement) **falls off the stage and is eliminated at once**,
    whatever its HP (user decision 2026-11-12). Recorded by Damage, Health & Elimination as kind
    `RingOut`.
-5. **Crater per impact.** Each impact of kind `Terrain` or `Tank` (an explosion) with weapon
+5. **Crater per impact.** Each impact with `explodes = true` (kind `Terrain` or `Tank`, Ballistics Rule 10 — an explosion) with weapon
    crater radius `R > 0` lowers every vertex within horizontal distance `R` of the impact
    point to at most the bottom of a sphere of radius `R` centred at the impact point (F2).
    `R` is per weapon (Character & Weapon Archetypes; `R = 0` means the weapon does not dig).
    Out-of-bounds and tick-limit resolutions make no crater.
-6. **When craters apply.** Terrain is fixed during a flight (Ballistics Rule 10). In
+6. **When craters apply.** Terrain is fixed during a flight (Ballistics Rule 14). In
    `Finalize`, after explosion damage is applied, all craters of the turn are applied in
    impact order (tick, then projectile index).
 7. **Settling and fall damage.** Right after the craters, each alive tank (ascending index)
@@ -74,8 +74,9 @@ it; CPU AI aims over it; Arena & Level authors it.
 10. **State and sync.** The heightmap is in `MatchState` and in its canonical bytes (hashed).
     The network never sends terrain per turn: clients apply the same craters from the same
     impact records. A full terrain snapshot is sent only on join or resync, compressed.
-11. **Presentation.** The visible crater appears at the moment the impact plays in the
-    timeline (presentation), even though the state changes in `Finalize`. Meshes are rebuilt
+11. **Presentation.** The explosion plays at its impact, but the visible craters of one `Fire`
+    appear together once its last projectile has ended, so the ground on screen matches the ground
+    the shells flew over (Ballistics Rule 14, 2026-11-16); the state still changes in `Finalize`. Meshes are rebuilt
     per chunk of `CHUNK_CELLS × CHUNK_CELLS` cells, only for chunks a crater touched.
 12. **Information.** Terrain is Public (everyone sees the same ground).
 
@@ -166,7 +167,7 @@ The terrain_memory formula is defined as:
 ## Edge Cases
 
 - **If a crater reaches bedrock**: vertices stop at 0; the pit has a flat bottom. A tank there cannot fall further.
-- **If a tank sits in a pit whose walls are above its barrel tip**: shots into the wall explode at the barrel (Ballistics Edge Cases). Getting out is a Tank Movement question (slope limits).
+- **If a tank sits in a pit whose walls are above its barrel tip**: shots into the wall explode at the barrel (Ballistics Rule 5). Getting out is a Tank Movement question (slope limits).
 - **If a crater is centred near the footprint edge**: vertices outside the grid are simply not touched.
 - **If two craters overlap**: applied in impact order; `min` makes the result order-independent anyway, which the order rule makes explicit.
 - **If a tank is killed by explosion damage on the same turn its ground is dug**: it is eliminated and not settled (Rule 9).
