@@ -12,7 +12,7 @@ This system turns impacts into HP loss and decides who is out and who wins. A di
 deals the weapon's full scaled damage; nearby tanks take splash that fades to 50% at the
 edge of the blast (prototype rule, user decision 2026-11-12). All damage math is integer.
 A team with no tank left loses; if both teams lose their last tank on the same turn, the
-match is a draw (user decision 2026-11-12); at the turn limit, the higher team HP wins.
+match is a draw (user decision 2026-11-12); at the round limit, the higher team HP wins.
 
 > **Quick reference** — Layer: `Gameplay` · Priority: `MVP` · Key deps: `Deterministic Simulation Core, Ballistics, Match Setup & Roster`
 
@@ -24,7 +24,7 @@ that the core holds until defense judgement is in, and then — in `Finalize` �
 runs terrain craters and fall damage in the right place, marks eliminations and checks for
 victory. It owns: the explosion damage formula and splash falloff, the integer rounding of
 the ×20/N damage scale, friendly fire, the elimination rule, the victory and draw rules, and
-the turn-limit decision. It does not own the defense windows (Defense Timing Judgement), the
+the round-limit decision. It does not own the defense windows (Defense Timing Judgement), the
 gauge (Special Gauge) or the delay discount (Turn Delay Economy); it hands them damage
 events.
 
@@ -39,7 +39,7 @@ events.
    radius `R` (from Character & Weapon Archetypes). A satellite beam strike is one explosion
    at the beam's ground point (owned by Archetypes). `OutOfBounds` and tick-limit records make
    no explosion.
-2. **Who is hit.** For each explosion, every alive tank is tested with its centre point
+2. **Who is hit.** For each explosion, every alive tank (except an `Inactive` practice target — Practice Mode Rule 10) is tested with its centre point
    `c = (x, y + TANK_CENTER_Y, z)` (1.5 m above its ground position, same as Ballistics'
    hit sphere):
    - the tank named by a `Tank` impact takes a **direct hit**: falloff 100%;
@@ -74,7 +74,7 @@ events.
        all remaining HP (`dealt = hp`, kind `RingOut`, never judged, credited to the shooter
        whose push moved it, or Self if it drove off) — user decision 2026-11-12: falling off
        the stage edge or out of the arena is always elimination;
-   (e) settle every tank with HP > 0 and apply fall damage (Destructible Terrain Rules 7–8);
+   (e) settle every tank with HP > 0 (not an `Inactive` practice target, and in practice not a tank that left the stage in (d) — Practice Mode Rule 10) and apply fall damage (Destructible Terrain Rules 7–8);
        cliff falls recorded during this turn's movement (Tank Movement Rule 7, credited Self)
        are applied here too, before crater falls; fall damage is recorded as a damage event of
        kind `Fall`, never judged;
@@ -94,13 +94,13 @@ events.
     - exactly one → that team **wins**;
     - zero → **draw** (both teams lost their last tank in the same turn);
     - two → continue.
-12. **Turn-limit decision.** If the match reaches the turn limit (core Rule 8) without a
+12. **Round-limit decision.** If the match reaches the round limit (core Rule 8; counted in rounds since 2026-11-13) without a
     victory, compare each team's **HP ratio** = sum of current HP / sum of max HP (eliminated
     count 0 current HP but keep their max HP). The higher ratio **wins**; equal → **draw**.
     Ratios are compared exactly by integer cross-multiplication. (Revised 2026-11-12: frame
     classes make team max HP totals differ — Character & Weapon Archetypes Rule 4.)
 13. **Results record.** `Ended` stores `outcome (TeamWin / Draw)`, the winning team (if any),
-    the reason (`Elimination` / `TurnLimit` / `Surrender` — local surrender, Menus Rule 8, added 2026-11-12), and per-participant totals (dealt to enemies,
+    the reason (`Elimination` / `RoundLimit` / `Surrender` — local surrender, Menus Rule 8, added 2026-11-12 / `PracticeExit` — practice only, no outcome, nothing recorded, Practice Mode Rule 8 / `ScriptEnd` — Local tutorial script, no outcome, nothing recorded, core Rule 4), and per-participant totals (dealt to enemies,
     dealt to allies/self, taken), for the results screen and ranking.
 
 **Information**
@@ -119,7 +119,7 @@ events.
 |---|---|
 | `TeamWin(team, Elimination)` | Rule 11 |
 | `Draw(Elimination)` | Rule 11, no team alive |
-| `TeamWin(team, TurnLimit)` / `Draw(TurnLimit)` | Rule 12 |
+| `TeamWin(team, RoundLimit)` / `Draw(RoundLimit)` | Rule 12 |
 
 ### Interactions with Other Systems
 
@@ -165,7 +165,7 @@ The hit_damage formula is defined as:
 |----------|------|-------|--------|-------------|
 | B | int32 | 5–60 | data file (weapon) | Base damage per projectile |
 | NUM | int32 | 20 | data file (Match Setup) | Damage-scale numerator (`damageScale = NUM / N`) |
-| N | int32 | 2–8 | calculated (Match Setup) | Participant count |
+| N | int32 | 2–8 | calculated (Match Setup) | Participant count used for scaling (`scalingN` in `MatchState`; 2 in a practice match — Match Setup Rule 14) |
 | falloffBp | int32 | 5,000–10,000 | calculated (F1) | Splash factor |
 | ampBp | int32 | 10,000 / 15,000 | calculated (Field Effects) | Amplifier |
 | defenseBp | int32 | 5,000 / 7,500 / 10,000 | calculated (Defense Timing) | Judgement result |
@@ -175,7 +175,7 @@ The hit_damage formula is defined as:
 **Output Range:** 1:1 Titan special (B 55) direct + amplified + MISS = 55 × 10 × 1.5 = 825; worst case B 60 → 900. Minimum 1.
 **Example:** 1:1, Titan Heavy Shell B 28, splash 7,500, no amp, GREAT → 28 × 20 × 7500 × 10000 × 7500 / (2 × 10¹²) = 157.5 → **158**.
 
-The team_hp formula (turn limit) is defined as:
+The team_hp formula (round limit) is defined as:
 
 `teamHp(t) = Σ hp(i)`, `teamMax(t) = Σ maxHp(i)` over team t; A wins if `teamHp(A) × teamMax(B) > teamHp(B) × teamMax(A)` (int64)
 
@@ -200,7 +200,7 @@ The team_hp formula (turn limit) is defined as:
 - **If the last tank of each team dies to the same turn's fall damage**: draw (Rule 11 runs after 8c).
 - **If rounding gives 0** (tiny factors at 4:4): the minimum of 1 applies, so every hit is visible.
 - **If a hit's factors produce exactly .5**: rounds up (half-up), same on every platform (integer math).
-- **If the turn limit is reached on a turn that also eliminates a team**: the elimination result stands (core Rule 8 order: victory check first).
+- **If the round limit is reached on a turn that also eliminates a team**: the elimination result stands (core Rule 8 order: victory check first).
 
 ## Dependencies
 
@@ -227,7 +227,7 @@ Destructible Terrain Rule 9 matches step 8.)
 
 - HP bars for every tank (Public), with team colours.
 - Results screen: outcome, reason, per-participant totals (Rule 13).
-- Turn-limit result shows both team HP sums.
+- Round-limit result shows both team HP sums.
 
 ## Game Feel
 
@@ -262,7 +262,7 @@ Destructible Terrain Rule 9 matches step 8.)
 **Rules 11–12 — Outcome**
 - **GIVEN** 1:1 where A's shot eliminates both A and B, **WHEN** finalized, **THEN** the outcome is `Draw(Elimination)`.
 - **GIVEN** 2:2 where A1's shot eliminates A1 and the last B tank while A2 is alive, **THEN** team A wins.
-- **GIVEN** turn 50 completes in 1:1 with HP 900 vs 900, **THEN** `Draw(TurnLimit)`; with 900 vs 880 (both standard), the 900 team wins; with heavy 900/2,875 vs light 700/2,125, the light team wins.
+- **GIVEN** round 25 completes in 1:1 with HP 900 vs 900, **THEN** `Draw(RoundLimit)`; with 900 vs 880 (both standard), the 900 team wins; with heavy 900/2,875 vs light 700/2,125, the light team wins.
 
 **Rule 9 — Events**
 - **GIVEN** a hit for 300 on a tank with 120 HP, **THEN** the event's `dealt` is 120.

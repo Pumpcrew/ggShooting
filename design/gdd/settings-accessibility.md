@@ -7,7 +7,7 @@
 > **언어**: 한국어
 > **구현 기둥 (Implements Pillar)**: Pillar 4 (Readable Chaos), Pillar 1 (Skill Decides)
 
-## 요약 (Summary)
+## Summary (요약)
 
 지금까지 각 GDD에 흩어져 있던 설정을 **한 설정 화면(탭 7개)** 으로 모으고, 저장 방식·적용 시점·"게임 밖에서만" 규칙을
 통일한다. 접근성(색약, 글자 크기, 움직임 줄이기, 자막)을 더해, 색이나 소리만으로 전달되는 정보가 없게 한다. 설정
@@ -15,16 +15,16 @@
 
 > **빠른 참조** — 계층: `Meta` · 우선순위: `Vertical Slice` · 핵심 의존: `Input, Contextual HUD`
 
-## 개요 (Overview)
+## Overview (개요)
 
 이 GDD는 새 기능을 거의 만들지 않는다. 대신 각 시스템이 소유한 설정 항목(의미와 값)을 **어디에, 어떤 순서로, 언제 바꿀
 수 있게 보여 줄지** 정한다. 원칙: (1) 바꾸면 **즉시 적용·미리보기**, (2) 매치 중에도 대부분 바꿀 수 있되 **HUD 편집과 맵별
 BGM은 게임 밖에서만**(사용자 결정), (3) 저장 실패가 게임을 막지 않음, (4) 공정성에 영향을 주는 항목(판정 창 등)은 설정에
 없다(사용자 결정: 판정 창 고정).
 
-## 상세 설계 (Detailed Design)
+## Detailed Design (상세 설계)
 
-### 핵심 규칙 (Core Rules)
+### Core Rules (핵심 규칙)
 
 **구조: 탭 7개**
 
@@ -70,11 +70,11 @@ BGM은 게임 밖에서만**(사용자 결정), (3) 저장 실패가 게임을 �
 12. 판정 창 크기, 턴 시간, 딜레이 수치, 무기 수치, 조준 보조(자동 조준) — 바꿀 수 없다. 가이드 종류는 모드·방장 설정이 정한다
     (Aiming Rule 10), 개인 설정이 아니다.
 
-### 상태와 전이 (States and Transitions)
+### States and Transitions (상태와 전이)
 
 설정 화면: `Closed` ⇄ `Open(tab)`. 매치 중 열면 `Open(InMatch)` — Rule 5 항목 잠금.
 
-### 다른 시스템과의 상호작용 (Interactions with Other Systems)
+### Interactions with Other Systems (다른 시스템과의 상호작용)
 
 | 시스템 | 상호작용 |
 |---|---|
@@ -88,7 +88,7 @@ BGM은 게임 밖에서만**(사용자 결정), (3) 저장 실패가 게임을 �
 | Profile & Save (Alpha) | 계정 저장 |
 | Tutorial | 글자 크기 |
 
-## 공식 (Formulas)
+## Formulas (공식)
 
 The setting_storage_key formula is defined as:
 
@@ -109,7 +109,7 @@ The reduce_motion_override formula is defined as:
 **Output Range:** 움직임 줄이기를 끄면 사용자가 정해 둔 개별 값으로 돌아간다.
 **Example:** 흔들림 70% 설정 → 움직임 줄이기 켬 → 0% → 끔 → 70%.
 
-## 예외 상황 (Edge Cases)
+## Edge Cases (예외 상황)
 
 - **계정 설정과 기기 설정이 다름(첫 로그인)**: "이 기기의 설정을 계정에 저장할까요, 계정 설정을 불러올까요?" 한 번 묻는다.
 - **키 변경이 충돌인 채로 설정을 닫음**: 충돌 항목만 이전 값으로 되돌리고 알림.
@@ -117,7 +117,7 @@ The reduce_motion_override formula is defined as:
 - **색약 모드 + 팀색 커스텀**: 팀색 커스텀은 없다(혼란 방지).
 - **판정 보정 극단값(±100)**: 허용, 연습 트랙으로 확인 유도.
 
-## 의존성 (Dependencies)
+## Dependencies (의존성)
 
 **상위 (Upstream):** Input, Contextual HUD (+ 각 설정 소유 GDD).
 
@@ -125,23 +125,23 @@ The reduce_motion_override formula is defined as:
 
 **이 GDD가 요구하는 다른 문서 변경:** Contextual HUD·Items·Defense의 색 표시에 모양·글자 병행 규칙(Rule 7)을 따른다 — 각 GDD 개정 시 반영.
 
-## 시각/청각 요구사항 (Visual/Audio Requirements)
+## Visual/Audio Requirements (시각/청각 요구사항)
 
 - 색약 팔레트 3종은 Art Bible에서 확정(대비 검증 도구로 확인).
 
-## UI 요구사항 (UI Requirements)
+## UI Requirements (UI 요구사항)
 
 - 상세 배치는 `/ux-design`에서 `design/ux/settings.md`로. 모바일은 탭을 왼쪽 세로 목록으로.
 
-## 게임 감각 (Game Feel)
+## Game Feel (게임 감각)
 
 - 설정이 "즉시 바뀌는" 느낌 — 흔들림 슬라이더를 움직이면 미리보기 창이 그만큼 흔들린다.
 
-## 상호 참조 (Cross-References)
+## Cross-References (상호 참조)
 
 - `design/gdd/input.md`, `design/gdd/camera.md`, `design/gdd/contextual-hud.md`, `design/gdd/hit-feel-vfx.md`, `design/gdd/audio.md`, `design/gdd/defense-timing-judgement.md`
 
-## 인수 기준 (Acceptance Criteria)
+## Acceptance Criteria (인수 기준)
 
 **Rules 1–5b**
 - **GIVEN** 각 GDD에 있는 설정 항목 목록, **WHEN** 설정 화면 검사, **THEN** 빠짐없이 Rule 1의 탭에 있다.
@@ -157,7 +157,7 @@ The reduce_motion_override formula is defined as:
 **Rule 12**
 - **GIVEN** 설정 화면 전체, **THEN** 판정 창·턴 시간·딜레이·무기 수치·자동 조준 항목이 없다.
 
-## 미해결 질문 (Open Questions)
+## Open Questions (미해결 질문)
 
 - **지원 언어** — 한국어 기본, 출시 언어 목록은 출시 계획에서.
 - **한 손 조작 모드**(모바일) — 버튼을 한쪽에 모으는 배치를 접근성 옵션으로 넣을지.

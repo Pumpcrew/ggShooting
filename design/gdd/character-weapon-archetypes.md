@@ -7,7 +7,7 @@
 > **언어**: 한국어 (사용자 요청 2026-11-12)
 > **구현 기둥 (Implements Pillar)**: Pillar 1 (Skill Decides), Pillar 3 (Every Hit Lands Hard), Pillar 4 (Readable Chaos)
 
-## 요약 (Summary)
+## Summary (요약)
 
 캐릭터는 **기체 등급 + 무기 원형 + 무기 3종(주무기·보조무기·필살기)** 의 데이터
 조합이다. 무기의 "날아가는 방식"은 **원형 12종**으로 코드에 구현하고(사용자 결정
@@ -16,7 +16,7 @@
 
 > **빠른 참조** — 계층: `Gameplay` · 우선순위: `MVP` · 핵심 의존: `Ballistics, Damage, Health & Elimination, Turn Delay Economy`
 
-## 개요 (Overview)
+## Overview (개요)
 
 40명을 1인 개발로 만들려면 캐릭터를 코드가 아니라 데이터로 찍어낼 수 있어야 한다(컨셉
 문서의 가장 큰 범위 위험). 그래서 시뮬레이션 코드는 **원형(Archetype)** 12개의 비행·착탄
@@ -25,9 +25,9 @@
 MVP는 원형 4종(강타·다연발·위성 레이저·화살)과 캐릭터 4명, Vertical Slice 6명, Alpha 16명,
 출시 40명으로 늘린다(컨셉 Scope Tiers).
 
-## 상세 설계 (Detailed Design)
+## Detailed Design (상세 설계)
 
-### 핵심 규칙 (Core Rules)
+### Core Rules (핵심 규칙)
 
 **구성**
 
@@ -118,12 +118,12 @@ MVP는 원형 4종(강타·다연발·위성 레이저·화살)과 캐릭터 4�
 11. 캐릭터·기체 등급·무기 이름은 Public, 무기의 수치 데이터는 내부 데이터로 화면에 숫자를
     표시하지 않는다(Turn Delay Rule 12와 같은 방침). `delayCost`는 Self(본인 캐릭터만).
 
-### 상태와 전이 (States and Transitions)
+### States and Transitions (상태와 전이)
 
 캐릭터·무기 데이터는 매치 중 바뀌지 않는다. 원형 3(위성 레이저)만 비행 후 `위성 대기 →
 레이저` 단계가 있다(Rule 6, F3). 원형 5–12의 단계는 해당 하위 절에서 정한다.
 
-### 다른 시스템과의 상호작용 (Interactions with Other Systems)
+### Interactions with Other Systems (다른 시스템과의 상호작용)
 
 | 시스템 | 상호작용 |
 |---|---|
@@ -137,7 +137,7 @@ MVP는 원형 4종(강타·다연발·위성 레이저·화살)과 캐릭터 4�
 | CPU AI | 원형별 조준 전략 |
 | Art Bible / 캐릭터 아트 | 원형별 실루엣, 공통 기체 + 파일럿·무기 모듈 |
 
-## 공식 (Formulas)
+## Formulas (공식)
 
 The max_hp_by_frame formula is defined as:
 
@@ -185,7 +185,7 @@ The satellite_strike formula is defined as:
 **Output Range:** 착탄 후 60 tick(1.0초)에 레이저(프로토타입과 같음). 표식탄이 경계 밖으로 나가면 레이저 없음. 레이저는 바람·필드의 영향을 받지 않고, 증폭 여부는 표식탄을 따른다(Field Effects Rule 14).
 **Example:** 착탄 tick 140 → 레이저 tick 200.
 
-## 예외 상황 (Edge Cases)
+## Edge Cases (예외 상황)
 
 - **필살기 슬롯을 게이지 100 미만에서 선택**: Special Gauge가 거부, 주무기로 되돌린다(프로토타입).
 - **다연발 탄 중 일부만 경계 밖**: 나간 탄만 피해 없음; 나머지는 정상.
@@ -197,7 +197,7 @@ The satellite_strike formula is defined as:
 - **같은 캐릭터를 여러 명이 선택**: 허용(Match Setup — 중복 허용 결정).
 - **2:2(N = 4) 중량 기체 1,437 HP**: 등급 배율은 인원과 무관하게 같은 비율로 적용.
 
-## 의존성 (Dependencies)
+## Dependencies (의존성)
 
 **상위 (Upstream):**
 - Ballistics — 비행 적분, 패턴, 원형 훅 지점.
@@ -212,20 +212,20 @@ The satellite_strike formula is defined as:
 - Damage, Health & Elimination Rule 12: 턴 제한 승부를 팀 체력 **합**에서 팀 체력 **비율**(합 / 최대 합) 비교로 변경.
 - Ballistics: 원형 훅(분열·바운스·굴착·구르기·공중 폭발)은 해당 원형 단계 착수 시 개정(Open Question 기록).
 
-## 시각/청각 요구사항 (Visual/Audio Requirements)
+## Visual/Audio Requirements (시각/청각 요구사항)
 
 - 원형마다 발사음·탄 실루엣·폭발 형태가 달라야 한다(멀리서 보고 원형을 알 수 있게).
 - 기체 등급은 차체 크기·두께로 구분(경량 = 날렵, 중량 = 두꺼운 장갑).
 
-## UI 요구사항 (UI Requirements)
+## UI Requirements (UI 요구사항)
 
 - 캐릭터 선택: 이름, 기체 등급(아이콘), 원형, 무기 3종 이름과 한 줄 설명. 수치 없음(Rule 11).
 
-## 게임 감각 (Game Feel)
+## Game Feel (게임 감각)
 
 - 같은 원형 안에서도 캐릭터를 바꾸면 손맛이 달라야 한다: 탄속·중력·패턴이 주는 궤적 차이가 핵심.
 
-## 상호 참조 (Cross-References)
+## Cross-References (상호 참조)
 
 - `design/gdd/ballistics.md` — Rules 2–3, F1
 - `design/gdd/damage-health-elimination.md` — Rules 1–2, 12
@@ -233,7 +233,7 @@ The satellite_strike formula is defined as:
 - `design/gdd/match-setup-roster.md` — max_hp
 - `design/gdd/game-concept.md` — Scope Tiers, Visual Anchor
 
-## 인수 기준 (Acceptance Criteria)
+## Acceptance Criteria (인수 기준)
 
 **Rules 1–3 — 데이터 구동**
 - **GIVEN** 새 캐릭터 데이터 파일 하나(원형 1–4 중), **WHEN** 빌드, **THEN** 코드 변경 없이 선택·사용 가능하고 시뮬레이션 결과가 데이터대로 나온다.
@@ -253,7 +253,7 @@ The satellite_strike formula is defined as:
 **Rule 9 / weapon_power_budget**
 - **GIVEN** 등록된 모든 무기, **WHEN** 밸런스 검사 도구 실행, **THEN** 목표 효율 범위를 벗어난 무기는 문서화된 단점이 없으면 경고로 표시된다.
 
-## 미해결 질문 (Open Questions)
+## Open Questions (미해결 질문)
 
 - **원형 5–12 상세 수식** — 각 단계 착수 전에 하위 절 작성.
 - ~~충격파로 경기장 밖 낙사 허용 여부~~ → 결정(2026-11-12): 스테이지 끝·경기장 밖으로 떨어지면 무조건 탈락.

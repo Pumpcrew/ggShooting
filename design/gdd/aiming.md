@@ -7,7 +7,7 @@
 > **언어**: 한국어
 > **구현 기둥 (Implements Pillar)**: Pillar 1 (Skill Decides), Pillar 2 (No Idle Turn), Pillar 4 (Readable Chaos)
 
-## 요약 (Summary)
+## Summary (요약)
 
 조준은 각도·방위·무기를 맞추고, **발사 키를 누르고 있는 동안 파워가 차오르다가 떼는 순간
 발사**되는 포트리스식 입력이다(사용자 결정 2026-11-12). 궤적 가이드는 **모드별로 다르다**:
@@ -16,7 +16,7 @@
 
 > **빠른 참조** — 계층: `Gameplay` · 우선순위: `MVP` · 핵심 의존: `Ballistics, Input, Character & Weapon Archetypes, Information Visibility`
 
-## 개요 (Overview)
+## Overview (개요)
 
 조준은 플레이어 실력이 가장 직접적으로 드러나는 시스템이다(Pillar 1). 3D이므로 2D
 포트리스의 "각도 + 파워"에 **방위(좌우 회전)** 가 더해지고, 다중 카메라(Camera System)로
@@ -25,9 +25,9 @@ X/Y/Z 축과 전체 시점을 오가며 확인한다. 파워는 포트리스처�
 궤적 가이드, 미리 준비(pre-aim), 그리고 시뮬레이션에 넘기는 `Fire` 명령의 형식을 정한다.
 카메라 조작과 기기별 키 배치는 Camera System과 Input이 정한다.
 
-## 상세 설계 (Detailed Design)
+## Detailed Design (상세 설계)
 
-### 핵심 규칙 (Core Rules)
+### Core Rules (핵심 규칙)
 
 **조준 값**
 
@@ -93,7 +93,7 @@ X/Y/Z 축과 전체 시점을 오가며 확인한다. 파워는 포트리스처�
     (50–1000), weaponSlot (Main/Sub/Special)}`. 시뮬레이션 코어가 검증한다: 현재 행동자인지,
     범위, 필살기 게이지. 이동 후에도 발사할 수 있다(이동과 발사는 같은 턴, Tank Movement).
 
-### 상태와 전이 (States and Transitions)
+### States and Transitions (상태와 전이)
 
 | 상태 | 들어오는 조건 | 나가는 곳 |
 |---|---|---|
@@ -103,7 +103,7 @@ X/Y/Z 축과 전체 시점을 오가며 확인한다. 파워는 포트리스처�
 | `Charging` | 발사 키 누름(조준 값 잠금) | `Fired`(떼기·시간초과), `Aiming`(취소) |
 | `Fired` | `Fire` 명령 전송 | — (턴의 비행·정산 단계로) |
 
-### 다른 시스템과의 상호작용 (Interactions with Other Systems)
+### Interactions with Other Systems (다른 시스템과의 상호작용)
 
 | 시스템 | 상호작용 |
 |---|---|
@@ -119,7 +119,7 @@ X/Y/Z 축과 전체 시점을 오가며 확인한다. 파워는 포트리스처�
 | Contextual HUD | 각도·방위·파워 표시, 파워 게이지와 지난 파워 눈금 |
 | Match Setup & Roster | 모드 → 가이드 종류 |
 
-## 공식 (Formulas)
+## Formulas (공식)
 
 The power_charge formula is defined as:
 
@@ -147,7 +147,7 @@ The guide_length formula is defined as:
 **Output Range:** 파워 60·45°(36 m/s)에서 경쟁형 36 tick ≈ 수평 15 m, 안내형 90 tick ≈ 수평 38 m(비행 153 tick 중 59%).
 **Example:** 파워 60, 각도 45°, 안내형 → 90개 점, 바람에 휘는 궤적.
 
-## 예외 상황 (Edge Cases)
+## Edge Cases (예외 상황)
 
 - **충전 시작 직후 떼기**: 파워 5.0으로 발사(거의 제자리).
 - **100 도달 후 계속 누름**: 100에서 머문다. 턴 시간이 끝나면 100으로 발사.
@@ -159,7 +159,7 @@ The guide_length formula is defined as:
 - **친구끼리 안내형을 원함**: 친선전 방에서 방장이 안내형을 고른다(Rule 10). 랭크·일반 매칭은 항상 경쟁형.
 - **충전 중 각도 키를 누름**: 무시. 떼서 발사하거나 취소한 뒤에 바꿀 수 있다.
 
-## 의존성 (Dependencies)
+## Dependencies (의존성)
 
 **상위 (Upstream):**
 - Ballistics — `PredictPath`, 발사 공식.
@@ -173,28 +173,28 @@ The guide_length formula is defined as:
 **이 GDD가 요구하는 다른 문서 변경 (2026-11-12 반영):**
 - Information Visibility: 미리 준비 항목에서 파워 제거(충전식). 지난 파워는 Self.
 
-## 시각/청각 요구사항 (Visual/Audio Requirements)
+## Visual/Audio Requirements (시각/청각 요구사항)
 
 - 충전음: 파워에 따라 음높이가 오르는 소리, 100 도달 시 다른 음.
 - 가이드 선: 고채도 발광(컨셉 Visual Anchor 1). 안내형의 바람 영향 구간은 색을 달리한다.
 
-## UI 요구사항 (UI Requirements)
+## UI Requirements (UI 요구사항)
 
 - 각도·방위·파워 숫자(0.1 단위)와 파워 게이지, 지난 파워 눈금.
 - 모바일: 조준 패드, 미세 버튼, 큰 발사(충전) 버튼, 취소 버튼 — 가로 화면 고정.
 
-## 게임 감각 (Game Feel)
+## Game Feel (게임 감각)
 
 - 충전 게이지는 부드럽게 오르고, 떼는 순간 발사가 0프레임 지연 없이 느껴져야 한다(입력 → 포신 반동 → 발사음이 같은 프레임).
 
-## 상호 참조 (Cross-References)
+## Cross-References (상호 참조)
 
 - `design/gdd/ballistics.md` — Rules 2, 11
 - `design/gdd/information-visibility.md` — Rules 3, 4
 - `design/gdd/turn-delay-economy.md` — 시간초과
 - `design/gdd/character-weapon-archetypes.md` — 패턴
 
-## 인수 기준 (Acceptance Criteria)
+## Acceptance Criteria (인수 기준)
 
 **Rules 1–3**
 - **GIVEN** 각도 45.0°에서 Shift+↑, **THEN** 45.1°; ↑만 누르면 46.0°; 89.0°에서 ↑는 89.0° 유지.
@@ -217,7 +217,7 @@ The guide_length formula is defined as:
 - **GIVEN** 2:2 온라인, **WHEN** 내가 조준 중, **THEN** 아군 클라이언트에는 내 가이드 선·숫자가 보이고 적 클라이언트에는 포신 방향만 보인다.
 - **GIVEN** 상대 턴, **WHEN** 각도·방위·무기를 바꿈, **THEN** 내 턴 시작 시 그 값이 유지되고 파워는 지난 파워 눈금만 남는다.
 
-## 미해결 질문 (Open Questions)
+## Open Questions (미해결 질문)
 
 - ~~온라인 일반 대전의 가이드~~ → 결정(2026-11-12): 매칭은 경쟁형, 친선전은 방장이 안내형/경쟁형/끔을 선택.
 - **`CHARGE_RATE` 40/s** — 포트리스 체감과 비교해 플레이테스트로 조정. 모바일은 더 느리게 할지.

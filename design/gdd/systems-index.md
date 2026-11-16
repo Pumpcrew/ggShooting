@@ -25,10 +25,10 @@ VECTOR DUEL은 1:1~4:4 팀 턴제 3D 포격전이다. 기계적 범위는 세 �
 
 | # | System Name | Category | Priority | Status | Design Doc | Depends On |
 |---|-------------|----------|----------|--------|------------|------------|
-| 1 | Deterministic Simulation Core (inferred) | Core | MVP | In Review | design/gdd/deterministic-simulation-core.md | — |
+| 1 | Deterministic Simulation Core (inferred) | Core | MVP | Approved | design/gdd/deterministic-simulation-core.md | — |
 | 2 | Input | Core | MVP | In Review | design/gdd/input.md | — |
-| 3 | Match Setup & Roster (inferred) | Core | MVP | In Review | design/gdd/match-setup-roster.md | — |
-| 4 | Information Visibility | Core | MVP | In Review | design/gdd/information-visibility.md | Deterministic Simulation Core, Match Setup & Roster |
+| 3 | Match Setup & Roster (inferred) | Core | MVP | Approved | design/gdd/match-setup-roster.md | — |
+| 4 | Information Visibility | Core | MVP | Approved | design/gdd/information-visibility.md | Deterministic Simulation Core, Match Setup & Roster |
 | 5 | Ballistics | Gameplay | MVP | In Review | design/gdd/ballistics.md | Deterministic Simulation Core, Destructible Terrain |
 | 6 | Field Effects (wind, tornado, amplifier) | Gameplay | MVP | In Review | design/gdd/field-effects.md | Deterministic Simulation Core, Ballistics |
 | 7 | Damage, Health & Elimination (inferred) | Gameplay | MVP | In Review | design/gdd/damage-health-elimination.md | Match Setup & Roster, Ballistics |
@@ -59,7 +59,7 @@ VECTOR DUEL은 1:1~4:4 팀 턴제 3D 포격전이다. 기계적 범위는 세 �
 | 32 | Destructible Terrain | Core | MVP | In Review | design/gdd/destructible-terrain.md | Deterministic Simulation Core, Match Setup & Roster |
 | 33 | Ban/Pick Phase (밴픽, added 2026-11-12) | Online | Alpha | In Review | design/gdd/ban-pick-phase.md | Match Setup & Roster, Character & Weapon Archetypes, Arena & Level, Matchmaking Queue |
 | 34 | Items (아이템 — 효과·로컬 MVP / 골드·상점 Alpha, 2026-11-12) | Gameplay | MVP | In Review | design/gdd/items.md | Turn Delay Economy, Damage, Health & Elimination, Character & Weapon Archetypes |
-| 35 | Practice Range (사격장, added 2026-11-12) | Meta | MVP | In Review | design/gdd/menus-local-lobby.md (Rules 14–18) | Match Setup & Roster, Ballistics, Field Effects |
+| 35 | Practice Range / Practice Mode (사격장·연습 모드, added 2026-11-12; rules split out 2026-11-16) | Meta | MVP | Approved | design/gdd/practice-mode.md (UI: menus-local-lobby.md Rules 14–18) | Deterministic Simulation Core, Match Setup & Roster, Ballistics, Field Effects |
 
 ---
 
@@ -99,7 +99,7 @@ VECTOR DUEL은 1:1~4:4 팀 턴제 3D 포격전이다. 기계적 범위는 세 �
 
 1. Deterministic Simulation Core — every combat rule runs on it; replay, server authority and CPU solving reuse it.
 2. Input — keyboard/mouse, touch gestures (pinch zoom, three-finger rotate), D-pad, mobile landscape lock.
-3. Match Setup & Roster — player count/teams, HP = 5000 ÷ N, damage scale = 20 ÷ N, total turns = 50 + 10 × (N − 2), spawn layout.
+3. Match Setup & Roster — player count/teams, HP = 5000 ÷ N, damage scale = 20 ÷ N, round limit = ceil((50 + 10 × (N − 2)) ÷ N), spawn layout.
 4. Account & Authentication — no in-game dependency (Alpha).
 
 ### Core Layer (depends on foundation)

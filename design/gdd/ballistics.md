@@ -49,7 +49,7 @@ values are re-validated at 60 Hz.
    (c) collision — tanks (Rule 5), then terrain (Rule 6), then arena bounds (Rule 7);
    (d) if the projectile has flown `flight_tick_limit` ticks (core F2), it resolves
    out-of-bounds with no impact effect.
-5. **Tank collision.** Each alive tank is a sphere of radius `TANK_HIT_RADIUS` centred at
+5. **Tank collision.** Each alive tank (an `Inactive` practice target is not a tank — Practice Mode Rule 10) is a sphere of radius `TANK_HIT_RADIUS` centred at
    `tankPos + TANK_HIT_CENTER_OFFSET`. The test is **swept**: the segment from the previous
    to the current position against each sphere (F4); the earliest hit along the segment wins,
    ties broken by lower participant index. The firing tank is not collidable for its own

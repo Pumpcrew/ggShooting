@@ -2,12 +2,12 @@
 
 > **상태 (Status)**: In Review
 > **작성 (Author)**: user + Claude (game-designer, ux-designer review)
-> **최종 수정 (Last Updated)**: 2026-11-12
+> **최종 수정 (Last Updated)**: 2026-11-16
 > **최종 검증 (Last Verified)**: 2026-11-12
 > **언어**: 한국어
 > **구현 기둥 (Implements Pillar)**: Pillar 1 (Skill Decides), Pillar 4 (Readable Chaos)
 
-## 요약 (Summary)
+## Summary (요약)
 
 처음 하는 사람이 **약 10분** 안에 3D 조준·시점 교차 검증·바람·방어 판정·턴 딜레이를 몸으로 익히고 쉬운 CPU와 첫
 매치를 끝내게 하는 단계별 강좌다(컨셉 Onboarding 6단계). 각 단계는 목표 하나, 성공 조건 하나이며, 실제 매치와 같은
@@ -16,7 +16,7 @@
 
 > **빠른 참조** — 계층: `Meta` · 우선순위: `Vertical Slice` · 핵심 의존: `Aiming, Camera, Defense Timing Judgement, Turn Delay Economy`
 
-## 개요 (Overview)
+## Overview (개요)
 
 프로토타입에서 첫 명중이 3–4턴째였고(기준선 경계), MVP 맵은 능선 때문에 더 늦어질 수 있다 — 이는 의도된 난이도다
 (사용자 결정 2026-11-12). 그래서 튜토리얼이 "어떻게 맞히는가"를 먼저 가르친다. 원칙은 셋이다. (1) **읽기보다 해 보기** — 한
@@ -24,9 +24,9 @@
 같은 연습 설정 위에서 단계 스크립트만 더한다. (3) **숫자 비공개 유지** — 턴 딜레이는 계산식을 보여 주지 않고 "가볍다·
 무겁다"로만 가르친다(Turn Delay Rule 14).
 
-## 상세 설계 (Detailed Design)
+## Detailed Design (상세 설계)
 
-### 핵심 규칙 (Core Rules)
+### Core Rules (핵심 규칙)
 
 **진입과 진행**
 
@@ -45,9 +45,9 @@
    | 1 탱크 시점 조준 | 정지 표적 맞히기 | 표적 직격 또는 3 m 안 착탄 1회 | 바람 0, 표적 60 m 정면, 안내형 가이드 |
    | 2 시점 교차 검증 | X/Y/Z·전체 시점으로 보정 | 시점 2개 이상을 써서, 측면 40 m 비켜선 표적 명중 | 바람 0, 가이드 짧게(경쟁형) |
    | 3 바람 읽기 | 바람을 보고 조준 수정 | 바람 4에서 명중 1회 → 바람 8에서 명중 1회 | 가이드 경쟁형(바람 미반영) — 직접 보정 |
-   | 4 방어 타이밍 | 날아오는 탄 막기 | GREAT 이상 2회(처음 3발은 판정 트랙 느리게 보여 주기: 트랙 표시만 1.5배 길게, 판정 창은 그대로) | 표적 탱크가 나를 쏨, 피해 0 |
-   | 5 턴 딜레이·연속 턴 | 가벼운 행동으로 연속 턴 만들기 | 연속 턴 1회 달성 | 상대 CPU 1대(티어 1), 내 초기 딜레이 유리하게, 안내: "이동·턴 넘기기는 가볍고, 필살기는 가장 무겁다. 맞히면 다음 차례가 빨라진다." |
-   | 6 첫 매치 | 쉬운 CPU와 1:1 | 매치 끝까지(승패 무관) | 튜토리얼 맵, CPU 티어 1, 짧은 턴 제한(20턴) |
+   | 4 방어 타이밍 | 날아오는 탄 막기 | GREAT 이상 2회(처음 3발은 판정 트랙 느리게 보여 주기: 트랙 표시만 1.5배 길게, 판정 창은 그대로) | 표적 탱크가 나를 쏨, 체력 감소 0(판정으로 줄어든 피해 숫자는 표시) |
+   | 5 턴 딜레이·연속 턴 | 가벼운 행동으로 연속 턴 만들기 | 연속 턴 1회 달성 | 일반 로컬 1:1(practice 아님): 상대 CPU 1대(티어 1), `firstTeamOverride` = 내 팀, `initialDelayOverride` 나 0 · CPU 60, 안내: "이동·턴 넘기기는 가볍고, 필살기는 가장 무겁다. 맞히면 다음 차례가 빨라진다." 성공 조건을 채웠는데 위기 가속이 한 번도 일어나지 않았으면 `ScriptEnd` 전에 게이지 HUD를 강조하고 한 줄로 설명한다("체력이 30% 이하면 게이지가 1.5배 빨리 찬다"); 6단계에서 처음 위기가 오면 같은 힌트를 한 번 더 띄운다(사용자 결정 2026-11-16) |
+   | 6 첫 매치 | 쉬운 CPU와 1:1 | 매치 끝까지(승패 무관) | 튜토리얼 맵, CPU 티어 1, 짧은 라운드 제한(10라운드 — 이전 20턴과 같음) |
 
 6. **충전 연습.** 단계 1 시작에 "누르고 있으면 파워가 차고, 떼면 발사"를 가이드 표시와 함께 3번 연습(Aiming Rule 4).
    단계 2부터 충전 중 조준 잠금(Aiming Rule 5)을 한 문장으로 알려 준다.
@@ -58,7 +58,7 @@
    |---|---|---|
    | A 지형 파기·낙하 | 적 밑을 파서 떨어뜨리기, 장외 위험 | 크레이터로 표적에 낙하 피해 1회 |
    | B 토네이도·증폭기 | 토네이도로 휘어 맞히기, 증폭기 통과 | 토네이도 통과 명중 1회, 증폭 명중 1회 |
-   | C 필살기 | 게이지 채우기(적 피해·방어 성공), 위기 가속 | 필살기 사용 1회(게이지 미리 90%로 시작) |
+   | C 필살기 | 게이지 채우기(적 피해·방어 성공) — 위기 가속은 단계 5에서(연습에서는 체력이 줄지 않음, 사용자 결정 2026-11-16) | 필살기 사용 1회(게이지 미리 90%로 시작) |
    | D 아이템 | 공격·방어·이동형 각 1개 써 보기, 아이템은 딜레이가 더 든다 | 각 종류 1회 사용 |
    | E 무기 원형 | MVP 원형 4종(강타·다연발·위성 레이저·화살) 차례로 쏴 보기 | 원형마다 명중 1회 |
    | **F 밴픽** (2026-11-12) | 20초 동시 밴픽 연습: 캐릭터 밴 1·픽 1, 팀 맵 밴, 방장 맵 선택, Ready 취소 불가, 시간 종료 자동 Ready(Ban/Pick Phase) | 가상 참가자 3명(스크립트)과 함께 밴·픽·Ready를 20초 안에 완료 |
@@ -73,8 +73,12 @@
 
 **시뮬레이션**
 
-9. 튜토리얼은 사격장과 같은 `practice` 설정 + **단계 스크립트**(표적 위치, 바람 고정, 표적 행동, 성공 판정)로 돌아간다.
-   단계 6만 일반 로컬 매치(`Local`, 턴 제한 20)다. 실제 매치와 다른 규칙은 없다 — 단계 4의 "트랙 느리게 보여 주기"는 표시만
+9. 단계 1–4와 선택 강좌 A·B·C·D·E는 사격장과 같은 `practice` 설정 + **단계 스크립트**(표적 위치, 바람 고정, 표적 사격,
+   성공 판정)로 돌아간다(Practice Mode — 표적 위치는 F1과 Rule 5로 검증, 표적 사격·바람 고정은 `PracticeSet`; 강좌 C의 게이지 90%는
+   `initialGaugeOverride` = 9,000; 연습에는 딜레이가 없으므로 강좌 D의 "아이템은 딜레이가 더 든다"는 안내 문구로만 설명). 성공 판정이 나면 스크립트가 `ScriptEnd`로 매치를 끝낸다(기록 없음 — 사용자 결정 2026-11-16).
+   단계 5·6은 일반 로컬 매치(`Local`)다(사용자 결정 2026-11-13): 단계 5는 `firstTeamOverride`·`initialDelayOverride`(Match Setup Rule 1)로
+   내 첫 연속 턴이 쉽게 나오게 하고, 성공 조건을 채우면 스크립트가 매치를 끝낸다(`ScriptEnd`, 기록 없음 — 코어 Rule 4). 단계 6은 `roundLimitOverride` = 10이다.
+   실제 매치와 다른 규칙은 없다 — 단계 4의 "트랙 느리게 보여 주기"는 표시만
    바꾸고 판정 창은 같다(Defense Rule 2b — 판정 창 고정 결정 준수).
 
 **완주 보상 (사용자 결정 2026-11-12)**
@@ -95,12 +99,12 @@
 
 10. 튜토리얼 완료율·단계별 소요 시간·포기 단계를 기록(Analytics, Full Vision — 로컬에서는 기기에만).
 
-### 상태와 전이 (States and Transitions)
+### States and Transitions (상태와 전이)
 
 `NotStarted` → `Step(n)` → (`Hint(k)`) → `Step(n+1)` … → `CoreDone` → (선택 강좌) → `AllDone`. 어느 상태에서든
 `Skipped`(건너뛰기) 또는 `Paused`(나가기, 진행 저장).
 
-### 다른 시스템과의 상호작용 (Interactions with Other Systems)
+### Interactions with Other Systems (다른 시스템과의 상호작용)
 
 | 시스템 | 상호작용 |
 |---|---|
@@ -115,7 +119,7 @@
 | Arena & Level | 훈련장 맵 |
 | Input / Contextual HUD | 기기별 안내, 강조 표시 |
 
-## 공식 (Formulas)
+## Formulas (공식)
 
 The hint_escalation formula is defined as:
 
@@ -137,7 +141,7 @@ The tutorial_time_target formula is defined as:
 **Output Range:** 기본 6단계 약 10분(컨셉 목표).
 **Example:** 플레이테스트 중앙값이 15분을 넘으면 단계 안내·힌트 시점을 줄인다.
 
-## 예외 상황 (Edge Cases)
+## Edge Cases (예외 상황)
 
 - **단계 1에서 첫 발에 명중**: 바로 다음 단계(반복 강요 없음).
 - **단계 4에서 계속 MISS**: 힌트 단계에 따라 트랙 표시 확대·"착탄 순간 Space" 강조. 6번 실패 후 "건너뛰기" 버튼 강조(판정 창은 넓히지 않음).
@@ -146,7 +150,7 @@ The tutorial_time_target formula is defined as:
 - **튜토리얼 도중 탭 전환**: 일시정지.
 - **이미 숙련자**: 첫 실행 안내에서 "나중에" → 메뉴에서 언제든.
 
-## 의존성 (Dependencies)
+## Dependencies (의존성)
 
 **상위 (Upstream):** Aiming, Camera, Defense Timing Judgement, Turn Delay Economy (+ Menus 사격장, Arena & Level).
 
@@ -154,21 +158,21 @@ The tutorial_time_target formula is defined as:
 
 **이 GDD가 요구하는 다른 문서 변경:** Arena & Level — 튜토리얼 맵 "훈련장"과 변형 2개를 목록에 추가(20개 정식 맵과 별도).
 
-## 시각/청각 요구사항 (Visual/Audio Requirements)
+## Visual/Audio Requirements (시각/청각 요구사항)
 
 - 목표 문구는 화면 위 가운데 큰 글씨, 조작 강조는 해당 HUD 요소에 맥동 테두리.
 - 단계 성공: 짧은 효과음 + 체크 표시(0.6초).
 
-## UI 요구사항 (UI Requirements)
+## UI Requirements (UI 요구사항)
 
 - 튜토리얼 메뉴: 기본 6단계와 선택 강좌 5개 목록(완료 체크), 단계별 다시 하기.
 - 안내 패널은 HUD 중앙 영역을 가리지 않는다(HUD Rule 1).
 
-## 게임 감각 (Game Feel)
+## Game Feel (게임 감각)
 
 - 매 단계가 "한 번 성공했다"는 작은 쾌감으로 끝나야 한다 — 실패해도 힌트가 다음 시도를 쉽게 만든다.
 
-## 상호 참조 (Cross-References)
+## Cross-References (상호 참조)
 
 - `design/gdd/game-concept.md` — Onboarding curve
 - `design/gdd/menus-local-lobby.md` — Rules 2, 14–18
@@ -176,7 +180,7 @@ The tutorial_time_target formula is defined as:
 - `design/gdd/turn-delay-economy.md` — Rule 14
 - `design/gdd/arena-level.md` — 데이터 형식
 
-## 인수 기준 (Acceptance Criteria)
+## Acceptance Criteria (인수 기준)
 
 **Rules 1–4**
 - **GIVEN** 첫 실행, **THEN** 메인 메뉴에서 튜토리얼 안내가 한 번 뜬다; "나중에"를 누르면 다시 뜨지 않는다.
@@ -200,7 +204,7 @@ The tutorial_time_target formula is defined as:
 - **GIVEN** 처음 온라인 대전 진입, 강좌 F 미완료, **THEN** 밴픽 연습 안내가 뜬다.
 - **GIVEN** 플레이테스트 10명, **THEN** 기본 6단계 중앙값 ≤ 12분, 완주율 ≥ 80%.
 
-## 미해결 질문 (Open Questions)
+## Open Questions (미해결 질문)
 
 - ~~튜토리얼 보상~~ → 결정(2026-11-12): 골드 지급(Rule 9a).
 - ~~밴픽 설명 강좌~~ → 결정(2026-11-12): 강좌 F 추가, 온라인 첫 진입 시 자동 안내.

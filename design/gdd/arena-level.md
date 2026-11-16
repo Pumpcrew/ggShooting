@@ -7,7 +7,7 @@
 > **언어**: 한국어
 > **구현 기둥 (Implements Pillar)**: Pillar 4 (Readable Chaos), Pillar 1 (Skill Decides), Pillar 5 (Comeback Window)
 
-## 요약 (Summary)
+## Summary (요약)
 
 경기장은 **하늘에 떠 있는 정사각형 전투 플랫폼**이다. 지형은 높이맵(256 m × 256 m, 1 m 격자)이고,
 가장자리는 끝없는 낭떠러지라 밖으로 떨어지면 탈락한다(사용자 결정과 일치). 경기장 데이터는 높이맵,
@@ -16,7 +16,7 @@
 
 > **빠른 참조** — 계층: `Gameplay` · 우선순위: `MVP` · 핵심 의존: `Match Setup & Roster, Field Effects, Destructible Terrain`
 
-## 개요 (Overview)
+## Overview (개요)
 
 포트리스의 맵은 지형 자체가 전략이다: 높은 곳이 유리하고, 언덕 뒤에 숨고, 상대 밑을 파서 떨어뜨린다.
 VECTOR DUEL의 경기장도 같은 역할을 하되, 3D라서 "측면 각"과 "방위"가 더해진다. 세계관(먼 미래)에 맞춰
@@ -25,16 +25,16 @@ VECTOR DUEL의 경기장도 같은 역할을 하되, 3D라서 "측면 각"과 "�
 궤적이 주인공, 배경은 저채도). 이 GDD는 경기장 데이터 형식, 공정성·검증 규칙, 높이 기준, 그리고 MVP
 경기장 설계안을 정한다. 출시 목표는 **경기장 20개**(사용자 결정 2026-11-12, 컨셉의 3–5개를 대체).
 
-## 상세 설계 (Detailed Design)
+## Detailed Design (상세 설계)
 
-### 핵심 규칙 (Core Rules)
+### Core Rules (핵심 규칙)
 
 **데이터 형식**
 
 1. **경기장 데이터 = 높이맵 + 정의 파일.**
    - **높이맵:** 257 × 257 정점, 16비트 흑백 이미지 또는 원시 배열, 값 = 높이(cm, Destructible Terrain
      Rule 1과 같은 단위). 1 m 간격, 경기장 영역 x, z ∈ [−128, 128] m.
-   - **정의 파일(JSON):** `arenaId`, 이름, 테마, `fieldBaseY`, 팀 시작 구역 2개, 팀별 대체 시작 위치 4개,
+   - **정의 파일(JSON):** `arenaId`, 이름, 테마, `fieldBaseY`, 팀 시작 구역 2개, 팀별 대체 시작 위치 4개, `practiceOrigin`(x, z)·`practiceForwardDeg`(연습 모드의 내 시작점·정면 — Practice Mode Rule 3, F1), 선택 필드 `holeMask`(257 × 257 비트, 구멍 = 1 — Rule 4),
      필드 효과 구역, 필드 슬롯 목록(종류), 최대 높이, 카메라 기본값.
 2. **좌표 기준.** 팀 0은 −X(서쪽), 팀 1은 +X(동쪽)에서 시작한다. 높이 0 = 기반암(Destructible Terrain
    Rule 2).
@@ -43,8 +43,7 @@ VECTOR DUEL의 경기장도 같은 역할을 하되, 3D라서 "측면 각"과 "�
      (시작 구역은 필수, 나머지는 권장).
    - 최대 높이 `ARENA_MAX_HEIGHT`(60 m) — 지형 성형(흙 쌓기)도 이 위로 못 올림(Destructible Terrain Rule 4).
    - `fieldBaseY`: 필드 효과 원기둥의 바닥 높이(Field Effects Rule 5 개정). 보통 분지 바닥 높이.
-4. **장외.** 높이맵 영역 밖은 낭떠러지다. 영역 안이라도 경기장이 정한 **구멍**(높이 0 이하로 표시된 곳,
-   MVP에는 없음)은 없다 — 기반암은 뚫리지 않는다.
+4. **장외.** 높이맵 영역 밖은 낭떠러지다. 영역 안의 **구멍**(장외로 취급하는 곳)은 정의 파일의 `holeMask`로만 표시한다(MVP 경기장에는 없음). 높이 0은 기반암이며 구멍이 아니다 — 기반암은 뚫리지 않는다(2026-11-16 설계 리뷰).
 
 **공정성**
 
@@ -60,8 +59,8 @@ VECTOR DUEL의 경기장도 같은 역할을 하되, 3D라서 "측면 각"과 "�
 **검증 (빌드 시 자동, 실패하면 빌드 거부)**
 
 9. 대칭(Rule 5, 높이 1 cm 이내), 사거리(Rule 6), 사선(Rule 7), 가장자리(Rule 8), 시작 구역 흙 깊이(Rule 3),
-   시작 구역 경사 ≤ 20°, 대체 시작 위치(팀당 4개, 서로 ≥ 10 m, 모든 필드 최대 반경 + 3 m 밖 — Match Setup
-   Edge Case), 필드 구역이 시작 구역과 겹치지 않음, 최대 높이 이하.
+   시작 구역 경사 ≤ 20°, 대체 시작 위치(팀당 4개, 서로 ≥ 20 m — 탱크 1대가 두 슬롯을 함께 막지 못하게, Match Setup Rule 8 개정 2026-11-16; 상대 팀 시작 구역·대체 위치에서 10 m 초과 — 상대 탱크가 슬롯을 막지 못하게; 시작 구역 밖이어도 되나 흙 깊이·경사 ≤ 20°·가장자리 검사를 받음; 필드 구역 사각형에서 그 경기장 필드 슬롯의 최대 r + `TANK_CLEARANCE`(3 m)보다 멀리 — Match Setup
+   Edge Case), 필드 구역이 시작 구역과 겹치지 않음, 최대 높이 이하, `practiceOrigin`이 팀 0 시작 구역 안이고 Practice Mode Rule 5 (a)(b)를 만족.
 
 **MVP 경기장: "잔해 분지 (Debris Basin)" — 설계안**
 
@@ -82,7 +81,8 @@ VECTOR DUEL의 경기장도 같은 역할을 하되, 3D라서 "측면 각"과 "�
       (Pillar 1). 능선은 파괴 가능 지형이라 매치가 진행되며 깎여 사선이 열린다(매치마다 다른 전개,
       Pillar 4·5).
 11. **팀 시작 구역:** 팀 0 x ∈ [−78, −62], z ∈ [−40, 40]; 팀 1은 점대칭. 최대 교차 거리 ≈ 175 m ≤ 180(Rule 6).
-12. **대체 시작 위치(팀 0):** (−70, −30), (−70, −10), (−70, 10), (−70, 30); 팀 1은 점대칭.
+12. **대체 시작 위치(팀 0):** (−70, −30), (−70, −10), (−70, 10), (−70, 30); 팀 1은 점대칭. (간격 20 m — Rule 9 충족)
+12a. **연습 원점:** `practiceOrigin` (−70, 0), `practiceForwardDeg` 0°(+X). 훈련장과 그 변형도 같은 값(Claude 기본값, 2026-11-16 — Practice Mode Open Question).
 13. **필드:** `fieldBaseY` = 12 m. 필드 구역 x ∈ [−45, 45], z ∈ [−60, 60](프로토타입 범위를 넓힘). 슬롯:
     토네이도 1(반경 7, 높이 55), 증폭기 1(반경 9, 높이 35) — Field Effects 기본 크기.
 14. **테마:** 궤도 잔해 위 플랫폼. 지면은 금속판·흙이 섞인 어두운 저채도 색, 가장자리 아래로 구름층.
@@ -128,12 +128,12 @@ VECTOR DUEL의 경기장도 같은 역할을 하되, 3D라서 "측면 각"과 "�
     정해져야 하기 때문이다(Match Setup Rule 1). 뽑힌 경기장은 로딩 화면에서 모두에게 공개된다. 매치 설정에는
     뽑힌 `arenaId`만 남는다(리플레이는 그 경기장으로 재현).
 
-### 상태와 전이 (States and Transitions)
+### States and Transitions (상태와 전이)
 
 경기장 데이터는 매치 중 바뀌지 않는다(지형 변화는 Destructible Terrain의 상태). 매치 `Setup`에서 읽고
 지형 상태를 초기화한다.
 
-### 다른 시스템과의 상호작용 (Interactions with Other Systems)
+### Interactions with Other Systems (다른 시스템과의 상호작용)
 
 | 시스템 | 상호작용 |
 |---|---|
@@ -147,7 +147,7 @@ VECTOR DUEL의 경기장도 같은 역할을 하되, 3D라서 "측면 각"과 "�
 | Art Bible / 환경 아트 | 테마, 지면 재질, 배경 |
 | Menus & Local Match Lobby | 경기장 선택 UI |
 
-## 공식 (Formulas)
+## Formulas (공식)
 
 The point_symmetry_check formula is defined as:
 
@@ -195,7 +195,7 @@ The soil_depth_check formula is defined as:
 **Output Range:** MVP 고지대 2,200 cm → 통과(필살기 크레이터 R 12 m로 파도 기반암까지 10 m 여유).
 **Example:** 고지대 22 m, 기가 임팩트 직격 → 바닥 10 m.
 
-## 예외 상황 (Edge Cases)
+## Edge Cases (예외 상황)
 
 - **능선이 완전히 깎임**: 분지가 평평해지면 바람·필드 위주 전투가 된다 — 의도된 매치 후반 변화.
 - **고지대 가장자리 아래 파기**: 고지대 끝 비탈이 깎여 절벽이 생길 수 있다 — 절벽 낙하는 Tank Movement 규칙.
@@ -204,7 +204,7 @@ The soil_depth_check formula is defined as:
 - **비대칭 아트 소품**: 충돌이 없는 장식만 비대칭 허용(높이맵·충돌에는 영향 없음).
 - **흙 쌓기로 최대 높이 도달**: 60 m에서 멈춤.
 
-## 의존성 (Dependencies)
+## Dependencies (의존성)
 
 **상위 (Upstream):** Match Setup & Roster, Field Effects, Destructible Terrain(데이터를 받는 쪽이지만 형식은 이 GDD가 정의).
 
@@ -214,29 +214,29 @@ The soil_depth_check formula is defined as:
 - Field Effects Rules 5, 11: 필드 원기둥 바닥 = `fieldBaseY`(기존 "기반암 0부터").
 - Destructible Terrain: `MIN_SOIL_DEPTH` = 8 m, `ARENA_MAX_HEIGHT_CM` = 6,000 값을 이 GDD에서 정함.
 
-## 시각/청각 요구사항 (Visual/Audio Requirements)
+## Visual/Audio Requirements (시각/청각 요구사항)
 
 - 가장자리 너머로 구름층·도시 불빛(저채도). 가장자리 경계선에 희미한 발광 띠(장외 경계 가독성).
 - 바람 소리는 고지대에서 더 크게.
 
-## UI 요구사항 (UI Requirements)
+## UI Requirements (UI 요구사항)
 
 - 경기장 선택(로비, 방장만 조작): 이름, 위에서 본 미리보기 이미지, 맨 위에 "Random"(물음표 아이콘). 다른 참가자에게는 선택 결과만 보임.
 - Random 선택 시 로딩 화면에서 뽑힌 경기장 이름·미리보기를 크게 공개.
 - 축 시점 격자(Camera)는 경기장 영역 전체에.
 
-## 게임 감각 (Game Feel)
+## Game Feel (게임 감각)
 
 - 첫 사격부터 "능선을 넘길까, 옆으로 돌아갈까"를 고민하게 만든다 — 프로토타입의 평지보다 첫 명중이 늦어질 수 있으므로 튜토리얼 맵은 능선 없는 변형으로.
 
-## 상호 참조 (Cross-References)
+## Cross-References (상호 참조)
 
 - `design/gdd/destructible-terrain.md` — Rules 1–4a
 - `design/gdd/match-setup-roster.md` — Rule 8, spawn_candidate
 - `design/gdd/field-effects.md` — Rules 5, 10, 11
 - `design/gdd/ballistics.md` — F1, F2, 경계
 
-## 인수 기준 (Acceptance Criteria)
+## Acceptance Criteria (인수 기준)
 
 **Rules 1–4**
 - **GIVEN** MVP 경기장 데이터, **WHEN** 로드, **THEN** 지형 상태가 257 × 257, 값이 높이맵과 같다.
@@ -256,7 +256,7 @@ The soil_depth_check formula is defined as:
 - **GIVEN** Random, 경기장 20개, **WHEN** 20,000번 뽑기, **THEN** 각 경기장 5% ± 0.5%.
 - **GIVEN** Random으로 시작한 매치의 리플레이, **THEN** 같은 경기장·같은 시드로 재현된다(매치 설정에 `arenaId` 저장).
 
-## 미해결 질문 (Open Questions)
+## Open Questions (미해결 질문)
 
 - ~~능선 높이 30 m로 첫 명중이 늦어짐~~ → 결정(2026-11-12): **의도한 것**. 튜토리얼은 능선 없는 변형 맵.
 - ~~경기장 순서와 시기~~ → 결정(2026-11-12): Alpha 이후에 정함(20개 구상안 Rule 15).

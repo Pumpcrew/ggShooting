@@ -7,7 +7,7 @@
 > **언어**: 한국어
 > **구현 기둥 (Implements Pillar)**: Pillar 1 (Skill Decides), Pillar 2 (No Idle Turn), Pillar 5 (Comeback Window)
 
-## 요약 (Summary)
+## Summary (요약)
 
 CPU는 사람과 같은 규칙으로 움직이고, 쏘고, 막는다. **난이도는 랭크 티어와 1:1**(사용자 결정
 2026-11-12)이며, 티어가 오를수록 조준 오차가 줄고, 바람·필드를 더 정확히 계산하고, 방어 판정
@@ -16,7 +16,7 @@ CPU는 사람과 같은 규칙으로 움직이고, 쏘고, 막는다. **난이�
 
 > **빠른 참조** — 계층: `Gameplay` · 우선순위: `MVP` · 핵심 의존: `Ballistics, Field Effects, Turn Delay Economy, Character & Weapon Archetypes, Information Visibility`
 
-## 개요 (Overview)
+## Overview (개요)
 
 MVP는 AI 대전이 먼저다(컨셉 결정). 그래서 CPU가 "사람처럼 실수하지만 공정한 상대"여야 한다.
 CPU는 시뮬레이션 코어의 **시험 사격(trial mode)** 으로 후보 조준을 실제와 같은 탄도 코드로 굴려 보고
@@ -25,9 +25,9 @@ CPU는 시뮬레이션 코어의 **시험 사격(trial mode)** 으로 후보 조
 따른다. 랭크 티어 수와 이름은 Ranking GDD(Alpha)가 정하므로, 이 GDD는 **티어 수 T에 대해 보간되는 매개
 변수**로 CPU를 정의하고, MVP에서는 임시로 T = 8을 쓴다.
 
-## 상세 설계 (Detailed Design)
+## Detailed Design (상세 설계)
 
-### 핵심 규칙 (Core Rules)
+### Core Rules (핵심 규칙)
 
 **공정성**
 
@@ -37,7 +37,7 @@ CPU는 시뮬레이션 코어의 **시험 사격(trial mode)** 으로 후보 조
    (코어 Rule 11).
 2. **같은 명령.** CPU는 사람과 같은 명령(`MoveInput`, `Fire`, `Skip`)만 낸다. 특혜 없음: 같은 이동량·
    비용·턴 시간.
-3. **무작위.** 모든 무작위(대상 고르기, 오차, 방어 등급)는 그 CPU의 비공개 스트림(코어 Rule 9)에서만
+3. **무작위.** 모든 무작위(대상 고르기, 오차, 방어 등급)는 그 CPU의 비공개 스트림(코어 Rule 9 — `MatchState` 밖, CPU 컨트롤러가 보유)에서만
    뽑는다. 매치 스트림은 건드리지 않는다. 같은 시드면 같은 행동이다.
 4. **어디서 계산하나.** 로컬 AI 대전은 그 기기, 온라인은 서버가 계산한다. 계산 결과는 명령으로 전달된다.
 
@@ -165,7 +165,7 @@ CPU는 시뮬레이션 코어의 **시험 사격(trial mode)** 으로 후보 조
 
 17. CPU가 방어 대상이면 Defense Timing Judgement F3로 티어의 `pPerfect`·`pGreat`를 써 등급을 뽑는다.
 
-### 상태와 전이 (States and Transitions)
+### States and Transitions (상태와 전이)
 
 | 상태 | 들어오는 조건 | 나가는 곳 |
 |---|---|---|
@@ -175,11 +175,11 @@ CPU는 시뮬레이션 코어의 **시험 사격(trial mode)** 으로 후보 조
 | `Aiming` | 조준 탐색 완료 | `Firing`(포신 회전·충전 연출) 또는 `Skipping` |
 | `Firing` / `Skipping` | 명령 전송 | `Waiting` |
 
-### 다른 시스템과의 상호작용 (Interactions with Other Systems)
+### Interactions with Other Systems (다른 시스템과의 상호작용)
 
 | 시스템 | 상호작용 |
 |---|---|
-| Deterministic Simulation Core | trial mode, 비공개 스트림, 명령 |
+| Deterministic Simulation Core | trial mode, 스트림 시드 파생(F4 — 스트림은 CPU 컨트롤러가 보유), 명령 |
 | Information Visibility | `ViewFor`만 사용 |
 | Ballistics | 시험 사격 탄도 |
 | Field Effects | 바람·토네이도·증폭(지식 제한) |
@@ -191,7 +191,7 @@ CPU는 시뮬레이션 코어의 **시험 사격(trial mode)** 으로 후보 조
 | Special Gauge | 필살기 사용 판단 |
 | Match Setup & Roster / Matchmaking / Ranking | 티어 값, T |
 
-## 공식 (Formulas)
+## Formulas (공식)
 
 The tier_param formula is defined as:
 
@@ -234,7 +234,7 @@ The move_score formula is defined as:
 **Output Range:** 후보별 점수, 상위 2개만 시험 사격으로 확인.
 **Example:** 구덩이 안 CPU → 탈출 방향 후보가 +3으로 선택.
 
-## 예외 상황 (Edge Cases)
+## Edge Cases (예외 상황)
 
 - **적이 전부 사선 밖(지형 뒤)**: 높은 사격각 탐색으로 넘겨 쏘기; 그래도 없으면 Rule 12.
 - **CPU가 아군 바로 옆**: 벌점으로 피하지만, 낮은 티어는 오차로 오폭할 수 있다(의도).
@@ -245,7 +245,7 @@ The move_score formula is defined as:
 - **위성 레이저 원형**: 평가 지점은 표식탄 착탄 지점; 레이저는 바람 영향이 없으므로 표식탄만 탐색.
 - **원형 5–12**: 각 원형 하위 절이 생길 때 평가 규칙 추가(분열·바운스는 첫 착탄 대신 최종 폭발 지점).
 
-## 의존성 (Dependencies)
+## Dependencies (의존성)
 
 **상위 (Upstream):** Ballistics, Field Effects, Turn Delay Economy, Character & Weapon Archetypes, Information Visibility, Deterministic Simulation Core.
 
@@ -255,27 +255,27 @@ The move_score formula is defined as:
 - Defense Timing Judgement F3: MVP 기본값 20/35%는 "티어 4–5 근사"로 남기고, 실제 값은 이 GDD의 티어 표를 따른다.
 - Ranking(Alpha): 랭크 티어 수 T 확정 시 이 GDD의 임시 표를 다시 계산.
 
-## 시각/청각 요구사항 (Visual/Audio Requirements)
+## Visual/Audio Requirements (시각/청각 요구사항)
 
 - CPU 조준 중: 포신이 목표 쪽으로 부드럽게 도는 연출(공개 포신 동기화와 같음), 충전 연출(실제 충전 시간 = 파워에 맞춘 길이).
 
-## UI 요구사항 (UI Requirements)
+## UI Requirements (UI 요구사항)
 
 - 이름표에 "CPU"와 (자기 팀에게만) 티어 표시(Match Setup Rule 12).
 - 로컬 로비: 슬롯마다 티어 선택(1…T).
 
-## 게임 감각 (Game Feel)
+## Game Feel (게임 감각)
 
 - 낮은 티어는 "바람을 덜 읽는 초보", 높은 티어는 "바람까지 읽는 고수"처럼 느껴져야 한다 — 무작위 난사가 아니라 이해할 수 있는 실수.
 
-## 상호 참조 (Cross-References)
+## Cross-References (상호 참조)
 
 - `design/gdd/deterministic-simulation-core.md` — Rules 9, 11, 13, F7
 - `design/gdd/information-visibility.md` — Rule 7
 - `design/gdd/defense-timing-judgement.md` — F3
 - `design/gdd/tank-movement.md` — Rules 5, 12
 
-## 인수 기준 (Acceptance Criteria)
+## Acceptance Criteria (인수 기준)
 
 **Rules 1–4 — 공정성**
 - **GIVEN** 적 CPU, **WHEN** 상대 팀 게이지·딜레이만 다르고 나머지가 같음, **THEN** 100회 모두 같은 명령(코어 AC와 같음).
@@ -302,14 +302,17 @@ The move_score formula is defined as:
 **Rules 13–16 — 조준**
 - **GIVEN** 바람 0, 평지, 대상 70 m, **WHEN** 티어 8이 100번 쏨, **THEN** 직격 또는 3 m 이내 착탄 ≥ 80%; 티어 1은 ≤ 25%.
 - **GIVEN** 바람 8, 같은 조건, **THEN** 티어 1의 평균 빗나감이 바람 0일 때보다 크게 늘고(≥ 2배), 티어 8은 거의 같다.
-- **GIVEN** 티어 8 CPU 턴, **THEN** 계산 ≤ 500 ms, 웹 프레임 조각 ≤ 10 ms, 할당 0(코어 AC).
+- **GIVEN** 티어 8 CPU 턴, **THEN** 계산 ≤ 500 ms, 웹 프레임 조각 ≤ 8 ms, 할당 0(코어 AC).
 
 **Rule 17**
 - **GIVEN** 티어 1, 10,000번 방어, **THEN** PERFECT 5% ± 1, GREAT 20% ± 1.5.
 
-## 미해결 질문 (Open Questions)
+## Open Questions (미해결 질문)
 
 - **랭크 티어 수 T와 이름** — Ranking GDD(Alpha)에서. MVP는 임시 8.
 - **티어 간 체감 차이** — 보간이 선형이라 아래쪽 티어 차이가 작게 느껴질 수 있음 → 곡선(감마) 보정 검토.
 - ~~CPU 협동~~ → 결정(2026-11-12): 팀 대 팀이면 협동(Rules 12a–12g). 1:1에서는 해당 없음.
 - **원형 5–12 탐색 규칙** — 원형 하위 절과 함께.
+- **연습 사수 모드 (2026-11-16 설계 리뷰)** — Practice Mode 방어 연습 표적 사격의 조준: 지식 1.0, 오차 0, 이동 없음, 시험 사격 수 고정(현재 격자 1,058회), 결정적 동률 처리, 스트림 미사용, 내 탄 비행 연출 동안 프레임당 8 ms로 나눠 계산.
+- **시험 사격 수와 격자 (2026-11-13 설계 리뷰)** — 티어 1 `trials` 200이 거친 격자(7 × 7 × 17 = 833)보다 적고, 최고 티어 1,000도 거친 + 정밀(1,058)·이동 후보 확인 포함(≈ 2,724)에 못 미친다. 격자 간격을 `trials`에서 역산하는 규칙이 필요하다(코어 F7 예산은 턴 전체 상한 2,800).
+- **비공개 스트림 소유 (2026-11-16)** — CPU 비공개 스트림은 코어 `MatchState` 밖, 권위 쪽 CPU 컨트롤러가 가진다(코어 Rule 9). 조준 오차·생각 시간·방어 판정의 결과는 명령(`Fire` 값, `DefenseResults`)으로만 코어에 들어간다.

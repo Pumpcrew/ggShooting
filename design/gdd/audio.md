@@ -7,7 +7,7 @@
 > **언어**: 한국어
 > **구현 기둥 (Implements Pillar)**: Pillar 3 (Every Hit Lands Hard), Pillar 4 (Readable Chaos), Pillar 2 (No Idle Turn)
 
-## 요약 (Summary)
+## Summary (요약)
 
 소리는 "맞았다"는 손맛과 "지금 무슨 일이 일어나는지"를 귀로 알려 준다. 효과음은 무게감 있는 금속·폭발음을
 기본으로, 피해 비율에 따라 세기가 커지고, 방어 판정·연속 턴·필살기처럼 중요한 순간은 귀만으로도 구분되게
@@ -16,15 +16,15 @@
 
 > **빠른 참조** — 계층: `Presentation` · 우선순위: `Vertical Slice` · 핵심 의존: `Hit Feel & VFX, Defense Timing Judgement`
 
-## 개요 (Overview)
+## Overview (개요)
 
 MVP는 임시 효과음으로 시작하고, Vertical Slice에서 최종 품질 사운드 1세트를 완성한다(컨셉 Scope Tiers). 이 GDD는
 소리 분류(버스), 상황별 효과음 목록과 규칙, 판정과 소리의 관계, 음악 구조, 3D 공간음, 웹·모바일 제약, 성능 예산,
 설정을 정한다. 타격감의 시각 규칙은 Hit Feel & VFX가, 진동은 Input이 소유한다.
 
-## 상세 설계 (Detailed Design)
+## Detailed Design (상세 설계)
 
-### 핵심 규칙 (Core Rules)
+### Core Rules (핵심 규칙)
 
 **구조**
 
@@ -53,7 +53,7 @@ MVP는 임시 효과음으로 시작하고, Vertical Slice에서 최종 품질 �
 **음악**
 
 11. **세 층.** 메뉴 음악 / 전투 음악 / **위기 층**(전투 음악 위에 겹침). 위기 층은 우리 팀 체력 비율이 상대보다 20%p 이상
-    낮거나, 남은 턴이 10턴 이하일 때 2초에 걸쳐 들어온다(역전의 긴장 — Pillar 5).
+    낮거나, 남은 라운드가 3라운드 이하일 때(2026-11-16 라운드 기준으로 변경 — 3은 Claude 기본값) 2초에 걸쳐 들어온다(역전의 긴장 — Pillar 5).
 12. **매치 결과.** 승리 / 패배 / 무승부 짧은 음악(3–5초) 후 결과 화면 음악.
 13. **맵별 전용 BGM (사용자 결정 2026-11-12).** 경기장 20개마다 **그 맵의 개성에 맞춘 전용 전투 음악**을 하나씩 만든다
     (20곡, 공유 없음). 각 곡은 위기 층(Rule 11)을 자기 곡에 맞춘 별도 스템으로 가진다. 곡 방향 예(Arena Rule 15 구상안 기준):
@@ -86,11 +86,11 @@ MVP는 임시 효과음으로 시작하고, Vertical Slice에서 최종 품질 �
 18. 웹 메모리 예산 안에서 오디오 ≤ 64 MB(압축 상태, 1024 MB 전체 예산 — technical-preferences), 음악은 스트리밍, 효과음은
     메모리 로드. 오디오 처리 프레임당 ≤ 1 ms.
 
-### 상태와 전이 (States and Transitions)
+### States and Transitions (상태와 전이)
 
 음악 상태: `Menu` → (매치 로딩) → `Battle` ⇄ `Battle + Crisis`(Rule 11 조건) → `Result` → `Menu`.
 
-### 다른 시스템과의 상호작용 (Interactions with Other Systems)
+### Interactions with Other Systems (다른 시스템과의 상호작용)
 
 | 시스템 | 상호작용 |
 |---|---|
@@ -107,7 +107,7 @@ MVP는 임시 효과음으로 시작하고, Vertical Slice에서 최종 품질 �
 | Menus & Local Match Lobby | 첫 입력 오디오 시작, 메뉴·결과 음악 |
 | Settings & Accessibility | 볼륨, 음성 끄기 |
 
-## 공식 (Formulas)
+## Formulas (공식)
 
 The explosion_loudness formula is defined as:
 
@@ -125,12 +125,12 @@ The explosion_loudness formula is defined as:
 
 The crisis_layer formula is defined as:
 
-`crisis = (상대 팀 체력 비율 − 우리 팀 체력 비율 ≥ 0.20) ∨ (남은 턴 ≤ 10)`
+`crisis = (상대 팀 체력 비율 − 우리 팀 체력 비율 ≥ 0.20) ∨ (남은 라운드 ≤ 3)`
 
 **Output Range:** 참/거짓, 바뀔 때 2초 페이드.
 **Example:** 우리 30% · 상대 55% → 참.
 
-## 예외 상황 (Edge Cases)
+## Edge Cases (예외 상황)
 
 - **4:4 필살기 연속 폭발**: 우선순위·`MAX_VOICES`로 정리, 같은 tick 폭발은 가장 큰 것 하나만 큰 소리(Hit Feel Rule 2와 같은 원칙).
 - **판정 대상 기기의 판정 전 착탄**: 그 착탄 소리는 정상, 판정 소리만 결과 뒤.
@@ -138,7 +138,7 @@ The crisis_layer formula is defined as:
 - **웹 오디오 장치 변경(이어폰 연결)**: 재생 장치 전환을 따라감.
 - **관전자**: 판정 소리는 작게.
 
-## 의존성 (Dependencies)
+## Dependencies (의존성)
 
 **상위 (Upstream):** Hit Feel & VFX, Defense Timing Judgement.
 
@@ -146,25 +146,25 @@ The crisis_layer formula is defined as:
 
 **이 GDD가 요구하는 다른 문서 변경:** 없음.
 
-## 시각/청각 요구사항 (Visual/Audio Requirements)
+## Visual/Audio Requirements (시각/청각 요구사항)
 
 이 GDD 전체가 청각 요구사항이다. 사운드 스타일 가이드(재질감·참고작)는 Art Bible과 함께 `design/audio-style.md`로(Vertical Slice).
 
-## UI 요구사항 (UI Requirements)
+## UI Requirements (UI 요구사항)
 
 - 설정 > 소리: 마스터·음악·효과음·UI·음성 슬라이더, 음성 끄기, 위기 음악 끄기, **맵별 BGM**(게임 밖에서만 — Rule 13b).
 
-## 게임 감각 (Game Feel)
+## Game Feel (게임 감각)
 
 - 강한 한 방은 "정지 → 낮게 울리는 폭발 → 금속 파편 소리"의 3단. PERFECT 방어는 격투 게임 저스트 가드처럼 맑고 짧은 금속음.
 
-## 상호 참조 (Cross-References)
+## Cross-References (상호 참조)
 
 - `design/gdd/hit-feel-vfx.md` — Rules 1–5
 - `design/gdd/defense-timing-judgement.md` — Rules 9–10, Visual/Audio
 - `design/gdd/input.md` — Rule 10(진동)
 
-## 인수 기준 (Acceptance Criteria)
+## Acceptance Criteria (인수 기준)
 
 **Rules 1–3**
 - **GIVEN** 효과음 40개 동시 요청, **THEN** 32개만 재생되고 판정·내 피격 소리는 항상 남는다.
@@ -176,7 +176,7 @@ The crisis_layer formula is defined as:
 - **GIVEN** pct 11.2 착탄, **THEN** 폭발음 −3.0 dB·저음 +4.5 dB.
 
 **Rules 11–13**
-- **GIVEN** 남은 턴 10, **THEN** 위기 층이 2초에 걸쳐 들어온다.
+- **GIVEN** 남은 라운드 3, **THEN** 위기 층이 2초에 걸쳐 들어온다.
 
 **Rules 13–13b — 맵별 BGM**
 - **GIVEN** 기본 설정, **WHEN** "섬 군도" 매치, **THEN** 섬 군도 전용 곡이 나온다.
@@ -187,7 +187,7 @@ The crisis_layer formula is defined as:
 - **GIVEN** 웹 첫 로딩, **THEN** 첫 입력 전 소리 없음, 첫 입력 후 메뉴 음악 시작, 콘솔 오디오 오류 없음.
 - **GIVEN** 웹 기준 노트북, **THEN** 오디오 메모리 ≤ 64 MB, 오디오 처리 ≤ 1 ms/프레임.
 
-## 미해결 질문 (Open Questions)
+## Open Questions (미해결 질문)
 
 - **음성 언어** — 한국어 기본, 영어·일본어는 출시 시장에 따라.
 - ~~경기장 음악 수~~ → 결정(2026-11-12): 맵마다 전용 BGM 20곡, 맵별 BGM 설정 메뉴(Rules 13–13b).

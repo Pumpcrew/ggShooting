@@ -55,8 +55,7 @@ per-tick field rules that Ballistics calls, and the RNG draws for fields and win
    lifecycle state: `Active` (has a position) or `Dormant` (no position). Field cylinders
    stand on the arena's `fieldBaseY` (Arena & Level, revised 2026-11-12) up to `fieldBaseY + h`;
    they ignore terrain shape.
-6. **Initial placement.** At setup, slots are placed in slot index order (F4); each starts
-   `Active` with a countdown `turnsLeft = rand_range(LIFE_MAX − LIFE_MIN + 1) + LIFE_MIN`.
+6. **Initial placement.** At setup, slots are placed in slot index order (F4); each starts `Active` with a countdown `turnsLeft = rand_range(LIFE_MAX − LIFE_MIN + 1) + LIFE_MIN`. If F4 finds no valid position at setup, the slot starts `Dormant` with a dormant countdown `rand_range(DORMANT_MAX − DORMANT_MIN + 1) + DORMANT_MIN` instead (added 2026-11-16, design review — Match Setup Rule 10).
 7. **Countdown.** At each turn end (after the wind roll), every slot's `turnsLeft` decreases by
    1, in slot order.
 8. **Telegraph.** When a slot's `turnsLeft` reaches 1, its next state is decided now and
@@ -71,8 +70,7 @@ per-tick field rules that Ballistics calls, and the RNG draws for fields and win
    `LIFE_MIN..LIFE_MAX`, Dormant: `DORMANT_MIN..DORMANT_MAX`.
 10. **Valid position.** Inside the arena's field zone; the cylinder overlaps no other
     Active slot or telegraphed ghost (centre distance ≥ `r₁ + r₂ + FIELD_GAP`); the cylinder
-    contains no alive tank (horizontal distance from tank > `r + TANK_CLEARANCE`). At setup,
-    tanks are not placed yet — spawns instead avoid field footprints (Match Setup Rule 8).
+    contains no alive tank (horizontal distance from tank > `r + TANK_CLEARANCE`; an `Inactive` practice target does not count — Practice Mode Rule 10). At setup, tanks are not placed yet — spawns instead avoid field footprints (Match Setup Rule 8); a practice match places its tanks first, so this tank check applies there (Practice Mode Rule 6).
     A tank that later drives into a field is allowed (Tank Movement).
 
 **Per-tick rules (called by Ballistics Rule 4)**
@@ -101,6 +99,7 @@ per-tick field rules that Ballistics calls, and the RNG draws for fields and win
     in order — position candidates (F4), spin if tornado, countdown; then initial wind
     (2 draws). Turn end: wind change roll (+2 if changed); then for each slot in order —
     countdown step, and any telegraph or apply draws. All on the match stream.
+16a. **Practice matches.** Pinned wind and pinned slots skip their turn-end draws, and some `PracticeSet` settings draw at the moment they are accepted (Practice Mode Rule 14; core Rule 9).
 17. **Visibility.** Wind, Active field geometry, spin and telegraphed ghosts (with the planned
     change: move / vanish / appear) are **Public**. `turnsLeft` beyond the telegraph is
     **Authority-only** — it would reveal future changes.

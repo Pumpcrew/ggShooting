@@ -137,7 +137,7 @@ formulas:
       - hp_bp
     output_range: [531, 2875]
     expression: "floor(5000 * hp_bp / (participant_count * 10000))"
-    notes: "Integer HP (core Rule 14). hp_bp = frame class 8500/10000/11500 (character-weapon-archetypes Rule 4). Standard N 2..8: 2500, 1250, 833, 625."
+    notes: "Integer HP (core Rule 14). hp_bp = frame class 8500/10000/11500 (character-weapon-archetypes Rule 4). Standard N 2..8: 2500, 1250, 833, 625. participant_count here is scalingN (2 in a practice match — practice-mode Rule 2)."
     added: 2026-11-12
     revised: "2026-11-12"
   - name: rng_stream_seed
@@ -194,21 +194,25 @@ formulas:
       - participant_count
     output_range: [2.5, 10]
     expression: "20 / participant_count"
-    notes: "Multiplier on weapon base damage; integer rounding owned by Damage, Health & Elimination. Keeps hits-to-eliminate constant across modes."
+    notes: "Multiplier on weapon base damage; integer rounding owned by Damage, Health & Elimination. Keeps hits-to-eliminate about constant across modes (±1). participant_count here is scalingN (2 in practice)."
     added: 2026-11-12
     revised: ""
-  - name: turn_limit
+  - name: round_limit
     status: active
     source: design/gdd/match-setup-roster.md
     referenced_by:
       - design/gdd/match-setup-roster.md
       - design/gdd/deterministic-simulation-core.md
+      - design/gdd/damage-health-elimination.md
+      - design/gdd/game-concept.md
+      - design/gdd/tutorial.md
+      - design/gdd/practice-mode.md
     variables:
       - participant_count
-    output_range: [50, 110]
-    expression: "50 + 10 * (participant_count - 2)"
-    notes: "Turns completed before team-HP-total decision (core Rule 8: limit N = N turns completed)."
-    added: 2026-11-12
+    output_range: [14, 25]
+    expression: "ceil((50 + 10 * (participant_count - 2)) / participant_count)"
+    notes: "Rounds completed before the team-HP-ratio decision; a round ends when every alive participant has acted (core Rule 8). Replaces turn_limit (50 + 10*(N-2) turns) — user decision 2026-11-13, stops stalling by repeated skips. Local roundLimitOverride 5..100 (Tutorial step 6 = 10). Practice stores 0."
+    added: 2026-11-16
     revised: ""
 constants:
   - name: min_soil_depth_m
@@ -515,6 +519,17 @@ constants:
     unit: deg
     added: 2026-11-12
     revised: ""
+  - name: barrel_sync_quantum_enemy
+    status: active
+    source: design/gdd/information-visibility.md
+    referenced_by:
+      - design/gdd/information-visibility.md
+      - design/gdd/deterministic-simulation-core.md
+    value: 1.0
+    unit: deg
+    notes: "Resolution forwarded to enemies; team gets barrel_sync_quantum (0.1). User decision 2026-11-12."
+    added: 2026-11-12
+    revised: ""
   - name: barrel_sync_max_hz
     status: active
     source: design/gdd/information-visibility.md
@@ -523,4 +538,56 @@ constants:
     value: 10
     unit: Hz
     added: 2026-11-12
+    revised: ""
+  - name: turn_tick_max
+    status: active
+    source: design/gdd/deterministic-simulation-core.md
+    referenced_by:
+      - design/gdd/deterministic-simulation-core.md
+      - design/gdd/tank-movement.md
+    value: 1800
+    unit: ticks
+    notes: "Upper bound of a command's turnTick = 30 s turn timer x 60 Hz; Timeout is stamped with it (core Rule 4a)."
+    added: 2026-11-16
+    revised: ""
+  - name: practice_turn_tick_max
+    status: active
+    source: design/gdd/practice-mode.md
+    referenced_by:
+      - design/gdd/practice-mode.md
+      - design/gdd/deterministic-simulation-core.md
+    value: 36000
+    unit: ticks
+    notes: "Practice has no turn timer; larger ticks are rejected (TickAboveMax) and the practice controller issues TurnRestart before the cap (practice-mode Rule 7, core Rule 4a)."
+    added: 2026-11-16
+    revised: ""
+  - name: practice_target_spacing
+    status: active
+    source: design/gdd/practice-mode.md
+    referenced_by:
+      - design/gdd/practice-mode.md
+    value: 20
+    unit: m
+    added: 2026-11-16
+    revised: ""
+  - name: fallback_slot_min_gap
+    status: active
+    source: design/gdd/arena-level.md
+    referenced_by:
+      - design/gdd/arena-level.md
+      - design/gdd/match-setup-roster.md
+    value: 20
+    unit: m
+    notes: "Fallback start slots per team are >= 20 m apart so one placed tank blocks at most one slot (match-setup-roster Rule 8)."
+    added: 2026-11-16
+    revised: ""
+  - name: max_ticks_per_frame
+    status: active
+    source: design/gdd/deterministic-simulation-core.md
+    referenced_by:
+      - design/gdd/deterministic-simulation-core.md
+    value: 4
+    unit: ticks per frame
+    notes: "Local turn clock advances at most this many turn ticks per rendered frame; excess dropped (core Rule 4a)."
+    added: 2026-11-16
     revised: ""

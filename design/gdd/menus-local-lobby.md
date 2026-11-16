@@ -7,7 +7,7 @@
 > **언어**: 한국어
 > **구현 기둥 (Implements Pillar)**: Pillar 2 (No Idle Turn — 매치까지 빠르게), Pillar 4 (Readable Chaos)
 
-## 요약 (Summary)
+## Summary (요약)
 
 게임을 켜서 AI 대전을 시작하고, 끝나면 결과를 보고 다시 하는 흐름의 모든 화면이다: **타이틀 → 메인 메뉴 →
 로컬 대전 로비 → 로딩 → (매치) → 일시정지 → 결과**. MVP는 로그인 없는 로컬 AI 대전만 있고, 로비에서 팀 인원
@@ -16,7 +16,7 @@
 
 > **빠른 참조** — 계층: `UI` · 우선순위: `MVP` · 핵심 의존: `Match Setup & Roster, Character & Weapon Archetypes`
 
-## 개요 (Overview)
+## Overview (개요)
 
 MVP 가설("3D 조준·방어 판정·턴 딜레이가 들어간 팀 턴제 포격전이 재미있는가")은 AI 대전으로 검증한다(컨셉).
 그래서 메뉴는 짧고, 로비는 한 화면에서 끝나며, 지난 설정을 기억해 "다시 하기"가 한 번에 된다. 온라인
@@ -24,9 +24,9 @@ MVP 가설("3D 조준·방어 판정·턴 딜레이가 들어간 팀 턴제 포�
 로컬 로비의 항목과 검증, 일시정지·결과 화면, 그리고 웹 특유의 처리(전체 화면, 가로 회전 안내, 로딩)를 정한다.
 설정 화면의 세부 항목은 각 GDD(Input, Camera, HUD, Defense, Hit Feel)가 정하고, 여기서는 진입점만 둔다.
 
-## 상세 설계 (Detailed Design)
+## Detailed Design (상세 설계)
 
-### 핵심 규칙 (Core Rules)
+### Core Rules (핵심 규칙)
 
 **화면 흐름**
 
@@ -92,7 +92,7 @@ MVP 가설("3D 조준·방어 판정·턴 딜레이가 들어간 팀 턴제 포�
    항복은 우리 팀 패배로 결과 화면(사유 `Surrender` — Damage Rule 13에 사유 추가). 온라인(Alpha)에서는 일시정지가
    없고 같은 버튼이 설정 창만 연다(Input Rule 6a).
 9. **결과 화면.**
-   - 승/패/무승부, 사유(전멸 · 턴 제한 · 항복), 턴 제한이면 양 팀 체력 비율(Damage Rule 12).
+   - 승/패/무승부, 사유(전멸 · 라운드 제한 · 항복), 라운드 제한이면 양 팀 체력 비율(Damage Rule 12).
    - 참가자별: 적에게 준 피해, 아군·자신에게 준 피해, 받은 피해(Damage Rule 13), 내 판정 통계(PERFECT/GREAT/MISS,
      평균 오차 — Defense UI), 연속 턴 횟수.
    - 이 매치의 값은 매치 종료 후 공개(Information Visibility Rule 9). 단 **턴 딜레이 값은 끝나도 본인 것만**
@@ -118,19 +118,20 @@ MVP 가설("3D 조준·방어 판정·턴 딜레이가 들어간 팀 턴제 포�
 
 14. **목적.** 조준만 연습하는 모드. 메인 메뉴 "사격장" → 캐릭터·맵 고르기 → 바로 시작.
 15. **규칙.**
-    - 참가자는 나 혼자 + **표적 탱크**(움직이지도 쏘지도 않는 더미). 턴 타이머·턴 딜레이·승패 없음, 무한히 쏠 수 있다.
+    - 참가자는 나 혼자 + **표적 탱크**(움직이지 않는 더미 — 방어 연습을 켜면 나를 쏜다). 턴 타이머·턴 딜레이·승패 없음, 무한히 쏠 수 있다.
     - 사격·탄도·바람·필드·지형 파괴는 실제 매치와 같은 코드(Ballistics 등) — 연습한 감각이 그대로 통한다.
     - 가이드는 안내형/경쟁형/끔 중 선택(경쟁형으로 실전 연습).
 16. **연습 설정 패널(언제든 열기):**
-    - **바람:** 세기 0–10, 방향(다이얼), 또는 "사격마다 무작위".
+    - **바람:** 세기 0–10, 방향(다이얼), 또는 "턴 종료마다 무작위".
     - **필드:** 토네이도·증폭기 켜기/끄기, "위치 다시 뽑기".
-    - **표적:** 거리 프리셋(가까움 40 m / 중간 90 m / 멀리 150 m / 무작위), 표적 수 1–4, 표적 위치 직접 지정(맵을 누름).
+    - **표적:** 거리 프리셋(가까움 40 m / 중간 90 m / 멀리 150 m / 무작위), 표적 수 1–4(바꾸면 새 연습 매치로 다시 시작), 표적 위치 직접 지정(맵을 누름).
     - **지형:** "지형 복구"(크레이터 초기화).
-    - **방어 연습:** 켜면 표적 하나가 일정 간격으로 나를 쏘아 방어 판정을 연습(피해는 0, 판정 결과만 표시).
+    - **방어 연습:** 켜면 내가 쏠 때마다 그 뒤에 표적 하나가 나를 1발 쏘아 방어 판정을 연습(체력 감소는 0, 판정으로 줄어든 피해 숫자와 판정 결과를 표시; 턴·바람·필드는 그대로 — Practice Mode Rule 15, 사용자 결정 2026-11-13).
     - **이동:** 이동량 무제한 켜기/끄기.
 17. **기록.** 화면 구석에 이번 세션 명중률, 최근 10발 착탄 오차(m), 방어 판정 통계. 세션이 끝나면 버림(저장 안 함).
 18. **시뮬레이션 처리.** 사격장은 `Local` 모드의 특별 설정(`practice = true`)으로, 턴 종료 조건·승리 판정·딜레이를 끈다.
     표적은 행동하지 않는 참가자(체력 무한 — 맞아도 체력 감소 없이 피해 숫자만 표시).
+    설정 형식, 표적 위치(거리 프리셋 → 좌표, 검증), 실행 규칙과 연습 설정 패널의 `PracticeSet` 명령은 Practice Mode(`design/gdd/practice-mode.md`)가 소유한다(2026-11-13 설계 리뷰: 코어 Rule 15·Match Setup Rule 14에서 분리).
 
 **웹 특유 처리**
 
@@ -139,11 +140,11 @@ MVP 가설("3D 조준·방어 판정·턴 딜레이가 들어간 팀 턴제 포�
 12. **가로 회전 안내.** 세로면 화면 전체에 "가로로 돌려 주세요"(HUD Edge Case와 같음), 매치는 로컬이면 자동 일시정지.
 13. **탭 전환.** 로컬 매치 중 탭을 떠나면 자동 일시정지(충전은 취소 — Input Rule 13).
 
-### 상태와 전이 (States and Transitions)
+### States and Transitions (상태와 전이)
 
 Rule 1의 표가 상태 전이다. 매치 상태(코어)는 로딩 완료 시 `Setup`, 결과 화면 진입 시 `Ended`.
 
-### 다른 시스템과의 상호작용 (Interactions with Other Systems)
+### Interactions with Other Systems (다른 시스템과의 상호작용)
 
 | 시스템 | 상호작용 |
 |---|---|
@@ -157,7 +158,7 @@ Rule 1의 표가 상태 전이다. 매치 상태(코어)는 로딩 완료 시 `S
 | Contextual HUD | HUD 편집 진입 |
 | Ban/Pick Phase, Matchmaking, Account (Alpha) | 온라인 메뉴 항목 추가 |
 
-## 공식 (Formulas)
+## Formulas (공식)
 
 The clicks_to_match formula is defined as:
 
@@ -178,7 +179,7 @@ The slot_count formula is defined as:
 **Output Range:** CPU 1–7명.
 **Example:** 3:3 → 아군 CPU 2, 적 CPU 3.
 
-## 예외 상황 (Edge Cases)
+## Edge Cases (예외 상황)
 
 - **팀 인원을 줄임**: 넘치는 CPU 슬롯은 지워지고, 다시 늘리면 무작위·티어 3으로 채움.
 - **저장된 설정의 캐릭터·맵이 더 이상 없음**(업데이트로 제거): 그 항목만 기본값으로.
@@ -187,7 +188,7 @@ The slot_count formula is defined as:
 - **항복 확인 창에서 Esc**: 취소(매치로).
 - **CPU 티어 T가 바뀜**(Ranking 확정): 저장된 티어는 비율로 환산(`round(t × T_new / T_old)`).
 
-## 의존성 (Dependencies)
+## Dependencies (의존성)
 
 **상위 (Upstream):** Match Setup & Roster, Character & Weapon Archetypes.
 
@@ -196,21 +197,21 @@ The slot_count formula is defined as:
 **이 GDD가 요구하는 다른 문서 변경 (2026-11-12 반영):**
 - Damage, Health & Elimination Rule 13: 결과 사유에 `Surrender`(항복) 추가.
 
-## 시각/청각 요구사항 (Visual/Audio Requirements)
+## Visual/Audio Requirements (시각/청각 요구사항)
 
 - 메인 메뉴 배경: 경기장 플랫폼 위를 천천히 도는 카메라(실제 맵 사용, 저채도). 메뉴 음악.
 - 버튼 반응음, 로비에서 캐릭터를 고르면 그 캐릭터 발사음.
 
-## UI 요구사항 (UI Requirements)
+## UI Requirements (UI 요구사항)
 
 - 로비 한 화면: 왼쪽 우리 팀 슬롯, 오른쪽 적 팀 슬롯, 위 팀 인원, 아래 맵·시작 버튼. 모바일도 같은 배치(가로).
 - 상세 화면 배치는 `/ux-design`에서 `design/ux/main-menu.md`, `design/ux/local-lobby.md`, `design/ux/results.md`로.
 
-## 게임 감각 (Game Feel)
+## Game Feel (게임 감각)
 
 - "한 판 더"가 쉬워야 한다: 결과 화면에서 다시 하기가 가장 크고 기본 선택.
 
-## 상호 참조 (Cross-References)
+## Cross-References (상호 참조)
 
 - `design/gdd/match-setup-roster.md` — Rules 1–3, 13
 - `design/gdd/arena-level.md` — Rules 16–17
@@ -218,7 +219,7 @@ The slot_count formula is defined as:
 - `design/gdd/contextual-hud.md` — Rule 19
 - `design/gdd/input.md` — Rules 6, 6a, 10, 13
 
-## 인수 기준 (Acceptance Criteria)
+## Acceptance Criteria (인수 기준)
 
 **Rules 1–3 / clicks_to_match**
 - **GIVEN** 첫 실행, **WHEN** 기본값 그대로, **THEN** 3번의 입력으로 매치가 시작된다.
@@ -246,7 +247,7 @@ The slot_count formula is defined as:
 - **GIVEN** 모바일 세로, **THEN** 회전 안내만 보이고 로컬 매치는 일시정지.
 - **GIVEN** 로컬 매치 중 탭 전환, **THEN** 자동 일시정지, 충전 중이었다면 취소.
 
-## 미해결 질문 (Open Questions)
+## Open Questions (미해결 질문)
 
 - ~~사격장~~ → 결정(2026-11-12): MVP에 추가(Rules 14–18).
 - ~~로비 기본 CPU 티어~~ → 결정(2026-11-12): CPU 난이도 선택 UI(Rule 4a), 사용자가 기본 티어 지정.

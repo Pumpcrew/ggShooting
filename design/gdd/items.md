@@ -7,7 +7,7 @@
 > **언어**: 한국어
 > **구현 기둥 (Implements Pillar)**: Pillar 5 (Comeback Window), Pillar 1 (Skill Decides), Pillar 2 (No Idle Turn)
 
-## 요약 (Summary)
+## Summary (요약)
 
 포트리스처럼 매치 전에 아이템을 챙겨 가서 내 턴에 쓰는 시스템이다(사용자 결정 2026-11-12). 아이템은
 **공격형·방어형·이동형** 세 종류이고, 쓰면 그 턴 비용에 **공격형 +10%, 방어형 +5%, 이동형 +15%** 의 추가
@@ -17,7 +17,7 @@
 
 > **빠른 참조** — 계층: `Gameplay` · 우선순위: 효과 `MVP`(로컬 무료 선택) / 재화·상점 `Alpha` · 핵심 의존: `Turn Delay Economy, Damage, Health & Elimination, Character & Weapon Archetypes, Tank Movement`
 
-## 개요 (Overview)
+## Overview (개요)
 
 포트리스의 아이템은 "한 번의 역전 카드"다. 정확히 맞혔을 때 두 배로 몰아치거나, 위험할 때 버티거나, 불리한
 자리에서 빠져나간다. VECTOR DUEL에서는 아이템이 턴 딜레이를 더 쓰게 만들어(Pillar 2 — 공짜 이득 없음), 언제
@@ -25,9 +25,9 @@
 현금 구매가 없다(사용자 결정 2026-11-12 — 유료 연동은 추후 별도 결정, Open Question). 이 GDD는 아이템 목록과
 효과, 사용 규칙, 딜레이 추가, 장착(로드아웃), 골드와 상점, 모드별 적용, 공개 범위를 정한다.
 
-## 상세 설계 (Detailed Design)
+## Detailed Design (상세 설계)
 
-### 핵심 규칙 (Core Rules)
+### Core Rules (핵심 규칙)
 
 **아이템 목록 (포트리스 아이템 구성을 3D 규칙에 맞게 옮김 — 이름은 가제)**
 
@@ -42,7 +42,7 @@
    | **윈드 브레이커** | 이번 사격은 바람 영향 0(토네이도·증폭은 그대로) |
    | **정밀 조준** | 이번 턴 궤적 가이드를 안내형 150 tick(2.5초, 바람·필드 반영·착탄 표시)으로. 가이드 끔 모드에서도 이번 턴만 켜짐 |
 
-2. **방어형 (추가 딜레이 +5%)** — 쓴 뒤 **내 다음 턴이 시작될 때까지** 유지:
+2. **방어형 (추가 딜레이 +5%)** — 쓴 뒤 **내 다음 턴이 시작될 때까지** 유지(연습 모드 예외: 그 다음 턴의 표적 사격이 끝날 때 또는 그 턴의 첫 행동 명령 적용 전까지 — Practice Mode Rule 13):
 
    | 아이템 | 효과 |
    |---|---|
@@ -114,7 +114,7 @@
 16. 로드아웃(무엇을 몇 개 가져왔나)은 **Team**(적은 모름). 사용한 순간 아이템 이름과 효과는 **Public**(연출로 보임). 남은
     아이템 수도 Team. 방어형 효과가 걸린 탱크는 모두에게 표시(실드 막 등 — 상대가 알아야 공정).
 
-### 상태와 전이 (States and Transitions)
+### States and Transitions (상태와 전이)
 
 | 아이템 칸 | 조건 | 다음 |
 |---|---|---|
@@ -125,7 +125,7 @@
 |---|---|---|
 | `Active` | 방어형 사용 | `Expired`(내 다음 턴 시작) |
 
-### 다른 시스템과의 상호작용 (Interactions with Other Systems)
+### Interactions with Other Systems (다른 시스템과의 상호작용)
 
 | 시스템 | 상호작용 |
 |---|---|
@@ -143,7 +143,7 @@
 | Ranking (Alpha) | 아이템전/노아이템전 분리 |
 | Account (Alpha) | 골드·보유함 저장 |
 
-## 공식 (Formulas)
+## Formulas (공식)
 
 The item_delay formula is defined as:
 
@@ -190,7 +190,7 @@ The teleport_landing formula is defined as:
 **Output Range:** 성공 시 착탄 지점 ± 5 m.
 **Example:** 착탄이 적 탱크 7 m 옆 → 그 반대 방향 3 m 밀어 10 m 지점에 착지.
 
-## 예외 상황 (Edge Cases)
+## Edge Cases (예외 상황)
 
 - **듀얼 샷 두 번째 탄이 첫 탄 크레이터로**: 지형은 비행 중 고정(Ballistics Rule 10) — 두 탄 모두 처음 지형 기준, 크레이터는 정산에서 둘 다.
 - **실드 + PERFECT**: 피해 × 0.5 × 0.7 = 0.35.
@@ -201,7 +201,7 @@ The teleport_landing formula is defined as:
 - **공격형을 골랐는데 턴 넘기기**: 아이템은 쓰이지 않음(소모·딜레이 없음).
 - **노아이템 랭크**: 아이템 UI 자체가 없음.
 
-## 의존성 (Dependencies)
+## Dependencies (의존성)
 
 **상위 (Upstream):** Turn Delay Economy, Damage, Health & Elimination, Character & Weapon Archetypes, Tank Movement, Deterministic Simulation Core.
 
@@ -217,21 +217,21 @@ The teleport_landing formula is defined as:
 - Ballistics: 관통탄 훅 — 첫 지형 접촉 후 지형 안을 지나는 거리가 12 m 이하면 계속 비행(지형 밖으로 나올 때까지 지형 충돌 무시).
 - Destructible Terrain Rule 4: 흙벽 아이템도 지형 상승 예외(지형 성형 원형과 같은 처리, 최대 높이 제한).
 
-## 시각/청각 요구사항 (Visual/Audio Requirements)
+## Visual/Audio Requirements (시각/청각 요구사항)
 
 - 사용 시 아이템 아이콘이 탱크 위에 크게 뜨고 종류별 색(공격 빨강, 방어 파랑, 이동 초록) + 효과음.
 - 실드: 반투명 막, 앵커: 바닥 고정 고리, 텔레포트: 사라짐·나타남 섬광.
 
-## UI 요구사항 (UI Requirements)
+## UI Requirements (UI 요구사항)
 
 - HUD BR 구역에 아이템 칸 5개(남은 것만 활성). 기본 키 **4·5·6·7·8**(무기 1·2·3 다음, 시점 키 T/O/X/Y/Z/F와 겹치지 않음, 재배치 가능 — Input Rule 6). 모바일은 무기 슬롯 옆 아이템 버튼 5개.
 - 상점·보유함·로드아웃 화면(Alpha), 로컬 로비 로드아웃 선택(MVP).
 
-## 게임 감각 (Game Feel)
+## Game Feel (게임 감각)
 
 - 아이템은 "카드를 내는" 느낌 — 사용 순간 짧은 연출(0.3초)과 큰 아이콘. 딜레이가 붙는 것이 예상 딜레이 숫자에 바로 보여야 선택이 된다.
 
-## 상호 참조 (Cross-References)
+## Cross-References (상호 참조)
 
 - `design/gdd/turn-delay-economy.md` — Rules 3, 5, 12
 - `design/gdd/damage-health-elimination.md` — F2
@@ -239,7 +239,7 @@ The teleport_landing formula is defined as:
 - `design/gdd/ban-pick-phase.md`
 - `design/gdd/game-concept.md` — Business Model
 
-## 인수 기준 (Acceptance Criteria)
+## Acceptance Criteria (인수 기준)
 
 **Rules 1–3**
 - **GIVEN** 파워 업 + 직격(1:1, B 28, MISS), **THEN** 피해 280 × 1.3 = 364.
@@ -265,7 +265,7 @@ The teleport_landing formula is defined as:
 **Rule 16**
 - **GIVEN** 적 클라이언트, **THEN** 내 로드아웃 정보가 없고, 내가 실드를 쓰면 실드 표시는 보인다.
 
-## 미해결 질문 (Open Questions)
+## Open Questions (미해결 질문)
 
 - ~~유료 구매 연동~~ → 결정(2026-11-12): 유료는 스킨·패스만. 골드·아이템은 판매하지 않음.
 - **아이템 15종의 수치** — 파워 업 1.3, 실드 0.7, 수리 15% 등은 첫 제안. 아이템전 자동 대전 통계로 조정.

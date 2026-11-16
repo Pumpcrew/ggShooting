@@ -7,7 +7,7 @@
 > **언어**: 한국어
 > **구현 기둥 (Implements Pillar)**: Pillar 1 (Skill Decides), Pillar 5 (Comeback Window)
 
-## 요약 (Summary)
+## Summary (요약)
 
 온라인 매치가 시작되기 전, 모든 참가자가 **20초 동안 동시에** 캐릭터를 밴하고 고르며, 각 팀은 맵 하나를
 밴하고 방장은 남은 맵 중 하나(또는 Random)를 고른다(사용자 결정 2026-11-12). **Ready를 누르면 취소할 수
@@ -16,16 +16,16 @@
 
 > **빠른 참조** — 계층: `Online / Meta` · 우선순위: `Alpha` · 핵심 의존: `Match Setup & Roster, Character & Weapon Archetypes, Arena & Level, Matchmaking Queue`
 
-## 개요 (Overview)
+## Overview (개요)
 
 캐릭터 40명·맵 20개가 있으면 "무엇을 고르느냐"부터 승부가 시작된다. 롤(LoL)의 밴픽처럼 상대가 잘하는
 캐릭터나 맵을 빼고, 팀 조합을 맞추는 단계를 둔다. 다만 턴제 포격 게임의 템포에 맞춰 순서대로 돌아가는
 긴 밴픽 대신 **20초 동시 진행**으로 짧게 끝낸다. 결과물은 평범한 매치 설정(캐릭터 목록, `arenaId`)이며,
 이후는 Match Setup & Roster가 처리한다. 밴픽은 `MatchState` 밖에서 서버가 진행한다.
 
-## 상세 설계 (Detailed Design)
+## Detailed Design (상세 설계)
 
-### 핵심 규칙 (Core Rules)
+### Core Rules (핵심 규칙)
 
 **적용 모드 (사용자 결정)**
 
@@ -74,7 +74,7 @@
 13. 밴(캐릭터·맵), 픽(차지한 캐릭터), Ready 여부, 방장의 맵 선택은 **모두에게 실시간 공개**(LoL 방식). 이 단계에
     비공개 정보는 없다.
 
-### 상태와 전이 (States and Transitions)
+### States and Transitions (상태와 전이)
 
 | 참가자 상태 | 들어오는 조건 | 나가는 곳 |
 |---|---|---|
@@ -86,7 +86,7 @@
 | `Running` | 시작 | `Resolving`(모두 Ready 또는 20초) / `Cancelled`(나감) |
 | `Resolving` | 자동 픽·CPU 픽·최종 맵 | `Loading` |
 
-### 다른 시스템과의 상호작용 (Interactions with Other Systems)
+### Interactions with Other Systems (다른 시스템과의 상호작용)
 
 | 시스템 | 상호작용 |
 |---|---|
@@ -98,7 +98,7 @@
 | Ranking | 닷지 벌칙 |
 | Network Turn Sync | 서버 진행, 선착순 판정 |
 
-## 공식 (Formulas)
+## Formulas (공식)
 
 The ban_pick_capacity formula is defined as:
 
@@ -127,7 +127,7 @@ The map_resolution formula is defined as:
 **Output Range:** 맵 20개, 밴 최대 2개 → 최소 18개에서 선택.
 **Example:** 방장이 "분화구"를 골랐는데 상대 팀이 "분화구"를 밴 → 남은 18개 중 Random.
 
-## 예외 상황 (Edge Cases)
+## Edge Cases (예외 상황)
 
 - **같은 순간 같은 캐릭터 클릭**: 서버 도착 순서(Rule 6).
 - **내가 차지한 캐릭터를 상대가 밴하려 함**: 불가(차지된 캐릭터는 밴 대상 아님).
@@ -139,7 +139,7 @@ The map_resolution formula is defined as:
 - **친선전 1:1, 밴 끔**: 픽만 20초, 중복 불가.
 - **로컬 AI 대전**: 이 단계 없음 — 로비에서 자유롭게 고르고(중복 허용) 바로 시작.
 
-## 의존성 (Dependencies)
+## Dependencies (의존성)
 
 **상위 (Upstream):** Match Setup & Roster, Character & Weapon Archetypes, Arena & Level, Matchmaking Queue.
 
@@ -150,27 +150,27 @@ The map_resolution formula is defined as:
 - Arena & Level Rules 16–17: 온라인은 맵 밴 후 방장 선택(매칭은 밴 후 Random), Random은 직전 맵 포함.
 - Systems Index: 새 시스템 #33 Ban/Pick Phase(Alpha).
 
-## 시각/청각 요구사항 (Visual/Audio Requirements)
+## Visual/Audio Requirements (시각/청각 요구사항)
 
 - 밴: 초상화에 붉은 X와 금속 잠금 효과음. 픽: 팀색 테두리. Ready: 초상화 고정 연출(되돌릴 수 없다는 느낌의 무거운 소리).
 - 마지막 5초: 타이머 빨강, 째깍.
 
-## UI 요구사항 (UI Requirements)
+## UI Requirements (UI 요구사항)
 
 - 가운데 캐릭터 격자(40칸, 원형별 필터), 왼쪽 우리 팀·오른쪽 상대 팀 슬롯(픽·Ready 표시), 위쪽 맵 밴·방장 맵 선택 줄, 아래 큰 Ready 버튼(픽 전 비활성, 누르면 "취소 불가" 안내 없이 바로 잠김 — 버튼에 "Ready(취소 불가)" 문구).
 - 모바일: 격자 스크롤, 같은 구성.
 
-## 게임 감각 (Game Feel)
+## Game Feel (게임 감각)
 
 - 20초는 짧다 — 결정의 압박이 매치 전 긴장을 만든다. Ready의 무게(취소 불가)가 그 긴장을 끝맺는다.
 
-## 상호 참조 (Cross-References)
+## Cross-References (상호 참조)
 
 - `design/gdd/match-setup-roster.md` — Rules 1, 3
 - `design/gdd/arena-level.md` — Rules 15–17, F4
 - `design/gdd/character-weapon-archetypes.md` — Rules 1, 7
 
-## 인수 기준 (Acceptance Criteria)
+## Acceptance Criteria (인수 기준)
 
 **Rules 2–4**
 - **GIVEN** 2:2 온라인, **WHEN** A가 캐릭터 X를 밴, **THEN** 0.5초 안에 모든 클라이언트에서 X가 밴으로 보이고 아무도 고를 수 없다.
@@ -190,7 +190,7 @@ The map_resolution formula is defined as:
 **Rule 11**
 - **GIVEN** 밴픽 중 한 명이 나감, **THEN** 매치 취소, 나머지는 대기열로 돌아간다.
 
-## 미해결 질문 (Open Questions)
+## Open Questions (미해결 질문)
 
 - **CPU 픽 성향** — 무작위(현재) vs 티어별로 팀 조합을 맞춰 고르기.
 - **닷지 벌칙 정도** — Ranking GDD.

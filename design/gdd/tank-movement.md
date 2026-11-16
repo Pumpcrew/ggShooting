@@ -7,7 +7,7 @@
 > **언어**: 한국어
 > **구현 기둥 (Implements Pillar)**: Pillar 1 (Skill Decides), Pillar 2 (No Idle Turn), Pillar 5 (Comeback Window)
 
-## 요약 (Summary)
+## Summary (요약)
 
 내 턴에 탱크를 지형 위로 몰아 위치를 바꾸는 시스템이다. 턴당 이동량과 속도는 기체 등급이
 정하고(경량 24 m·10 m/s, 표준 20 m·8 m/s, 중량 16 m·6 m/s), 움직인 거리만큼 턴 딜레이가
@@ -16,7 +16,7 @@
 
 > **빠른 참조** — 계층: `Gameplay` · 우선순위: `MVP` · 핵심 의존: `Input, Match Setup & Roster, Turn Delay Economy, Destructible Terrain`
 
-## 개요 (Overview)
+## Overview (개요)
 
 포트리스에서 이동은 "각을 만들기 위해 연료를 쓰는" 선택이다. VECTOR DUEL에서는 연료 대신
 턴당 이동량(m)과 턴 딜레이(1 m당 비용)가 그 대가다. 이동은 시뮬레이션 코어 안에서 60 Hz
@@ -24,9 +24,9 @@ tick 단위로 결정론적으로 계산되므로, 서버와 모든 클라이언
 이동 입력, 이동 규칙(속도·이동량·경사·최소 간격), 낙하와 장외 탈락, 이동 거리 보고, 그리고
 이동 중 공개되는 정보를 정한다.
 
-## 상세 설계 (Detailed Design)
+## Detailed Design (상세 설계)
 
-### 핵심 규칙 (Core Rules)
+### Core Rules (핵심 규칙)
 
 **입력과 명령**
 
@@ -48,7 +48,7 @@ tick 단위로 결정론적으로 계산되므로, 서버와 모든 클라이언
 5. **한 tick의 이동.** 이동 중인 탱크는 매 tick 수평으로 `step = speed / 60` m를 입력 방향으로
    나아가려 한다(F1). 다음 순서로 판정한다:
    (a) **이동량**: 이번 턴 이동 합계가 `moveBudget`에 닿으면 멈춘다(남은 양만큼만 이동);
-   (b) **최소 간격**: 목표 지점이 살아 있는 다른 탱크와 수평 `MIN_TANK_GAP`(10 m, 컨셉 결정)
+   (b) **최소 간격**: 목표 지점이 살아 있는 다른 탱크(연습의 `Inactive` 표적 제외 — Practice Mode Rule 10)와 수평 `MIN_TANK_GAP`(10 m, 컨셉 결정)
        미만이면 그 tick은 움직이지 않는다;
    (c) **장외**: 목표 지점이 스테이지(높이맵 영역) 밖이면 탱크는 **떨어져 즉시 탈락**한다
        (Destructible Terrain Rule 4a, Rule 8);
@@ -85,7 +85,7 @@ tick 단위로 결정론적으로 계산되므로, 서버와 모든 클라이언
 12. **장외 경고.** 스테이지 끝 `EDGE_WARN_M`(5 m) 안에 들어오면 내 화면에 경고(가장자리 붉은
     표시, 진동)를 띄운다. 경고만 하고 막지는 않는다(사용자 결정: 떨어지면 무조건 탈락).
 
-### 상태와 전이 (States and Transitions)
+### States and Transitions (상태와 전이)
 
 | 상태 | 들어오는 조건 | 나가는 곳 |
 |---|---|---|
@@ -95,7 +95,7 @@ tick 단위로 결정론적으로 계산되므로, 서버와 모든 클라이언
 | `Falling` | 절벽 낙하(연출 1 tick 처리) | `Driving` 또는 `Idle` |
 | `RingOut` | 스테이지 밖 | 턴 종료 → Finalize에서 탈락 |
 
-### 다른 시스템과의 상호작용 (Interactions with Other Systems)
+### Interactions with Other Systems (다른 시스템과의 상호작용)
 
 | 시스템 | 상호작용 |
 |---|---|
@@ -111,7 +111,7 @@ tick 단위로 결정론적으로 계산되므로, 서버와 모든 클라이언
 | Contextual HUD | 남은 이동량 바, 장외 경고 |
 | CPU AI | 같은 `MoveInput`으로 이동 |
 
-## 공식 (Formulas)
+## Formulas (공식)
 
 The move_step formula is defined as:
 
@@ -155,7 +155,7 @@ The cliff_fall formula is defined as:
 **Output Range:** 1–2 m 낙하는 무피해. 1:1에서 7 m 절벽 → 250 피해.
 **Example:** 1:1, 7 m 절벽에서 몰고 내려감 → (7 − 2) × 5 × 10 = 250, Finalize에서 `Fall`(Self).
 
-## 예외 상황 (Edge Cases)
+## Edge Cases (예외 상황)
 
 - **이동 중 턴 시간 종료**: 그 tick에서 멈추고 시간초과 처리(이동 비용 + 50, Turn Delay).
 - **이동 중 다른 탱크 10 m 안으로**: 그 방향으로는 막히고, 옆으로 비켜 가는 입력은 가능.
@@ -166,7 +166,7 @@ The cliff_fall formula is defined as:
 - **서버와 클라이언트 위치가 다름**: 서버 값으로 보정(부드럽게 보간하는 것은 연출).
 - **이동만 하고 발사 안 함**: 턴 넘기기 또는 시간초과로 끝낸다.
 
-## 의존성 (Dependencies)
+## Dependencies (의존성)
 
 **상위 (Upstream):**
 - Input, Match Setup & Roster, Turn Delay Economy, Destructible Terrain.
@@ -177,21 +177,21 @@ The cliff_fall formula is defined as:
 **이 GDD가 요구하는 다른 문서 변경 (2026-11-12 반영):**
 - Damage, Health & Elimination 단계 8 (e): 이동 중 절벽 낙하 피해(본인 귀속)도 이 단계에서 함께 적용.
 
-## 시각/청각 요구사항 (Visual/Audio Requirements)
+## Visual/Audio Requirements (시각/청각 요구사항)
 
 - 무한궤도 먼지·엔진음, 등급별로 다른 소리(경량 고음, 중량 저음).
 - 절벽 낙하: 착지 충격·먼지. 장외: 떨어지는 탱크를 카메라가 잠깐 따라간다.
 
-## UI 요구사항 (UI Requirements)
+## UI Requirements (UI 요구사항)
 
 - 남은 이동량 바(m), 이동 중 실시간 감소.
 - 장외 경고(가장자리 5 m), 경사 막힘 표시(짧은 진동 + 아이콘).
 
-## 게임 감각 (Game Feel)
+## Game Feel (게임 감각)
 
 - 탱크는 묵직해야 한다(Hit Feel 컨셉과 같은 결): 출발·정지에 짧은 가감속 연출. 시뮬레이션 속도는 일정, 연출만 부드럽게.
 
-## 상호 참조 (Cross-References)
+## Cross-References (상호 참조)
 
 - `design/gdd/destructible-terrain.md` — Rules 3, 4a, F3
 - `design/gdd/damage-health-elimination.md` — Rule 8
@@ -199,7 +199,7 @@ The cliff_fall formula is defined as:
 - `design/gdd/character-weapon-archetypes.md` — Rule 4
 - `design/gdd/aiming.md` — 상태표
 
-## 인수 기준 (Acceptance Criteria)
+## Acceptance Criteria (인수 기준)
 
 **Rules 1–3**
 - **GIVEN** 카메라가 +Z를 보고 있음, **WHEN** ↑ 입력, **THEN** 탱크가 +Z(방위 90°)로 움직인다; 카메라를 X축 시점으로 바꾸면 ↑ 방향도 바뀐다.
@@ -222,7 +222,7 @@ The cliff_fall formula is defined as:
 **Rule 12**
 - **GIVEN** 가장자리 4 m, **THEN** 경고가 보이고 이동은 막히지 않는다.
 
-## 미해결 질문 (Open Questions)
+## Open Questions (미해결 질문)
 
 - **`MAX_CLIMB_DEG` 40°, `CLIFF_DROP_M` 1.0 m** — 첫 제안값. 지형 생성(Arena & Level)과 함께 조정.
 - **오르막 속도 감소** — 현재 경사와 무관하게 일정. 포트리스처럼 오르막에서 느려지게 할지.

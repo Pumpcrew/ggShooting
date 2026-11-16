@@ -7,7 +7,7 @@
 > **언어**: 한국어
 > **구현 기둥 (Implements Pillar)**: Pillar 4 (Readable Chaos), Pillar 1 (Skill Decides), Pillar 3 (Every Hit Lands Hard)
 
-## 요약 (Summary)
+## Summary (요약)
 
 카메라는 조준을 확인하는 도구이자 사격을 보여 주는 연출이다. 플레이어는 **탱크 · 전체 · X/Y/Z
 축(직교) · 자유** 시점을 키 하나로 바꾸고, 줌·회전·이동을 할 수 있다. 탄이 날아가는 동안에는
@@ -17,7 +17,7 @@
 
 > **빠른 참조** — 계층: `Core` · 우선순위: `MVP` · 핵심 의존: `Input, Aiming`
 
-## 개요 (Overview)
+## Overview (개요)
 
 3D 포격에서 가장 어려운 것은 "거리와 높이를 읽는 것"이다. VECTOR DUEL은 이를 다중 시점으로 푼다:
 탱크 시점으로 방향을 잡고, X·Z 축 측면 시점으로 높이와 거리를, Y 축 위 시점으로 방위를 확인한다
@@ -26,9 +26,9 @@
 시점 종류, 조작, 비행 중 자동 시점과 그 설정, 전환 규칙, 성능 기준을 정한다. 키·제스처 배치는 Input이
 소유한다.
 
-## 상세 설계 (Detailed Design)
+## Detailed Design (상세 설계)
 
-### 핵심 규칙 (Core Rules)
+### Core Rules (핵심 규칙)
 
 **시점 종류**
 
@@ -94,7 +94,7 @@
 16. 카메라는 연출 전용이다. `MatchState`를 바꾸지 않고, 보여 주는 것도 각자의 `ViewFor`로 받은 정보뿐이다
     (적의 비공개 정보는 애초에 기기에 없다 — Information Visibility). 카메라 상태는 네트워크로 보내지 않는다.
 
-### 상태와 전이 (States and Transitions)
+### States and Transitions (상태와 전이)
 
 | 상태 | 들어오는 조건 | 나가는 곳 |
 |---|---|---|
@@ -103,7 +103,7 @@
 | `Overridden` | 자동 중 수동 입력 | `Returning` 없이 비행 종료 후 그대로 `Manual` |
 | `Returning` | 비행 종료 | `Manual(이전 mode)`(0.3초 후) |
 
-### 다른 시스템과의 상호작용 (Interactions with Other Systems)
+### Interactions with Other Systems (다른 시스템과의 상호작용)
 
 | 시스템 | 상호작용 |
 |---|---|
@@ -118,7 +118,7 @@
 | Settings | "카메라 자동 시점" 메뉴, 회전 감도 |
 | Contextual HUD | 시점 버튼 상태 표시 |
 
-## 공식 (Formulas)
+## Formulas (공식)
 
 The follow_camera formula is defined as:
 
@@ -154,7 +154,7 @@ The overview_fit formula is defined as:
 **Output Range:** 탱크가 140 m 범위에 퍼져 있으면 줌 1. 사용자가 줌을 바꾸면 그 값을 우선.
 **Example:** 탱크들이 210 m에 퍼짐 → 1.5.
 
-## 예외 상황 (Edge Cases)
+## Edge Cases (예외 상황)
 
 - **여러 발이 서로 다른 방향으로 흩어짐**: 탄 평균을 따라가고 줌을 살짝 뒤로(퍼짐에 비례, 최대 ×1.5).
 - **탄이 경계 밖으로 나감**: 경계에서 추적을 멈추고 마지막 위치를 0.4초 보여 준 뒤 다음 탄 또는 복귀.
@@ -165,7 +165,7 @@ The overview_fit formula is defined as:
 - **축 시점에서 탱크가 겹쳐 보임**: 직교라 겹칠 수 있다 — 다른 축으로 바꿔 확인(의도된 교차 검증).
 - **설정을 매치 중 변경**: 다음 비행부터.
 
-## 의존성 (Dependencies)
+## Dependencies (의존성)
 
 **상위 (Upstream):** Input, Aiming.
 
@@ -173,29 +173,29 @@ The overview_fit formula is defined as:
 
 **이 GDD가 요구하는 다른 문서 변경:** 없음(Input Rule 6의 설정 창에 메뉴 추가).
 
-## 시각/청각 요구사항 (Visual/Audio Requirements)
+## Visual/Audio Requirements (시각/청각 요구사항)
 
 - 축 시점에는 거리 눈금 격자(10 m)와 축 표시를 겹쳐 그린다.
 - 탄 추적 시 바람 소리·탄 비행음이 카메라 가까이에서 커진다(Audio).
 
-## UI 요구사항 (UI Requirements)
+## UI Requirements (UI 요구사항)
 
 - 시점 버튼 6개(현재 시점 강조), 모바일은 위쪽 가운데(Input Rule 7).
 - 설정 > 카메라 자동 시점: S0(내 턴 시작), S1–S5 각 줄에 선택 상자 + "모두 기본값".
 - 착탄 방향 화살표(Rule 12).
 
-## 게임 감각 (Game Feel)
+## Game Feel (게임 감각)
 
 - 시점 키 전환은 즉시, 자동 연출은 부드럽게. 탄 추적은 탄보다 살짝 늦게 따라가 속도감을 준다(연출 보간, 위치 계산은 위 공식).
 
-## 상호 참조 (Cross-References)
+## Cross-References (상호 참조)
 
 - `design/gdd/input.md` — Rules 4, 6, 7, 8
 - `design/gdd/aiming.md` — 가이드
 - `design/gdd/defense-timing-judgement.md` — Rules 2a, 10, UI 요구사항
 - `design/gdd/game-concept.md` — 다중 카메라
 
-## 인수 기준 (Acceptance Criteria)
+## Acceptance Criteria (인수 기준)
 
 **Rules 1–5**
 - **GIVEN** 조준 중 X 키, **THEN** 같은 프레임에 X 축 직교 시점으로 바뀐다; T → 즉시 탱크 시점.
@@ -217,7 +217,7 @@ The overview_fit formula is defined as:
 - **GIVEN** 축 시점, **WHEN** 착탄 흔들림 요청, **THEN** 직교 카메라는 흔들리지 않는다.
 - **GIVEN** 코드 검사, **THEN** 카메라 어셈블리는 `MatchState`를 쓰지 않고 네트워크 메시지를 보내지 않는다.
 
-## 미해결 질문 (Open Questions)
+## Open Questions (미해결 질문)
 
 - **축 시점의 중심** — 탱크들의 중심(현재) vs 내 탱크 중심. 4:4에서 멀리 떨어진 적을 볼 때 불편하면 "중심 대상" 전환(Tab)을 추가.
 - **자동 추적 멀미** — 빠른 화살형 탄 추적이 어지러우면 추적 거리·보간 조정, 또는 접근성 옵션.

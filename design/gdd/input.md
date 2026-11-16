@@ -7,7 +7,7 @@
 > **언어**: 한국어
 > **구현 기둥 (Implements Pillar)**: Pillar 1 (Skill Decides), Pillar 2 (No Idle Turn), Pillar 4 (Readable Chaos)
 
-## 요약 (Summary)
+## Summary (요약)
 
 키보드·마우스와 터치 입력을 게임 동작으로 바꾸는 계층이다. 입력은 시뮬레이션을 직접 바꾸지
 않고 **명령**(`MoveInput`, `Fire`, `Skip`, `DefenseResult`)이나 **연출 신호**(포신 방향, 카메라)만
@@ -16,7 +16,7 @@
 
 > **빠른 참조** — 계층: `Foundation` · 우선순위: `MVP` · 핵심 의존: 없음(엔진 입력만)
 
-## 개요 (Overview)
+## Overview (개요)
 
 VECTOR DUEL은 웹 우선(PC 브라우저와 모바일 브라우저)으로 출시하고 이후 PC로 간다. 그래서 처음부터
 **키보드·마우스**와 **터치(가로 화면 고정)** 두 방식을 같은 품질로 지원해야 한다. 조준·이동·방어는
@@ -25,9 +25,9 @@ VECTOR DUEL은 웹 우선(PC 브라우저와 모바일 브라우저)으로 출�
 재배치(리바인딩), 그리고 다른 시스템에 넘기는 신호를 정한다. 각 동작의 의미(예: 충전 규칙)는
 해당 GDD가 소유한다.
 
-## 상세 설계 (Detailed Design)
+## Detailed Design (상세 설계)
 
-### 핵심 규칙 (Core Rules)
+### Core Rules (핵심 규칙)
 
 **구조**
 
@@ -142,13 +142,13 @@ VECTOR DUEL은 웹 우선(PC 브라우저와 모바일 브라우저)으로 출�
 
 15. MVP·웹 출시에는 없다. PC 출시(Full Vision) 때 추가한다(Open Question).
 
-### 상태와 전이 (States and Transitions)
+### States and Transitions (상태와 전이)
 
 컨텍스트 전이: `Menu` → (매치 시작) → `OtherTurn` 또는 `OwnTurn` → (Space 누름) → `Charging` →
 (뗌·취소·시간초과) → `OtherTurn`(발사 후 비행) … / 탈락 시 `Spectate` / 매치 종료 시 `Menu`. 전이는
 턴 상태를 가진 코어 이벤트(턴 시작·`Fire` 수락·탈락)로만 일어난다.
 
-### 다른 시스템과의 상호작용 (Interactions with Other Systems)
+### Interactions with Other Systems (다른 시스템과의 상호작용)
 
 | 시스템 | 상호작용 |
 |---|---|
@@ -162,7 +162,7 @@ VECTOR DUEL은 웹 우선(PC 브라우저와 모바일 브라우저)으로 출�
 | Settings | 재배치, 진동, 판정 보정, 조준 패드 감도 |
 | Tutorial | 기기별 조작 안내 |
 
-## 공식 (Formulas)
+## Formulas (공식)
 
 The key_repeat formula is defined as:
 
@@ -193,7 +193,7 @@ The aim_pad_drag formula is defined as:
 **Output Range:** 기본 감도에서 화면 위 2 cm 드래그 = 10°.
 **Example:** 오른쪽으로 0.3 cm → 방위 +1.5°.
 
-## 예외 상황 (Edge Cases)
+## Edge Cases (예외 상황)
 
 - **턴이 바뀔 때 Space를 누르고 있음**: 새 컨텍스트에서 무시, 떼고 다시 눌러야 함(Rule 3).
 - **충전 중 창 포커스 잃음**: 충전 취소(발사 아님), 턴은 계속.
@@ -205,7 +205,7 @@ The aim_pad_drag formula is defined as:
 - **하드웨어 키보드가 연결된 모바일**: 키보드 배치도 동시에 동작, 화면 버튼은 그대로 표시.
 - **웹 브라우저 단축키(Space 스크롤, 오른쪽 클릭 메뉴)**: 게임 화면에서 기본 동작을 막는다(프로토타입 처리 유지).
 
-## 의존성 (Dependencies)
+## Dependencies (의존성)
 
 **상위 (Upstream):** 없음(Unity Input System 패키지).
 
@@ -213,27 +213,27 @@ The aim_pad_drag formula is defined as:
 
 **이 GDD가 요구하는 다른 문서 변경:** 없음.
 
-## 시각/청각 요구사항 (Visual/Audio Requirements)
+## Visual/Audio Requirements (시각/청각 요구사항)
 
 - 터치 버튼 눌림 피드백(즉시 색 변화), 키보드 사용 시 화면 하단 키 안내(설정에서 숨김).
 
-## UI 요구사항 (UI Requirements)
+## UI Requirements (UI 요구사항)
 
 - 터치 배치는 Rule 7. 모든 플랫폼에서 화면 중앙 착탄 영역·턴 순서 바·체력 바를 가리지 않는다.
 - 웹·모바일 모두 오른쪽 위 설정 버튼(톱니바퀴). 설정: 키 변경 UI(PC·웹, Rule 6a), 조준 패드 감도, 회전 감도, 진동, 판정 보정(Defense), 키 안내 표시.
 
-## 게임 감각 (Game Feel)
+## Game Feel (게임 감각)
 
 - 각도·방위 키를 누르면 포신이 즉시(같은 프레임) 움직여야 한다. 반복 속도는 "빠르게 크게, Shift로 정밀하게"가 자연스러워야 한다.
 
-## 상호 참조 (Cross-References)
+## Cross-References (상호 참조)
 
 - `design/gdd/aiming.md` — Rules 2–7
 - `design/gdd/tank-movement.md` — Rules 1–3, 12
 - `design/gdd/defense-timing-judgement.md` — Rules 3, 9, UI 요구사항, 부정 입력 대응
 - `design/gdd/game-concept.md` — 줌·회전 제스처
 
-## 인수 기준 (Acceptance Criteria)
+## Acceptance Criteria (인수 기준)
 
 **Rules 1–3**
 - **GIVEN** 내 턴, **WHEN** Space 누름 → 1.375초 → 뗌, **THEN** 파워 60.0 `Fire` 하나만 나간다.
@@ -258,7 +258,7 @@ The aim_pad_drag formula is defined as:
 - **GIVEN** 충전 중 다른 탭으로 전환, **THEN** 충전이 취소되고 `Fire`가 나가지 않는다.
 - **GIVEN** 웹에서 스크립트로 만든 가짜 키 이벤트, **THEN** 무시된다.
 
-## 미해결 질문 (Open Questions)
+## Open Questions (미해결 질문)
 
 - **게임패드 배치** — PC 출시 때(아날로그 스틱 조준, 트리거 충전?).
 - **조준 패드 위치** — 왼손이 이동·조준을 모두 맡는 배치가 불편하면 조준 패드를 오른쪽으로(플레이테스트).

@@ -7,7 +7,7 @@
 > **언어**: 한국어
 > **구현 기둥 (Implements Pillar)**: Pillar 4 (Readable Chaos), Pillar 2 (No Idle Turn), Pillar 1 (Skill Decides)
 
-## 요약 (Summary)
+## Summary (요약)
 
 전투 화면의 모든 정보 표시를 한 배치로 모은 시스템이다. 화면 가운데(착탄이 보이는 곳)는 비워 두고,
 정보는 **가장자리 네 구역**에 둔다. 표시 요소는 **상황(내 턴 / 충전 / 상대 턴 / 비행 / 방어 / 관전)** 에 따라
@@ -16,7 +16,7 @@
 
 > **빠른 참조** — 계층: `UI` · 우선순위: `MVP` · 핵심 의존: `Turn Delay Economy, Field Effects, Damage, Health & Elimination, Defense Timing Judgement, Special Gauge, Information Visibility`
 
-## 개요 (Overview)
+## Overview (개요)
 
 지금까지 각 GDD가 자기 화면 요소를 정했다(조준 숫자, 파워 게이지, 딜레이 예상값, 판정 트랙, 바람 다이얼,
 필드 고스트, 장외 경고, 시점 버튼, 설정 버튼 등). 이 GDD는 그것들을 하나의 화면 배치와 표시 규칙으로
@@ -25,9 +25,9 @@
 아니라 데이터가 없다(Information Visibility Rule 6). 가로 화면 기준이며 PC·웹·모바일이 같은 구역 배치를
 쓰고 크기만 다르다.
 
-## 상세 설계 (Detailed Design)
+## Detailed Design (상세 설계)
 
-### 핵심 규칙 (Core Rules)
+### Core Rules (핵심 규칙)
 
 **화면 구역**
 
@@ -121,12 +121,12 @@
     - 버튼: "기본값으로", "취소", "저장". 저장은 키 설정과 같은 곳(브라우저 저장소 → 로그인 후 계정).
     - 판정 트랙도 옮길 수 있지만 화면 아래 절반 안으로 제한(시선 이동 최소화).
 
-### 상태와 전이 (States and Transitions)
+### States and Transitions (상태와 전이)
 
 HUD 상황: `OwnTurn` → `Charging` → `Flight` → (`Defense`) → `OtherTurn` … / `Spectate`. Input 컨텍스트와
 같은 전이를 따르고, `Defense`는 판정 창 열림·닫힘으로 겹쳐 들어온다.
 
-### 다른 시스템과의 상호작용 (Interactions with Other Systems)
+### Interactions with Other Systems (다른 시스템과의 상호작용)
 
 | 시스템 | 상호작용 |
 |---|---|
@@ -143,7 +143,7 @@ HUD 상황: `OwnTurn` → `Charging` → `Flight` → (`Defense`) → `OtherTurn
 | Input | 터치 버튼 배치(구역 BL·BR) |
 | Settings | 표시 끄기, HUD 배율 |
 
-## 공식 (Formulas)
+## Formulas (공식)
 
 The hud_area_budget formula is defined as:
 
@@ -164,7 +164,7 @@ The center_clear_rule formula is defined as:
 **Output Range:** 참/거짓(UI 레이아웃 자동 검사).
 **Example:** 1920 × 1080 → x 480–1440, y 270–810에 상시 요소 없음.
 
-## 예외 상황 (Edge Cases)
+## Edge Cases (예외 상황)
 
 - **4:4에서 팀 목록이 길어짐**: 4줄 고정, 줄 높이 축소(최소 28 dp).
 - **세로로 돌린 모바일**: 가로 고정 — 세로면 "가로로 돌려 주세요" 안내만.
@@ -174,7 +174,7 @@ The center_clear_rule formula is defined as:
 - **관전 중**: 내 조준·이동·딜레이 요소 숨김, 순서·체력·바람만.
 - **방어 창과 내 턴 시작이 겹침**: 방어 창은 비행 중에만 열리고 내 턴은 정산 뒤에 시작하므로 겹치지 않는다.
 
-## 의존성 (Dependencies)
+## Dependencies (의존성)
 
 **상위 (Upstream):** Turn Delay Economy, Field Effects, Damage, Health & Elimination, Defense Timing Judgement, Special Gauge, Information Visibility (+ Aiming, Tank Movement, Camera, Input).
 
@@ -182,21 +182,21 @@ The center_clear_rule formula is defined as:
 
 **이 GDD가 요구하는 다른 문서 변경:** 없음.
 
-## 시각/청각 요구사항 (Visual/Audio Requirements)
+## Visual/Audio Requirements (시각/청각 요구사항)
 
 - HUD는 반투명 어두운 판 + 고채도 강조색(팀색: 우리 청록, 상대 분홍 — 프로토타입).
 - 타이머 5초 이하 째깍, 판정·연속 턴 효과음(Audio).
 
-## UI 요구사항 (UI Requirements)
+## UI Requirements (UI 요구사항)
 
 이 GDD 자체가 UI 요구사항이다. UX 상세 명세(픽셀 배치, 글꼴, 애니메이션)는 `/ux-design` 단계에서
 `design/ux/hud.md`로 작성한다.
 
-## 게임 감각 (Game Feel)
+## Game Feel (게임 감각)
 
 - 내 턴이 오면 BL·BR이 아래에서 미끄러져 올라오고(0.15초), 상대 턴에는 내려가 화면이 넓어진다 — "내 차례"가 몸으로 느껴지게.
 
-## 상호 참조 (Cross-References)
+## Cross-References (상호 참조)
 
 - `design/gdd/information-visibility.md` — Rules 3, 6
 - `design/gdd/turn-delay-economy.md` — Rules 10–13
@@ -204,7 +204,7 @@ The center_clear_rule formula is defined as:
 - `design/gdd/input.md` — Rules 7, 9
 - `design/gdd/camera.md` — Rule 12
 
-## 인수 기준 (Acceptance Criteria)
+## Acceptance Criteria (인수 기준)
 
 **Rules 1–2 / hud_area_budget, center_clear_rule**
 - **GIVEN** 1920 × 1080, 1280 × 720, 2400 × 1080(휴대폰 가로), **WHEN** 모든 상황, **THEN** 상시 HUD ≤ 25%, 중앙 영역 겹침 0.
@@ -228,7 +228,7 @@ The center_clear_rule formula is defined as:
 - **GIVEN** 편집 중 요소를 화면 중앙으로 끎, **THEN** 붉게 표시되고 저장 버튼이 비활성.
 - **GIVEN** 매치 중, **THEN** 설정 창에 HUD 편집 항목이 비활성("게임 밖에서 수정").
 
-## 미해결 질문 (Open Questions)
+## Open Questions (미해결 질문)
 
 - **팀 목록 위치** — 상대 팀을 TR에 두면 바람 다이얼·설정 버튼과 붐빔 → 바람 다이얼을 T 구역 타이머 옆으로 옮길지(UX 단계).
 - **4:4 턴 순서 바 길이** — 8명 전부 vs 앞 5명.

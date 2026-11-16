@@ -7,7 +7,7 @@
 > **언어**: 한국어
 > **구현 기둥 (Implements Pillar)**: Pillar 2 (No Idle Turn), Pillar 1 (Skill Decides), Pillar 3 (Every Hit Lands Hard)
 
-## 요약 (Summary)
+## Summary (요약)
 
 내게 피해를 줄 탄이 날아오면 화면에 타이밍 트랙이 열리고, 착탄 순간에 맞춰 방어 키를 한 번
 누른다. 착탄과의 차이가 **±70 ms 안이면 PERFECT(피해 −50%), ±160 ms 안이면 GREAT(−25%)**,
@@ -16,7 +16,7 @@
 
 > **빠른 참조** — 계층: `Gameplay` · 우선순위: `MVP` · 핵심 의존: `Input, Ballistics, Damage, Health & Elimination, Deterministic Simulation Core`
 
-## 개요 (Overview)
+## Overview (개요)
 
 컨셉의 "상대 턴에도 할 일이 있다"(Pillar 2)와 격투 게임 같은 손맛(Pillar 3)을 만드는
 시스템이다. 사격이 일어나면 비행 타임라인이 미리 계산되어 모든 기기에 전달되므로(코어 Rule 6),
@@ -26,9 +26,9 @@
 좁지만, **판정이 각자 기기의 재생 시계로 이루어지므로 지연과 무관하다** — 지연은 결과가
 늦게 도착하는 문제일 뿐이고, 이것은 마감 시간으로 처리한다.
 
-## 상세 설계 (Detailed Design)
+## Detailed Design (상세 설계)
 
-### 핵심 규칙 (Core Rules)
+### Core Rules (핵심 규칙)
 
 **언제 판정하나**
 
@@ -86,7 +86,7 @@
 14. 판정 트랙은 맞는 사람 화면에만 열린다. 등급 결과는 정산 후 Public(Information Visibility Rule 3).
     입력 오차(ms)는 본인에게만(Self) 표시한다("PERFECT −12 ms").
 
-### 상태와 전이 (States and Transitions)
+### States and Transitions (상태와 전이)
 
 | 상태(대상별) | 들어오는 조건 | 나가는 곳 |
 |---|---|---|
@@ -95,11 +95,11 @@
 | `Judged` / `Missed` | 등급 확정 | `Sent`(결과 전송) |
 | `Sent` | 권위가 받음 | — (정산) |
 
-### 다른 시스템과의 상호작용 (Interactions with Other Systems)
+### Interactions with Other Systems (다른 시스템과의 상호작용)
 
 | 시스템 | 상호작용 |
 |---|---|
-| Deterministic Simulation Core | 방어 단계, `DefenseResults` 수락·거부, 비공개 난수 스트림 |
+| Deterministic Simulation Core | 방어 단계, `DefenseResults` 수락·거부, 스트림 시드 파생(CPU 스트림은 CPU 컨트롤러가 보유) |
 | Ballistics / Character & Weapon Archetypes | 기준 착탄 tick(위성 레이저는 레이저 tick) |
 | Damage, Health & Elimination | `defenseBp` |
 | Special Gauge | 성공 보너스 |
@@ -111,7 +111,7 @@
 | Settings | 판정 보정 |
 | Contextual HUD | 타이밍 트랙, 등급 표시 |
 
-## 공식 (Formulas)
+## Formulas (공식)
 
 The judgement_grade formula is defined as:
 
@@ -157,7 +157,7 @@ The cpu_grade formula is defined as:
 **Output Range:** 대상 CPU 판정 하나당 1회 뽑기. 기대 피해 배율(기본값) = 0.2 × 0.5 + 0.35 × 0.75 + 0.45 × 1 = 0.8125.
 **Example:** r = 4,100 → GREAT.
 
-## 예외 상황 (Edge Cases)
+## Edge Cases (예외 상황)
 
 - **같은 비행에서 여러 발이 시간차로 맞음**: 가장 이른 착탄 기준 판정 하나가 모두에 적용(Rule 2). 다연발 마지막 탄에 맞춰 눌러도 기준은 첫 탄.
 - **아군 탄에 맞음**: 판정한다(Rule 1). 아군의 오폭도 막을 수 있다.
@@ -169,7 +169,7 @@ The cpu_grade formula is defined as:
 - **방어 대상이 이미 앞선 피격으로 탈락**: 정산에서 남은 피격이 버려지므로 판정 결과도 의미 없음(코어 Rule 8).
 - **위성 레이저**: 표식탄이 떨어질 때가 아니라 레이저가 꽂힐 때 누른다.
 
-## 의존성 (Dependencies)
+## Dependencies (의존성)
 
 **상위 (Upstream):**
 - Input, Ballistics, Damage, Health & Elimination, Deterministic Simulation Core.
@@ -179,13 +179,13 @@ The cpu_grade formula is defined as:
 
 **이 GDD가 요구하는 다른 문서 변경:** 없음. (Hit Feel & VFX GDD 작성 시 Rule 10을 반영해야 함 — 시스템 인덱스 메모.)
 
-## 시각/청각 요구사항 (Visual/Audio Requirements)
+## Visual/Audio Requirements (시각/청각 요구사항)
 
 - 타이밍 트랙: 착탄 선을 향해 표식이 다가오고, PERFECT·GREAT 구간이 색으로 보인다(프로토타입).
 - 등급 표시: PERFECT 금색, GREAT 녹색, MISS 붉은색 큰 글자 + 등급별 효과음과 방패 이펙트.
 - 판정 순간 진동(모바일).
 
-## UI 요구사항 (UI Requirements)
+## UI Requirements (UI 요구사항)
 
 - **다른 UI와 간섭 금지(사용자 결정 2026-11-12).** 타이밍 트랙과 방어 버튼은 모든 플랫폼에서 화면
   중앙(착탄이 보이는 영역)·조준 패드·턴 순서 바·체력 바를 가리지 않는 크기와 위치로 둔다:
@@ -196,18 +196,18 @@ The cpu_grade formula is defined as:
   판정 창이 열릴 때만 활성.
 - 결과 화면에 내 판정 통계(PERFECT/GREAT/MISS 비율, 평균 오차).
 
-## 게임 감각 (Game Feel)
+## Game Feel (게임 감각)
 
 - PERFECT는 격투 게임의 저스트 가드처럼 느껴져야 한다: 짧은 정지(착탄 후), 금속 반향음, 피해 숫자가 반으로 깎이는 연출.
 
-## 상호 참조 (Cross-References)
+## Cross-References (상호 참조)
 
 - `design/gdd/deterministic-simulation-core.md` — Rules 6–9
 - `design/gdd/damage-health-elimination.md` — Rule 5, F2
 - `design/gdd/character-weapon-archetypes.md` — satellite_strike
 - `design/gdd/information-visibility.md` — Rules 3, 10
 
-## 인수 기준 (Acceptance Criteria)
+## Acceptance Criteria (인수 기준)
 
 **Rules 1–3**
 - **GIVEN** 다연발 5발 중 3발이 나에게 맞는 비행, **THEN** 판정 창은 하나이고 첫 착탄 tick 기준이며, 등급이 세 피격 모두에 적용된다.
@@ -229,7 +229,7 @@ The cpu_grade formula is defined as:
 **Rule 7 / cpu_grade**
 - **GIVEN** 같은 시드, **WHEN** 같은 매치 재현, **THEN** CPU 판정 등급이 같다; **GIVEN** 10,000번 뽑기, **THEN** PERFECT 20% ± 1.5, GREAT 35% ± 1.5.
 
-## 미해결 질문 (Open Questions)
+## Open Questions (미해결 질문)
 
 - ~~`CUE_LEAD_MS`~~ → 결정(2026-11-12): 1,200 ms 유지.
 - ~~봇·매크로 입력 방지~~ → 결정(2026-11-12): 아래 "제안 조합" 채택.

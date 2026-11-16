@@ -7,7 +7,7 @@
 > **언어**: 한국어
 > **구현 기둥 (Implements Pillar)**: Pillar 3 (Every Hit Lands Hard), Pillar 4 (Readable Chaos)
 
-## 요약 (Summary)
+## Summary (요약)
 
 맞으면 아파 보여야 한다(격투 게임 손맛 — 컨셉). 착탄 순간 **히트 스톱**(화면 정지), **카메라 흔들림**,
 큰 피해면 **짧은 슬로 모션**을 주고, 세기는 **맞은 쪽 최대체력 대비 피해 비율**로 정한다(인원 수와 무관한
@@ -16,16 +16,16 @@
 
 > **빠른 참조** — 계층: `Presentation` · 우선순위: `MVP` · 핵심 의존: `Ballistics, Damage, Health & Elimination, Defense Timing Judgement`
 
-## 개요 (Overview)
+## Overview (개요)
 
 프로토타입에서 "맞힐 때의 쾌감"이 가장 좋은 순간으로 꼽혔고, 그 핵심은 피해에 비례하는 정지·흔들림·슬로
 모션이었다. 이 GDD는 그 공식을 인원 수에 무관한 비율 기준으로 옮기고, 판정·네트워크와 충돌하지 않는
 규칙(언제 시간을 멈출 수 있나, 한 비행에 얼마나), 이펙트 종류와 가독성 원칙, 성능 예산, 접근성 옵션을
 정한다. 소리는 Audio가, 화면 숫자는 Contextual HUD가 소유한다.
 
-## 상세 설계 (Detailed Design)
+## Detailed Design (상세 설계)
 
-### 핵심 규칙 (Core Rules)
+### Core Rules (핵심 규칙)
 
 **세기 기준**
 
@@ -84,12 +84,12 @@
 18. 설정: 흔들림 0–100%, 섬광 줄이기(밝은 섬광 50% 감광), 슬로 모션 끄기, 컷인 짧게/끄기(Special Gauge Open Question).
     끌 수 없는 것: 판정 표시(공정성).
 
-### 상태와 전이 (States and Transitions)
+### States and Transitions (상태와 전이)
 
 재생 시간 상태: `Normal(1.0×)` → `HitStop(0×)` → `Slow(0.35×)` → `Normal`. 판정 대상 기기에서는 판정 확정 전
 `HitStop`·`Slow`로 들어가지 않는다(Rule 5).
 
-### 다른 시스템과의 상호작용 (Interactions with Other Systems)
+### Interactions with Other Systems (다른 시스템과의 상호작용)
 
 | 시스템 | 상호작용 |
 |---|---|
@@ -105,7 +105,7 @@
 | Audio | 효과음 연동 |
 | Settings & Accessibility | 흔들림·섬광·슬로·컷인 옵션, 품질 |
 
-## 공식 (Formulas)
+## Formulas (공식)
 
 The hitstop_duration formula is defined as:
 
@@ -135,7 +135,7 @@ The time_stretch_cap formula is defined as:
 **Output Range:** 재생이 최대 1.0초 늘어남.
 **Example:** 큰 피해 3번(200 ms + 0.5 s × 0.65 = 0.525 s씩) → 1.575 s → 둘째부터 줄여 합 1.0 s.
 
-## 예외 상황 (Edge Cases)
+## Edge Cases (예외 상황)
 
 - **다연발 12발이 연속 착탄**: 한 tick당 하나(Rule 2) + 비행당 상한(Rule 6). 작은 피해는 흔들림만.
 - **내가 판정 대상인데 앞선 착탄이 아군에게**: 그 착탄은 히트 스톱 없이(Rule 5).
@@ -144,7 +144,7 @@ The time_stretch_cap formula is defined as:
 - **저사양 기기**: 품질 자동 낮춤(프레임 50 fps 이하 3초 지속 시).
 - **관전자**: 판정 대상이 아니므로 Rule 5 제약 없음.
 
-## 의존성 (Dependencies)
+## Dependencies (의존성)
 
 **상위 (Upstream):** Ballistics, Damage, Health & Elimination, Defense Timing Judgement.
 
@@ -152,26 +152,26 @@ The time_stretch_cap formula is defined as:
 
 **이 GDD가 요구하는 다른 문서 변경:** 없음(Defense Timing Rule 10을 Rule 5로 구현).
 
-## 시각/청각 요구사항 (Visual/Audio Requirements)
+## Visual/Audio Requirements (시각/청각 요구사항)
 
 이 GDD 전체가 시각 요구사항이다. 소리: 착탄음 세기도 pct 비례(Audio GDD), 히트 스톱 동안 저역 강조.
 
-## UI 요구사항 (UI Requirements)
+## UI Requirements (UI 요구사항)
 
 - 설정 > 화면 효과: 흔들림 슬라이더, 섬광 줄이기, 슬로 모션, 컷인, 품질.
 
-## 게임 감각 (Game Feel)
+## Game Feel (게임 감각)
 
 - 강한 한 방은 "멈췄다가 터지는" 리듬: 정지(≤ 0.2초) → 흔들림 → 느린 잔향(0.5초). 약한 다연발은 "타다닥" 가볍게.
 
-## 상호 참조 (Cross-References)
+## Cross-References (상호 참조)
 
 - `design/gdd/defense-timing-judgement.md` — Rules 9–10, F2
 - `design/gdd/damage-health-elimination.md` — Rules 9–10
 - `design/gdd/camera.md` — Rule 14
 - `design/gdd/special-gauge.md` — 컷인
 
-## 인수 기준 (Acceptance Criteria)
+## Acceptance Criteria (인수 기준)
 
 **Rules 1–4 / hitstop_duration**
 - **GIVEN** 1:1 표준 대상 280 피해, **THEN** 히트 스톱 162 ms, 슬로 모션 0.5초(pct 11.2 ≥ 10).
@@ -189,7 +189,7 @@ The time_stretch_cap formula is defined as:
 - **GIVEN** 웹 기준 노트북, 4:4 필살기 동시 폭발, **THEN** 파티클 ≤ 2,000, 프레임 ≤ 16.67 ms.
 - **GIVEN** 흔들림 0%, **THEN** 카메라가 전혀 흔들리지 않는다.
 
-## 미해결 질문 (Open Questions)
+## Open Questions (미해결 질문)
 
 - **슬로 모션 0.35×·0.5초** — 4:4에서 잦으면 템포가 느려짐 → 큰 피해만 또는 탈락만으로 제한할지.
 - **이펙트 아트 스타일** — Art Bible(Craft 도구 연결 후).

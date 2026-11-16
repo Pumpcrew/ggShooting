@@ -7,7 +7,7 @@
 > **언어**: 한국어
 > **구현 기둥 (Implements Pillar)**: Pillar 5 (Comeback Window), Pillar 1 (Skill Decides), Pillar 3 (Every Hit Lands Hard)
 
-## 요약 (Summary)
+## Summary (요약)
 
 필살기 게이지는 0–100이며 100이 되면 필살기를 한 번 쏠 수 있고, 쏘면 0이 된다. 게이지는
 **적에게 준 피해**(상대 최대체력 1%당 1.2)와 **방어 성공**(PERFECT +8, GREAT +4)으로 찬다.
@@ -16,7 +16,7 @@
 
 > **빠른 참조** — 계층: `Gameplay` · 우선순위: `MVP` · 핵심 의존: `Damage, Health & Elimination, Defense Timing Judgement, Information Visibility`
 
-## 개요 (Overview)
+## Overview (개요)
 
 필살기는 매치의 큰 사건이다: 가장 강하고 가장 무겁다(딜레이 110). 게이지가 "잘 맞히는 사람"
 에게만 차면 이기는 쪽이 더 이기게 된다. 그래서 두 가지 길을 더한다. 방어를 잘하는 사람(상대
@@ -24,9 +24,9 @@
 피해 자체로는 차지 않는다 — 맞기만 해서는 필살기가 오지 않고, 몰린 상태에서도 맞히거나
 막아야 빨리 찬다. 이 GDD는 게이지 값, 획득 규칙, 사용 규칙, 공개 범위를 정한다.
 
-## 상세 설계 (Detailed Design)
+## Detailed Design (상세 설계)
 
-### 핵심 규칙 (Core Rules)
+### Core Rules (핵심 규칙)
 
 **값**
 
@@ -63,14 +63,14 @@
     가득 찼었다"는 사실은 드러난다(Information Visibility Rule 8). 게이지가 가득 찼다는 표시도 적에게는
     보이지 않는다.
 
-### 상태와 전이 (States and Transitions)
+### States and Transitions (상태와 전이)
 
 | 상태 | 조건 | 나가는 곳 |
 |---|---|---|
 | `Charging` | gauge < 10,000 | `Ready`(10,000 도달) |
 | `Ready` | gauge = 10,000 | `Charging`(필살기 사용 → 0) |
 
-### 다른 시스템과의 상호작용 (Interactions with Other Systems)
+### Interactions with Other Systems (다른 시스템과의 상호작용)
 
 | 시스템 | 상호작용 |
 |---|---|
@@ -83,7 +83,7 @@
 | Contextual HUD | 내·아군 게이지 바, Ready 연출, 위기 가속 표시 |
 | CPU AI | 필살기 사용 판단(자기 게이지·아군 게이지만 앎) |
 
-## 공식 (Formulas)
+## Formulas (공식)
 
 The gauge_from_damage formula is defined as:
 
@@ -121,7 +121,7 @@ The defense_bonus formula is defined as:
 **Output Range:** 0–1,200.
 **Example:** 체력 40%에서 PERFECT → 800; 체력 25%에서 PERFECT → 1,200.
 
-## 예외 상황 (Edge Cases)
+## Edge Cases (예외 상황)
 
 - **한 발이 적 둘을 맞힘**: 각 이벤트마다 따로 계산해 더한다.
 - **스플래시로 적과 아군을 동시에 맞힘**: 적 몫만 획득. 아군 피해는 0이고 감점도 없다.
@@ -133,7 +133,7 @@ The defense_bonus formula is defined as:
 - **CPU의 방어 성공**: 사람과 같이 보너스.
 - **자기 탄의 낙하·장외로 적이 탈락**: 크레이터를 판 사격자에게 귀속되므로 정상 획득(Destructible Terrain Rule 8).
 
-## 의존성 (Dependencies)
+## Dependencies (의존성)
 
 **상위 (Upstream):**
 - Damage, Health & Elimination — 피해 이벤트.
@@ -145,29 +145,29 @@ The defense_bonus formula is defined as:
 
 **이 GDD가 요구하는 다른 문서 변경:** 없음(코어 Rule 8의 gauge 단계, Damage Rule 9 이벤트와 일치). 컨셉의 "1%당 1.2" 유지.
 
-## 시각/청각 요구사항 (Visual/Audio Requirements)
+## Visual/Audio Requirements (시각/청각 요구사항)
 
 - 게이지가 가득 차면 내 탱크에 발광(아군 화면에서만), Ready 효과음(나만).
 - 위기 가속 중에는 게이지 바가 붉게 맥동.
 - 필살기 발사: 전용 컷인 연출(짧게, 0.6초 이하 — 턴 템포 유지).
 
-## UI 요구사항 (UI Requirements)
+## UI Requirements (UI 요구사항)
 
 - 내 게이지 바(소수점 없이 정수 %), 아군 게이지 바. 적 게이지는 표시 없음.
 - 위기 가속 상태 아이콘("×1.5").
 
-## 게임 감각 (Game Feel)
+## Game Feel (게임 감각)
 
 - 몰린 상태에서 게이지가 눈에 띄게 빨리 차는 것이 "아직 끝나지 않았다"는 느낌을 줘야 한다(Pillar 5).
 
-## 상호 참조 (Cross-References)
+## Cross-References (상호 참조)
 
 - `design/gdd/damage-health-elimination.md` — Rules 8–9
 - `design/gdd/defense-timing-judgement.md` — Rule 5
 - `design/gdd/deterministic-simulation-core.md` — Rules 8, 14
 - `design/gdd/information-visibility.md` — Rules 3, 8
 
-## 인수 기준 (Acceptance Criteria)
+## Acceptance Criteria (인수 기준)
 
 **Rule 3 / gauge_from_damage**
 - **GIVEN** 1:1, 표준 적에게 280 피해, **THEN** 공격자 게이지 +1,344.
@@ -188,7 +188,7 @@ The defense_bonus formula is defined as:
 **결정론**
 - **GIVEN** 같은 매치를 서버·웹·에디터에서 재현, **THEN** 매 턴 모든 게이지 값이 같다(정수 연산).
 
-## 미해결 질문 (Open Questions)
+## Open Questions (미해결 질문)
 
 - **위기 기준 30%와 ×1.5** — 첫 값. 역전이 너무 잦으면(자동 대전 통계) 25%·×1.3 등으로.
 - **필살기 컷인 길이** — 4:4에서 필살기가 잦으면 템포가 느려질 수 있음. 설정에서 짧게/끄기.

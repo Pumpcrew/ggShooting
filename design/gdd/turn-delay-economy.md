@@ -8,7 +8,7 @@
 > **Implements Pillar**: Pillar 2 (No Idle Turn), Pillar 1 (Skill Decides), Pillar 5 (Comeback Window)
 > **⚠ 내부 문서**: 이 문서의 비용 수치와 계산식은 개발팀 내부 전용이다(사용자 결정 2026-11-12). 플레이어 화면·튜토리얼·공개 자료에 싣지 않는다. 저장소는 비공개(사용자 확인 2026-11-12).
 
-## 요약 (Summary)
+## Summary (요약)
 
 포트리스식 턴 순서 시스템이다. 매 턴 행동한 참가자에게 그 행동의 무게만큼 **딜레이**가
 쌓이고, 딜레이가 가장 낮은 참가자가 다음 턴을 잡는다. 가벼운 행동(이동·턴 넘기기)은 다음
@@ -17,7 +17,7 @@
 
 > **Quick reference** — Layer: `Core` · Priority: `MVP` · Key deps: `Deterministic Simulation Core, Damage, Health & Elimination, Information Visibility`
 
-## 개요 (Overview)
+## Overview (개요)
 
 VECTOR DUEL은 팀이 번갈아 쏘는 게임이 아니다. 누가 다음에 쏠지는 지금까지 쌓인 딜레이가
 정한다. 그래서 "약하게 빨리 쏠까, 세게 늦게 쏠까", "이동해서 각을 잡을까, 그냥 쏠까",
@@ -29,16 +29,15 @@ VECTOR DUEL은 팀이 번갈아 쏘는 게임이 아니다. 누가 다음에 쏠
 UI에서만 나타난다.** 따라서 적은 물론 아군도 내 딜레이 숫자를 보지 않는다. 모두가 보는 것은
 턴 순서(누가 몇 번째인지)뿐이다(Information Visibility Rule 5).
 
-## 상세 설계 (Detailed Design)
+## Detailed Design (상세 설계)
 
-### 핵심 규칙 (Core Rules)
+### Core Rules (핵심 규칙)
 
 **상태**
 
 1. 참가자마다 `delay`(정수, ≥ 0)와 `lastActedTurn`(정수)을 가진다. 둘 다 `MatchState`에
    있고 해시된다.
-2. **초기값.** `delay = 참가자 index`(Match Setup Rule — 첫 팀부터 팀을 번갈아 배정되므로
-   첫 턴 순서가 팀 교대가 된다), `lastActedTurn = −1`.
+2. **초기값.** `delay = 0`(로컬 매치의 `initialDelayOverride`가 있으면 그 값 — Match Setup Rules 1, 6), `lastActedTurn = −1`. 모두 같으므로 Rule 7의 동률 처리(낮은 index 먼저)에 따라 첫 라운드는 index 순서, 곧 팀 교대가 된다(사용자 결정 2026-11-13: 이전의 `delay = index`는 정규화 뒤에도 차이가 남아 뒤 순번이 매치 내내 손해를 봤다).
 
 **턴 비용**
 
@@ -49,8 +48,7 @@ UI에서만 나타난다.** 따라서 적은 물론 아군도 내 딜레이 숫�
      필살기 `COST_SPECIAL`, 턴 넘기기 `COST_SKIP`, 시간초과 `COST_TIMEOUT`.
    - 캐릭터·무기별로 행동 비용을 다르게 줄 수 있다(Character & Weapon Archetypes가 무기
      데이터에 `delayCost`를 둔다; 없으면 위 기본값).
-4. **시간초과·턴 넘기기.** 시간초과도 그때까지 이동한 거리 비용을 더한다. 턴 넘기기는
-   이동 후에도 쓸 수 있다.
+4. **시간초과·턴 넘기기.** 시간초과도 그때까지 이동한 거리 비용을 더한다. 턴 넘기기는 이동 후에도 쓸 수 있다. 턴 넘기기를 반복해도 라운드는 생존자 전원이 행동해야 끝나므로(코어 Rule 8 라운드 제한, 사용자 결정 2026-11-13) 상대의 행동 기회를 줄여 시간을 끌 수 없다.
 4a. **아이템 추가 딜레이 (2026-11-12, Items Rule 7).** 이번 턴에 아이템을 썼으면 이번 턴 비용에 그 %를 더한다:
    공격형 +10%, 방어형 +5%, 이동형 +15%(반올림). 명중 할인은 이 더한 값 전체에 적용한다.
 5. **명중 할인.** 이번 턴에 행동자에게 귀속된 피해 이벤트(Damage Rule 9, 낙하 피해 포함)
@@ -100,17 +98,17 @@ UI에서만 나타난다.** 따라서 적은 물론 아군도 내 딜레이 숫�
     - 오프라인(AI 대전): 데이터가 기기에 있으므로 비공개 수준은 "표시하지 않음"이다.
     - 이 문서와 비용 데이터 파일은 공개 저장소·공개 패치노트에 올리지 않는다.
 
-### 상태와 전이 (States and Transitions)
+### States and Transitions (상태와 전이)
 
 딜레이에는 별도 상태가 없다. 매 턴 `Finalize`의 할인 단계에서 갱신되고(Rule 6), 다음 행동자
 선택 직후 정규화된다(Rule 8).
 
-### 다른 시스템과의 상호작용 (Interactions with Other Systems)
+### Interactions with Other Systems (다른 시스템과의 상호작용)
 
 | System | Interaction |
 |---|---|
 | Deterministic Simulation Core | `delay`·`lastActedTurn`을 `MatchState`에 보관; Finalize 순서(할인 → … → 다음 행동자 → 정규화) |
-| Match Setup & Roster | 초기 딜레이 = index |
+| Match Setup & Roster | 초기 딜레이 0(또는 로컬 `initialDelayOverride`), 첫 행동자는 Rule 7 선택 + Rule 8 정규화 |
 | Damage, Health & Elimination | 피해 이벤트(relation, dealt)로 할인 판정 |
 | Destructible Terrain | 낙하 피해도 이벤트로 들어와 할인에 포함 |
 | Tank Movement | 이번 턴 이동 거리(mm) |
@@ -120,7 +118,7 @@ UI에서만 나타난다.** 따라서 적은 물론 아군도 내 딜레이 숫�
 | CPU AI | 자기 딜레이만 사용(적·아군 딜레이 모름) |
 | Network Turn Sync | 서버 계산, 본인에게만 값 전송 |
 
-## 공식 (Formulas)
+## Formulas (공식)
 
 The turn_cost formula is defined as:
 
@@ -172,7 +170,7 @@ The normalization formula is defined as:
 **Output Range:** 정규화 후 최솟값 0, 최댓값은 대개 130 이하(최대 = 한 턴 비용 + 직전 격차).
 **Example:** 1:1, A 72 · B 30 → B 다음 행동, 정규화 후 A 42 · B 0.
 
-## 예외 상황 (Edge Cases)
+## Edge Cases (예외 상황)
 
 - **행동자가 자기 사격으로 탈락**: 비용 적용은 의미 없으므로 건너뛰고, 다음 행동자 선택에서 제외.
 - **딜레이 동률이 셋 이상**: Rule 7의 사전식 비교로 항상 한 명으로 정해진다.
@@ -183,7 +181,7 @@ The normalization formula is defined as:
 - **이동만 하고 시간초과**: 이동 비용 + 50.
 - **아군 화면에서 내 딜레이**: 숫자는 없고 공개 턴 순서만 보인다(Rule 11).
 
-## 의존성 (Dependencies)
+## Dependencies (의존성)
 
 **Upstream:**
 - Deterministic Simulation Core — 상태, Finalize 순서.
@@ -196,29 +194,29 @@ The normalization formula is defined as:
 **이 GDD가 요구하는 다른 문서 변경 (2026-11-12 반영):**
 - Information Visibility: 등급 `Self` 추가(본인만), 딜레이 값·비용·할인 결과를 Team → Self로 이동.
 
-## 시각/청각 요구사항 (Visual/Audio Requirements)
+## Visual/Audio Requirements (시각/청각 요구사항)
 
 - 연속 턴: 화면 중앙 큰 알림 + 효과음(프로토타입 "연속 턴!").
 - 턴 순서 바: 초상화 순서로, 다음 행동자 강조.
 
-## UI 요구사항 (UI Requirements)
+## UI Requirements (UI 요구사항)
 
 - 내 딜레이 숫자 1개 + 예상 딜레이 3개(빗나감 / 적 명중 / 아군·자신만 명중). 항목 분해 없음.
 - 공개 턴 순서 바(전원 동일, 숫자 없음).
 - 적·아군 초상화에는 딜레이 숫자를 표시하지 않는다.
 
-## 게임 감각 (Game Feel)
+## Game Feel (게임 감각)
 
 - 이동할 때 예상 딜레이가 실시간으로 올라가는 것이 보여야 "움직임에도 대가가 있다"가 체감된다.
 
-## 상호 참조 (Cross-References)
+## Cross-References (상호 참조)
 
 - `design/gdd/deterministic-simulation-core.md` — Rules 6, 8
 - `design/gdd/damage-health-elimination.md` — Rule 9
 - `design/gdd/information-visibility.md` — Rules 3, 5
 - `design/gdd/match-setup-roster.md` — 초기 딜레이
 
-## 인수 기준 (Acceptance Criteria)
+## Acceptance Criteria (인수 기준)
 
 **Rules 3–6 / turn_cost, hit_discount**
 - **GIVEN** 12.4m 이동 후 주무기 사격이 적을 맞힘, **WHEN** Finalize, **THEN** 행동자 딜레이는 +58(72 − 14).
@@ -236,7 +234,7 @@ The normalization formula is defined as:
 - **GIVEN** 내 턴에 이동 중, **THEN** HUD의 예상 딜레이 3값이 이동 거리에 따라 갱신되고, 화면 어디에도 1m당 비용·무기별 비용·할인율 문자열이 없다.
 - **GIVEN** 온라인 매치 시작, **THEN** 클라이언트가 받는 비용 표에는 본인 캐릭터 무기만 있다.
 
-## 미해결 질문 (Open Questions)
+## Open Questions (미해결 질문)
 
 - **비공개 수준** — Rule 15의 한계를 받아들일지, 예상 딜레이도 대략값(예: 5 단위)으로만 보여 역산을 어렵게 할지.
 - **기본 비용 수치** — 프로토타입 값 그대로. 40캐릭터 무기별 `delayCost`는 Archetypes에서 조정.
