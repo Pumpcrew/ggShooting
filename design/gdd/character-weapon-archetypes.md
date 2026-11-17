@@ -176,13 +176,13 @@ The satellite_strike formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| impactTick | int32 | 0–1,500 | calculated (Ballistics) | 표식탄 착탄 tick |
+| impactTick | int32 | 0–1,650 | calculated (Ballistics) | 표식탄 착탄 tick(발사 지연 120 + 듀얼 샷 30 + 비행 한계 1,500) |
 | SAT_ARRIVE_S | float32 (s) | 0.6 | data file | 위성 도착 연출 시점(판정에 영향 없음) |
 | SAT_BEAM_S | float32 (s) | 1.0 | data file | 착탄부터 레이저까지(방어 판정 여유) |
 | beamHitRadius | float32 (m) | 2.6 | data file (무기) | 직격 수평 반경 |
 | H(x, z) | float32 (m) | — | Destructible Terrain | 지면 높이(비행 중 고정) |
 
-**Output Range:** 착탄 후 60 tick(1.0초)에 레이저(프로토타입과 같음). 레이저는 그 무기의 빔 R(`craterR`)로 크레이터를 만들고(Destructible Terrain Rule 5), 그 `Fire`의 `lastEventTick`은 레이저 tick이다(Ballistics Rule 14). 표식탄이 경계 밖으로 나가면 레이저 없음. 레이저는 바람·필드의 영향을 받지 않고, 증폭 여부는 표식탄을 따른다(Field Effects Rule 14).
+**Output Range:** 착탄 후 60 tick(1.0초)에 레이저(프로토타입과 같음). 위성 이벤트는 표식 기록당 최대 2개(위성 도착·빔)다. 레이저는 그 무기의 빔 R(`craterR`)로 크레이터를 만들고(Destructible Terrain Rule 5), 그 `Fire`의 `lastEventTick`은 레이저 tick이다(Ballistics Rule 14). 표식탄이 경계 밖으로 나가면 레이저 없음. 레이저는 바람·필드의 영향을 받지 않고, 증폭 여부는 표식탄을 따른다(Field Effects Rule 14).
 **Example:** 착탄 tick 140 → 레이저 tick 200.
 
 ## Edge Cases (예외 상황)

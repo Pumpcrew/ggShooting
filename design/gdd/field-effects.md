@@ -75,7 +75,7 @@ per-tick field rules that Ballistics calls, and the RNG draws for fields and win
 
 **Per-tick rules (called by Ballistics Rule 6)**
 
-Order each tick (Ballistics Rule 6): integrate → collision on the tick's segment → Rule 14 amplify test at the contact point if the projectile resolved this tick, otherwise at the new position → Rule 12 rotation on the new position if still flying (the rotated velocity is used from the next tick). Ballistics emits the `enteredTornado` / `leftTornado` and `amplified` timeline events (Ballistics Rule 11).
+Order each tick (Ballistics Rule 6): integrate → collision on the tick's segment → Rule 14 amplify test at the contact point if the projectile resolved this tick, otherwise at the new position → Rule 12 rotation on the new position if still flying (the rotated velocity is used from the next tick). A `Piercing` shell counts as still flying: both hooks apply unchanged underground (Ballistics Rule 6c). Ballistics emits the `enteredTornado` / `leftTornado` and `amplified` timeline events (Ballistics Rule 11).
 
 11. **Inside test.** A point is inside a field when its horizontal distance to the centre is
     `< r` and `fieldBaseY ≤ y ≤ fieldBaseY + h`.
@@ -120,7 +120,7 @@ Telegraph is a flag on the slot for the one turn before the change.
 | System | Interaction |
 |---|---|
 | Deterministic Simulation Core | field and wind state in `MatchState`; turn-end draws on the match stream |
-| Ballistics | `a_field` (wind × `windMul`) in Rule 6(a); heading rotation (tornado) and amplify test in Rule 6(b) |
+| Ballistics | `a_field` (wind × `windMul`) in Rule 6(a); amplify test and heading rotation (tornado) in Rule 6(c) |
 | Match Setup & Roster | placement draws between first team and spawns; footprints for spawn exclusion |
 | Information Visibility | Public geometry/telegraph/wind, Authority-only countdown |
 | Damage, Health & Elimination | applies `AMP_DAMAGE_MUL` to amplified explosions |

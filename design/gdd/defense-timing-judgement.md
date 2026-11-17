@@ -137,7 +137,7 @@ The defense_deadline formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| lastEventTick | int32 | 0–1,560 | calculated (타임라인) | 마지막 이벤트 tick(레이저 지연 포함) |
+| lastEventTick | int32 | 0–1,710 | calculated (타임라인) | 마지막 이벤트 tick(레이저 지연 포함). 상한 = 발사 지연 120 + 듀얼 샷 30 + 비행 한계 1,500 + 레이저 60(Ballistics Rule 14) |
 | DEF_GRACE_MS | int32 (ms) | 2,000 | data file | 지연 여유 |
 | deadline | int64 (ms) | — | calculated (권위) | 이후는 MISS 대체 |
 

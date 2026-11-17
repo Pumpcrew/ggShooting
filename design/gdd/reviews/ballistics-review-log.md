@@ -48,3 +48,46 @@ Findings:
 Reviewed-Content-Hash: design/gdd/ballistics.md 55492243255bd836002f7873fce8e9161d309af3
 Reviewed-Content-Hash: design/registry/entities.yaml 1c302b4dae0564092fc4609783883dc9c4c2ccd1
 Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md a63d8fba9b7142eeb43791f061e2e1533c429b43
+
+## Review — 2026-11-17 (re-review 3, full) — Verdict: APPROVED with errata (E1–E16)
+Review mode: full · Workflow: standard
+Specialists: game-designer, systems-designer, qa-lead, performance-analyst, creative-director (senior) — fresh agents that did not see the revision; main review did only mechanical checks
+Scope signal: S (errata; cascades to aiming, camera, defense-timing-judgement, core, field-effects, cpu-ai)
+Blocking items: 16 errata (13 mechanical, 3 rule texts fixed by the senior ruling) | Recommended: 8
+Summary: All re-review-2 blockers resolved. Remaining items are wrong numbers in new golden ACs (headwind 108.38, piercing exit 28.96 / L 9.84), a false Tuning Knobs sentence, two AC clauses that cannot pass, and cascade wording. No design decision remains. After the errata a reduced-scope check (qa-lead, systems-designer) replaces a 4th full review.
+Prior verdict resolved: Yes
+Findings:
+- [ERRATUM E1] Tuning: P2S 0.595–0.63, G 18–20.5
+- [ERRATUM E2] AC 9 headwind x = 108.38 ± 0.05, tick 633
+- [ERRATUM E3] AC 12 first case: exit (28.96, 0.33, 0) tick 26, L 9.84, Terrain (31.14, 0, 0) tick 28; base weapon; drop "fixture output becomes golden"
+- [ERRATUM E4] AC 7: only segments where F5 reports an impact; grazing misses allowed (F5 Output Range)
+- [ERRATUM E5] AC TickLimit: powerTenths 500, speedMul 1; core Test fixtures allow flight_tick_limit override
+- [RULE E6] F6 pierce_length: seg = DetMath.Sqrt(d·d), L += seg·Δu, u_12 = u_start + (12 − L)/seg; resolves only if u_12 < u_exit (equal → exit)
+- [ERRATUM E7] Rule 16 / core Rule 13: Rules 2–10 and 12; Rule 11 outputs not written
+- [ERRATUM E8] Rule 16: blocked = atLaunch records (barrel pierce not counted, teleport fail counted); returns pierceEntry
+- [RULE E9] barrel pierce emits spawned at offset d; Pending → Piercing state row; AC 5 "(piercing excepted)"
+- [RULE E10] pierceIn/pierceOut events; reserve spawned, amplified, terminal (+2 pierce) within 9; tornado enter only if its leave fits; satellite events per Fire (Archetypes)
+- [ERRATUM E11] contact point = the record's point (entry on L = 12, barrel contact on atLaunch); field hooks unchanged while Piercing
+- [ERRATUM E12] sink[proj × (flight_tick_limit+1) + (offset − d)], k = 0 origin, count[proj], last = record point; 432,288 B; buffer[k] = sink[k+1]
+- [ERRATUM E13] lastEventTick ≤ 120 + 30 + flight_tick_limit + 60 = 1,710 (Rule 14; Defense range 0–1,710)
+- [ERRATUM E14] Camera follows OOB shells to the record tick, then "out" mark 0.4 s at the last edge crossing; Rule 17 "Camera's anchor"
+- [ERRATUM E15] Aiming edge case: piercing preview draws to endPoint with a "pierce spent" mark at pierceEntry; blocked teleport warning "teleport fail"; Ballistics edge case "(Assist guide)"
+- [ERRATUM E16] field-effects "6(b)" → "6(c)"; cpu-ai "≤ 12 m thick" → path; AC 6c "s ≈ 0.31"
+- [RECOMMENDED] L boundary fixture 12.0 ± 0.25; wall ending inside the barrel + piercing; 0.4 m wall as vertex values; Rule 8 2.1 m/s target ≤ 52 m; event-cap AC; point-wise broad phase, CHUNK_CELLS in registry, Hmax incl. border vertices recomputed at Setup/crater/snapshot; core F7 sub-benchmarks
+- [BACKLOG] tick-21 wording, 89° landing distance by power, arrow one-frame error by range, holeMask AC z = 0
+- [DECISION 2026-11-17] piercing hidden interval: dirt burst at entry + dotted underground path (from the sink); before crater reveal: scorch decal + dust, terrain collapses on reveal
+Reviewed-Content-Hash: design/gdd/ballistics.md 056548a6625a0c8445ca90137adbbfc34fa7c319
+Reviewed-Content-Hash: design/registry/entities.yaml 9020067e03f81bf5a4d2a6fac32afde64030705d
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md a63d8fba9b7142eeb43791f061e2e1533c429b43
+
+## Errata check — 2026-11-17 (reduced scope, after re-review 3) — Verdict: APPROVED
+Specialists: qa-lead, systems-designer — fresh agents; checked only that E1–E16 were applied correctly and are reproducible
+Summary: 15 of 16 errata verified (all golden values reproduce in float32: headwind 108.38 / tick 633, piercing exit (28.96, 0.33) tick 26, L 9.84, Terrain (31.15, 0) tick 28, tuning ranges, sink 432,288 B, lastEventTick 1,710). E11 lacked one sentence ("a Piercing shell counts as still flying — field hooks unchanged"), both reviewers ruled it a one-line fix with no further review; applied with the recommended mechanical clean-ups.
+Prior verdict resolved: Yes
+Findings:
+- [FIX, applied] E11: Rule 6c and Field Effects per-tick order — a Piercing shell counts as still flying; amplify at p1 and tornado rotation apply unchanged
+- [CLEANUP, applied] tuning validation in double (float32 100 × 0.6 rounding would fail G 18); Game Feel "Camera anchors on the lead projectile"; core Rule 6 event list adds pierce in/out; Archetypes satellite events ≤ 2 per marker record, impactTick 0–1,650; registry max_spawn_delay_ticks notes; atLaunch sink count = 1; TickLimit AC tank at origin; Step exposes L; hit-feel piercing exit debris
+- [BACKLOG] AC 7 second clause segment seed/count/range and float32 H tolerance; L boundary fixture 12.0 ± 0.25; tick-21 wording; 89° landing distance by power; arrow one-frame error by range; CHUNK_CELLS registry + Hmax recompute points; point-wise broad phase and F7 sub-benchmarks
+Reviewed-Content-Hash: design/gdd/ballistics.md 2e881dc6bf33d61507957493108e65370d7449be
+Reviewed-Content-Hash: design/registry/entities.yaml 63b2e410a1ef03d84a1e1a3f9cfa3f80c3851cf6
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md a63d8fba9b7142eeb43791f061e2e1533c429b43

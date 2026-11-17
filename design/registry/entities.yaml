@@ -742,7 +742,7 @@ constants:
       - design/gdd/character-weapon-archetypes.md
     value: 120
     unit: ticks
-    notes: "Upper bound of a pattern entry's spawnDelayTicks; sizes the position sink (ballistics Rules 3, 11)."
+    notes: "Upper bound of a pattern entry's spawnDelayTicks; bounds lastEventTick (ballistics Rules 3, 14). The position sink is indexed from launch and does not depend on it."
     added: 2026-11-17
     revised: ""
   - name: max_projectiles_per_fire

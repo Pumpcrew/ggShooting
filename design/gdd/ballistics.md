@@ -1,6 +1,6 @@
 # Ballistics
 
-> **Status**: In Review (revised 2026-11-17 after re-review 2 — re-review 3 pending)
+> **Status**: Approved (re-review 3: APPROVED with errata E1–E16, applied and verified 2026-11-17)
 > **Author**: user + Claude
 > **Last Updated**: 2026-11-17
 > **Last Verified**: 2026-11-17
@@ -71,8 +71,8 @@ pass through ground the player can see (Pillar 4).
    the pivot itself is at or below the terrain), with `atLaunch = true` and `velocity = v0`.
    The player sees the shot explode at the barrel; the self-hit rules of Damage apply. Two
    item exceptions (Rule 12, user decisions 2026-11-17): a **piercing shell** whose pivot is
-   above ground enters `Piercing` at the terrain crossing on the barrel and counts the barrel
-   part toward `L`; a **teleport shell** that is blocked fails (its record has
+   above ground enters `Piercing` at the terrain crossing on the barrel, counts the barrel
+   part toward `L` and emits `spawned` and `pierceIn` at offset `d` like any launched shell; a **teleport shell** that is blocked fails (its record has
    `atLaunch = true`, the item is consumed — Items F4). Aiming warns before firing when any
    pattern entry would be blocked (Aiming Rule 11).
 6. **Per-tick order** for each live projectile, in projectile-index order, each tick:
@@ -82,9 +82,10 @@ pass through ground the player can see (Pillar 4).
    the earliest terrain contact `s` (Rule 7, F5) on `p0 → p1`; the smaller one wins. On a tie,
    the tank wins; between tanks, the lower participant index wins. A piercing shell follows
    Rule 12 instead of the plain terrain test;
-   (c) **field hooks** — tested at the **contact point** if the projectile resolved in (b),
+   (c) **field hooks** — tested at the **contact point** (the record's `point`: the entry point when a piercing shell resolves at 12 m, the barrel contact for an `atLaunch` record) if the projectile resolved in (b),
    otherwise at `p1`: Field Effects Rule 14 sets the `amplified` flag if that point is inside
-   an Active amplifier; if the projectile is still flying, Field Effects Rule 12 rotates its
+   an Active amplifier; if the projectile is still flying (a `Piercing` shell counts as still
+   flying here: the amplify test at `p1` and the tornado rotation on `p1` apply unchanged), Field Effects Rule 12 rotates its
    horizontal velocity when `p1` is inside an Active tornado (the rotated velocity is used
    from the next tick's motion; the projectile carries its total rotation `turned`);
    (d) **bounds** — if still flying: it resolves `OutOfBounds` at `p1` if `p1.y < KILL_Y`, or
@@ -130,29 +131,38 @@ pass through ground the player can see (Pillar 4).
     (crater, `explodes` records), Character & Weapon Archetypes (satellite strike for marker
     shells), Items (teleport landing, F4 there), and the timeline.
 11. **Timeline events and positions.** Ballistics emits, with their Fire-relative tick:
-    `spawned` (launch check passed, offset `d`), `enteredTornado(slot)` / `leftTornado(slot)`
-    (the first tick `p1` is inside / outside a tornado; a projectile counts as outside at
-    spawn), `amplified` (once, the tick the flag is first set), and the terminal record. At
-    most `MAX_EVENTS_PER_PROJECTILE` (9) events per projectile — tornado enter/leave pairs past
-    the cap are dropped from the timeline (the simulation is unaffected) — so a `Fire` fits a
-    fixed array. Satellite events follow from Archetypes. Events carry **no per-tick positions**
-    (core Rule 6). Positions for presentation come from a **position sink**: while the core
-    resolves a `Fire`, Ballistics writes each projectile's position per tick into a
-    preallocated buffer owned by presentation (`MAX_PROJECTILES` × (`MAX_SPAWN_DELAY_TICKS` +
-    `DUAL_SHOT_DELAY_TICKS` + `flight_tick_limit` + 1) float3, ≈ 430 KB at 24 shells). The sink
-    is outside `MatchState`, is not hashed and is not part of the timeline, so Local and
-    Practice compute each flight once. `ReplayPath(fire, projectileIndex, buffer)` is the same
-    stepping exposed for a client that did not resolve the `Fire` itself; it stops at the
-    record's tick and ignores any earlier contact of its own. Its online use (and the blend of
-    the last `REPLAY_BLEND_TICKS` = 10 ticks onto the authoritative point when a different
-    runtime drifts, core Rule 10) belongs to Network Turn Sync and Replay.
+    `spawned` (launch check passed, offset `d` — also for a piercing shell that starts piercing
+    on the barrel), `pierceIn` / `pierceOut` (tick, point — piercing shells),
+    `enteredTornado(slot)` / `leftTornado(slot)` (the first tick `p1` is inside / outside a
+    tornado; a projectile counts as outside at spawn), `amplified` (once, the tick the flag is
+    first set), and the terminal record. At most `MAX_EVENTS_PER_PROJECTILE` (9) events per
+    projectile: `spawned`, `amplified` and the terminal record always have a reserved slot
+    (plus `pierceIn` / `pierceOut` for a piercing shell); a tornado `entered` event is written
+    only if its matching `left` event still fits, so pairs never break — 3 tornado pairs for a
+    normal shell, 2 for a piercing shell; further pairs are dropped from the timeline only (the
+    simulation, the record and the hash are unaffected). Satellite events are per `Fire` and
+    capped by Character & Weapon Archetypes. Events carry **no per-tick positions** (core
+    Rule 6). Positions for presentation come from a **position sink**: while the core resolves
+    a `Fire`, Ballistics writes each projectile's positions into a preallocated buffer owned by
+    presentation, indexed from the projectile's own launch:
+    `sink[proj × (flight_tick_limit + 1) + (offset − d)]`, where `k = offset − d = 0` is the
+    origin, with `count[proj]` entries (an `atLaunch` record has `count = 1` and `sink[0]` = the
+    record's `point`), and the last entry is the record's `point` (the entry
+    point for a piercing shell that resolves at 12 m), never an underground `p1`. Size:
+    `MAX_PROJECTILES × (flight_tick_limit + 1)` float3 = 24 × 1,501 × 12 B = 432,288 B
+    (≈ 1.04 MB if `flight_tick_limit` is raised to 3,600). The sink is outside `MatchState`,
+    is not hashed and is not part of the timeline, so Local and Practice compute each flight
+    once. `ReplayPath(fire, projectileIndex, buffer)` is the same stepping and layout exposed
+    for a client that did not resolve the `Fire` itself; it stops at the record's tick and
+    ignores any earlier contact of its own. Its online use (and the blend of the last
+    `REPLAY_BLEND_TICKS` = 10 ticks onto the authoritative point when a different runtime
+    drifts, core Rule 10) belongs to Network Turn Sync and Replay.
 12. **Item hooks (Items, MVP).**
     - **Piercing shell (관통탄):** the segment is processed in order along `u`. At the first
       terrain contact (`u_in`, bisected) the shell enters `Piercing` instead of resolving;
       `L` is the path length from that entry point. While `Piercing`, the terrain test looks
       for the exit (the first sample above `H`, or with `H = −∞`, bisected), tank contacts stay
-      on (user decision 2026-11-16), and the shell resolves at the first of: a tank contact; the
-      point where `L` reaches `PIERCE_MAX_M` (12 m of path, Items) — then the record is a
+      on (user decision 2026-11-16), and the shell resolves at the first of: a tank contact; the point where `L` reaches `PIERCE_MAX_M` (12 m of path, Items; `pierce_length`, F6) — then the record is a
       `Terrain` impact with `point` = the entry point, `tick` = this tick, `velocity` = this
       tick's `v`. If it exits with `L ≤ PIERCE_MAX_M` it continues the rest of the same
       segment as a normal shell (the pierce is used: only one terrain body is pierced, and any
@@ -177,7 +187,9 @@ pass through ground the player can see (Pillar 4).
     one `Fire` are in flight; all craters of that `Fire` are applied in `Finalize`. A later
     projectile of a spread flies over terrain that an earlier one will crater only after the
     turn. `lastEventTick` is the tick of the last terminal event of the `Fire`, including a
-    satellite beam (Character & Weapon Archetypes). Presentation shows each explosion when it
+    satellite beam (Character & Weapon Archetypes); `lastEventTick ≤ MAX_SPAWN_DELAY_TICKS +
+    DUAL_SHOT_DELAY_TICKS + flight_tick_limit + SAT_BEAM delay` = 120 + 30 + 1,500 + 60 = 1,710
+    (Defense Timing Judgement uses this bound). Presentation shows each explosion when it
     plays and reveals all craters of the `Fire` together with the tanks settling, once both
     `lastEventTick` has played and the `Finalize` result is known (Destructible Terrain
     Rule 11, Hit Feel & VFX Rule 9), so the ground on screen always matches the ground the
@@ -186,17 +198,21 @@ pass through ground the player can see (Pillar 4).
     other.
 16. **Query API.** `PredictPath(shot, ticks, includeFields, buffer)` writes up to `ticks`
     positions of the shot's **lead projectile** into a caller-owned buffer — `buffer[k]` is the
-    position at offset `d + 1 + k` — and returns `{count, endKind, endPoint}` (`endKind` =
-    `None` if it was still flying). It uses Rules 2–12 including the shot's item (`itemSlot`:
-    piercing, wind breaker, teleport) on a small projectile state against the live, read-only
-    heightmap and field state — it never copies `MatchState` and allocates nothing. With
-    `includeFields = false`, wind, tornado and amplifier are off. It reports the effective
-    `windMul` and the number of pattern entries blocked at launch (Rule 5) so Aiming can show
-    them. The core's trial mode uses the same Rules 2–12.
+    position at offset `d + 1 + k`, i.e. `sink[k + 1]` of the real flight — and returns
+    `{count, endKind, endPoint, pierceEntry, blocked, windMul}`: `endKind` = `None` if it was
+    still flying; `pierceEntry` = the piercing entry point or `None`; `blocked` = how many
+    projectiles of the final, item-applied list end at their launch check (`atLaunch = true`
+    — a barrel pierce is not counted, a failed teleport is); `windMul` = the effective factor.
+    It uses Rules 2–10 and 12 including the shot's item (`itemSlot`: piercing, wind breaker,
+    teleport) on a small projectile state against the live, read-only heightmap, chunk `Hmax`
+    and field state; Rule 11 outputs (events, position sink) are not written. It never copies
+    `MatchState` and allocates nothing. With `includeFields = false`, wind, tornado and
+    amplifier are off. The core's trial mode uses the same Rules 2–10 and 12 without Rule 11
+    outputs.
 17. **Lead projectile.** The lead projectile of a weapon is the pattern entry with the lowest
     `spawnDelayTicks`, then the smallest |Δazimuth|, then the smallest |Δangle|, then the
     smallest |Δpower|, then the lowest index. It is the shell Aiming draws (Aiming Rule 11),
-    the one Camera follows, and the one the core's trial mode may step alone (core Rule 13).
+    Camera's anchor (multi-shell framing: Camera), and the one the core's trial mode may step alone (core Rule 13).
     Trial mode's early-out (stop a trial once its outcome can no longer improve) is an optional
     optimisation that must not change the outcome it reports.
 
@@ -204,8 +220,8 @@ pass through ground the player can see (Pillar 4).
 
 | Projectile state | Entered | Leaves to |
 |---|---|---|
-| `Pending` | `Fire` accepted, entry has `spawnDelayTicks > 0` | `Flying` or `Resolved` at its launch check (Rule 5) |
-| `Flying` | launch check passed (Rule 5) | `Resolved` (Rules 6–9, 12, tick limit) — tornadoes only bend the heading, there is no capture state (Field Effects, 2026-11-12) |
+| `Pending` | `Fire` accepted, entry has `spawnDelayTicks > 0` | `Flying`, `Piercing` (piercing shell blocked on the barrel) or `Resolved` at its launch check (Rule 5) |
+| `Flying` | launch check passed (Rule 5; a delay-0 entry goes there at offset 0) | `Resolved` (Rules 6–9, 12, tick limit) — tornadoes only bend the heading, there is no capture state (Field Effects, 2026-11-12) |
 | `Piercing` | piercing shell's first terrain contact, also on the barrel (Rules 5, 12) | `Flying` (pierce used) when it comes out with `L ≤ PIERCE_MAX_M`; `Resolved` on a tank contact or when `L` reaches `PIERCE_MAX_M` |
 | `Resolved` | terminal record written (Rule 10) | — |
 
@@ -221,7 +237,7 @@ pass through ground the player can see (Pillar 4).
 | Items | Dual Shot copies, piercing, wind breaker, teleport shell (Rule 12) |
 | Damage, Health & Elimination | receives records with `explodes = true` |
 | Aiming | `PredictPath` for the preview (with the shot's item); barrel-blocked count (Rule 5) |
-| CPU AI | trial-mode stepping of the lead projectile (Rules 2–12) |
+| CPU AI | trial-mode stepping of the lead projectile (Rules 2–10 and 12) |
 | Hit Feel & VFX, Camera | timeline events; position sink (Rule 11); piercing and out-of-bounds presentation |
 
 ## Formulas
@@ -323,12 +339,29 @@ The terrain_contact formula is defined as:
 **Output Range:** impact within `|d| / (n × 64)` of the true crossing (≤ 0.8 cm). A ridge top is missed only if it rises above the chord between two samples ≤ 0.5 m apart.
 **Example:** segment length 0.6 m → n = 2, error ≤ 0.47 cm.
 
+### F6 — pierce_length
+
+The pierce_length formula is defined as (per tick, while `Piercing`, in order along `u`):
+
+`seg = DetMath.Sqrt(d·d)`; for the part `[u_start, u_end]` of this tick's segment that is inside the terrain (`u_start` = the bisected entry `u_in` on the entry tick, else 0; `u_end` = the bisected exit `u_exit` if the shell comes out this tick, else 1): `u_12 = u_start + (PIERCE_MAX_M − L) / seg`; if `u_12 < u_end` the shell resolves at `u_12` (a tank contact with `t < u_12` wins first); otherwise `L ← L + seg × (u_end − u_start)`. `u_12 = u_exit` counts as an exit (Items: it resolves only when the path *exceeds* 12 m). On a barrel pierce (Rule 5) the barrel part from the crossing to the tip is the first term, with `seg` = `BARREL_LENGTH`.
+
+**Variables:**
+| Variable | Type | Range | Source | Description |
+|----------|------|-------|--------|-------------|
+| L | float32 | 0–12 m | calculated | Path length inside the terrain so far |
+| PIERCE_MAX_M | float32 | 12 m | registry `pierce_max_m` (Items) | Pierce limit |
+| seg | float32 | 0–8 m | calculated | This tick's segment length |
+| u_12 | float32 | — | calculated | Where `L` would reach 12 m on this tick's segment |
+
+**Output Range:** `L` grows by at most `seg` per tick; a 60 m/s shell spends 12 ticks to reach 12 m.
+**Example:** entry tick 16 at `u_in` and a horizontal 60 m/s shell (seg ≈ 1.0 m) — `L` reaches 12 m on tick 28 (AC Rule 12).
+
 ## Tuning Knobs
 
 | Knob | Default | Safe range | Effect |
 |---|---|---|---|
-| `POWER_TO_SPEED` | 0.6 | 0.55–0.65 | Overall range per power; changing it moves `RANGE_MAX` and every arena check |
-| `G` | 20 | 18–22 | Arc height and flight time; lower = floatier, longer flights |
+| `POWER_TO_SPEED` | 0.6 | 0.595–0.63 | Overall range per power; changing it moves `RANGE_MAX` and every arena check |
+| `G` | 20 | 18–20.5 | Arc height and flight time; lower = floatier, longer flights |
 | `TANK_HIT_RADIUS` | 3.0 | 2.5–3.3 | Direct-hit forgiveness; also Field Effects clearance; keeps ≥ 0.25 m to the 3.569 m chassis tip distance |
 | `TERRAIN_SUBSTEP_M` | 0.5 | 0.25–1.0 | Ridge accuracy vs per-tick cost |
 | `KILL_Y` | −20 | −40 to −10 | How long a falling shell stays visible |
@@ -337,8 +370,11 @@ The terrain_contact formula is defined as:
 **Joint constraints** (checked by tuning validation, any knob change): `(100 × POWER_TO_SPEED)² / G`
 ≥ `RANGE_MAX` needed by every arena (Arena Rule 6) and ≤ 200 m; `t_max` (F3) < `flight_tick_limit`;
 chassis tip distance − `TANK_HIT_RADIUS` ≥ 0.25 m. Each range above is safe with the other
-knobs at their defaults; combinations are not all legal (P2S 0.55 + G 22 → 137 m fails the MVP
-arena's 175 m check; P2S 0.65 + G 18 → 235 m exceeds the 200 m cap), so validation decides.
+knobs at their defaults (P2S 0.595 → 177 m and G 20.5 → 175.6 m still pass the MVP arena's
+175.3 m check; P2S 0.63 → 198.5 m and G 18 → 200 m stay within the cap); combinations are not
+all legal (P2S 0.595 + G 20.5 → 172.7 m fails the arena check; P2S 0.63 + G 18 → 220.5 m exceeds
+the cap), so validation decides. Tuning validation computes these checks in double precision (in float32,
+`100 × 0.6` is 60.000004 and G 18 would fail the 200 m cap by rounding).
 
 The power→speed curve stays linear (v ∝ power, user decision 2026-11-16); a one-frame power
 error (≈ 0.67) moves the maximum range by ≈ 2.4 m with the base weapon, under its explosion
@@ -360,7 +396,7 @@ skill weapon; Practice Range trains it).
 - **If a Dual Shot is used with a multi-shell weapon**: the whole pattern is repeated 30 ticks later (Rule 3).
 - **If a piercing shell meets a tank while inside a hill**: it hits the tank (Rule 12).
 - **If a piercing shell exits one hill and meets another**: the second hill stops it normally.
-- **If a piercing shell only grazes a small bump**: the pierce is used up on that bump (user decision 2026-11-17); the guide shows where the pierce is spent.
+- **If a piercing shell only grazes a small bump**: the pierce is used up on that bump (user decision 2026-11-17); the Assist guide marks where the pierce is spent (`pierceEntry`, Aiming).
 - **If a shell resolves just short of an amplifier ring on the tick its `p1` is inside**: not amplified — the test uses the contact point on the resolving tick (Rule 6c).
 - **If both Dual Shot shells land on the same spot**: the two craters are one crater (the deeper sphere bottom wins, Destructible Terrain F2).
 - **If a satellite marker shell hits a tank directly**: the record is `Tank(index)` with `explodes = false`; Archetypes places the laser below that tank's centre.
@@ -392,12 +428,15 @@ skill weapon; Practice Range trains it).
 - A falling-out shell keeps its trail until it ends at `KILL_Y`; a shell that ends beyond the
   edge mid-air fades its trail and shows an "out" marker at the arena edge (Hit Feel & VFX),
   and Camera stops following it.
-- A piercing shell is hidden at its entry point and explodes there at its record tick; its exit
-  (if it passes) shows a small burst of debris.
+- A piercing shell throws up dirt and is hidden at its entry point; while hidden, its underground
+  path is shown as a dotted line from the position sink; it explodes at the entry point at its
+  record tick; its exit (if it passes) shows a small burst of debris (user decision 2026-11-17).
+- Before the craters of a `Fire` are revealed (Rule 14), each impact point shows a scorch decal
+  and dust; on reveal the terrain collapses into the crater (user decision 2026-11-17).
 
 ## Game Feel
 
-- The flight must be watchable: Camera follows the lead projectile on the shooter's screen;
+- The flight must be watchable: Camera anchors on the lead projectile on the shooter's screen (multi-shell framing: Camera);
   Hit Feel & VFX adds impact feedback. Ballistics guarantees the impact record and events;
   positions come from the position sink (Rule 11).
 
@@ -426,10 +465,10 @@ barrel-blocked state and the effective `windMul`.
 - **GIVEN** every `powerTenths` 50–1000, **WHEN** converted, **THEN** `power` equals `(float)powerTenths / 10f` bit for bit (test vector file).
 - **GIVEN** a Dual Shot with Nova's Scatter Missile (5 entries), **WHEN** fired, **THEN** there are 10 projectiles, indices 5–9 launch at offset 30 with the same launch vectors as 0–4, each emits `spawned` at its launch offset, and each ends by offset `30 + flight_tick_limit` at the latest.
 - **GIVEN** a pattern offset that takes the angle to 900, the power to 1,010 or to 40 tenths, **WHEN** launched, **THEN** they are clamped to 890, 1,000 and 50.
-- **GIVEN** a test weapon with gMul 0 and windMul 0 fired at angle 0 over a test arena with no terrain under the path within the margin, and `flight_tick_limit` 300 in the test data, **WHEN** stepped, **THEN** the record is `TickLimit` at offset `d + 300`, with `explodes = false`.
+- **GIVEN** a test weapon (speedMul 1, gMul 0, windMul 0) fired at angle 0 with `powerTenths` 500 (30 m/s) over a test arena with no terrain under the path, and `flight_tick_limit` 300 set by the test data (core Test fixtures allow overriding it), **WHEN** stepped, from a tank at the origin, **THEN** the record is `TickLimit` at offset `d + 300` (x ≈ 153.5 m, inside the 168 m limit), with `explodes = false`.
 
 **Rule 5 — launch check**
-- **GIVEN** a tank whose barrel tip is inside a slope, **WHEN** it fires, **THEN** the shell resolves at its launch offset as a `Terrain` impact on the pivot→tip segment and no `spawned` event is emitted.
+- **GIVEN** a tank whose barrel tip is inside a slope, **WHEN** it fires, **THEN** the shell resolves at its launch offset as a `Terrain` impact on the pivot→tip segment and no `spawned` event is emitted (piercing excepted — it emits `spawned` and `pierceIn`).
 - **GIVEN** a 0.4 m-thick wall between pivot and tip, **WHEN** it fires, **THEN** the shell resolves at the wall, not beyond it.
 - **GIVEN** a tank in a pit whose pivot is below the terrain, **WHEN** it fires, **THEN** the record is at the pivot with `atLaunch = true` and `velocity = v0`.
 - **GIVEN** another tank's sphere overlapping the shooter's barrel, **WHEN** it fires, **THEN** the record is `Tank(that tank)` with `atLaunch = true`.
@@ -445,13 +484,13 @@ barrel-blocked state and the effective `windMul`.
 - **GIVEN** the golden tests above, **WHEN** run, **THEN** they use the core test entry `Step(p, v, weapon)` with no tank in the arena (core Test fixtures).
 
 **Rule 6c — collision order**
-- **GIVEN** flat ground at y = 0, a tank at the origin, and a segment p0 = (3.4, 0.05, 0) → p1 = (2.4, −0.11, 0) (segment harness), **WHEN** tested, **THEN** the record is `Terrain` at (3.088, 0, 0) ± 0.01 (s = 0.3125 < t ≈ 0.85).
+- **GIVEN** flat ground at y = 0, a tank at the origin, and a segment p0 = (3.4, 0.05, 0) → p1 = (2.4, −0.11, 0) (segment harness), **WHEN** tested, **THEN** the record is `Terrain` at (3.088, 0, 0) ± 0.01 (s ≈ 0.31 < t ≈ 0.85; in float32 the bisection may return 60/192 or 61/192).
 - **GIVEN** a segment harness where the tank contact `t` equals the terrain contact `s`, **WHEN** tested, **THEN** the tank wins.
 - **GIVEN** a segment touching tanks 2 and 5 at equal t, **WHEN** resolved, **THEN** tank 2 is hit.
 
 **Rule 7 / terrain_contact**
 - **GIVEN** a test heightmap with vertex heights 0 except a ridge at x = 30 (vertex heights 0, 3, 6, 3, 0 at x = 28…32, all z) and a segment harness p0 = (29.0, 6.2, 0) → p1 = (31.0, 6.2, 0) (a 2 m tick, faster than any launch speed), **WHEN** tested, **THEN** no impact (the chord passes 0.2 m above the 6 m crest); with p0.y = p1.y = 5.5, **THEN** a `Terrain` impact on the ridge — both endpoints are above the ground and the crest is caught by the sub-steps.
-- **GIVEN** the same heightmap and any segment crossing the ridge, **WHEN** tested, **THEN** the impact point is within `|d| / (n × 64)` of the double-precision intersection of the chord with the bilinear `H`.
+- **GIVEN** the same heightmap and segments crossing the ridge on which F5 reports an impact, **WHEN** tested, **THEN** the impact point is within `|d| / (n × 64)` of the first double-precision intersection of the chord with the bilinear `H` inside the bracketing sub-segment. A chord that grazes the crest between two samples may report no impact (allowed, F5 Output Range).
 - **GIVEN** `holeMask` bit 1 at vertex (128, 128) (world x = z = 0) and a segment crossing x = 0.49 and x = 0.51, **WHEN** tested, **THEN** a sample at x = 0.49 is over the hole and one at x = 0.51 is not; a sample at x = 128.0 is off the footprint.
 
 **Rule 8 / swept_sphere_hit**
@@ -462,7 +501,7 @@ barrel-blocked state and the effective `windMul`.
 
 **Rule 9 — bounds**
 - **GIVEN** an arrow (speedMul 1.35, gMul 0.7) at power 100, 45°, azimuth 0, no wind, from a tank at the centre of a flat arena, **WHEN** stepped, **THEN** it resolves `OutOfBounds` on tick 174 at (168.574, 111.566, 0) ± 0.01, with no damage and no crater.
-- **GIVEN** the same arrow from a tank at x = 80 on flat ground, 65°, power 100, headwind a_wind = (−6, 0, 0), **WHEN** stepped, **THEN** it passes x = 178 m without being cut and lands on the ground at x = 108.2 ± 0.1 m on tick 633.
+- **GIVEN** the same arrow from a tank at x = 80 on flat ground, 65°, power 100, headwind a_wind = (−6, 0, 0), **WHEN** stepped, **THEN** it passes x = 178 m without being cut and lands on the ground at x = 108.38 ± 0.05 m on tick 633.
 - **GIVEN** a test arena with a hole on the line of flight, **WHEN** a shell crosses the hole, **THEN** it does not hit the ground there, falls until `KILL_Y` and resolves `OutOfBounds`.
 
 **Rules 10–11 — records and events**
@@ -473,8 +512,8 @@ barrel-blocked state and the effective `windMul`.
 - **GIVEN** any `Fire`, **WHEN** the `FlightTimeline` is serialized, **THEN** it contains no per-tick positions; **AND** the position sink holds, per projectile, exactly the positions of its flight up to its record tick, and `ReplayPath` reproduces them in the same build.
 
 **Rule 12 — item hooks**
-- **GIVEN** a flat test arena with a wall of vertex height 8 m at x = 20…28 (all z) and a piercing shell fired from a tank at the origin at angle 0, power 100, no wind, **WHEN** stepped, **THEN** it enters at (19.19, 1.47, 0) ± 0.05 on tick 16, exits at x ≈ 29.2 with `L` ≈ 9.7 m and flies on (reference values; the fixture's output becomes the golden file).
-- **GIVEN** the same shot with the wall at x = 20…34, **WHEN** stepped, **THEN** it resolves `Terrain` at the entry point (19.19, 1.47, 0) ± 0.05 on the tick `L` reaches 12 m (tick 28), with that tick's velocity.
+- **GIVEN** a flat test arena (y = 0) with a wall of vertex height 8 m at x = 20…28 (all z) and a piercing shell with the base weapon (speedMul 1, gMul 1, windMul 1) fired from a tank at the origin at angle 0, power 100, no wind, **WHEN** stepped, **THEN** it enters at (19.19, 1.47, 0) ± 0.05 on tick 16, exits at (28.96, 0.33, 0) ± 0.05 on tick 26 with `L` = 9.84 ± 0.05 m (the test entry `Step` exposes `L`), and then resolves as a normal `Terrain` impact at (31.14, 0, 0) ± 0.05 on tick 28.
+- **GIVEN** the same shot and weapon with the wall at x = 20…34, **WHEN** stepped, **THEN** it resolves `Terrain` at the entry point (19.19, 1.47, 0) ± 0.05 on the tick `L` reaches 12 m (tick 28), with that tick's velocity.
 - **GIVEN** a piercing shell whose path inside a hill meets a tank's sphere, **WHEN** stepped, **THEN** it hits the tank.
 - **GIVEN** a teleport shell that lands on terrain, **WHEN** resolved, **THEN** the record is `Terrain` with `explodes = false` and no crater is made.
 - **GIVEN** a teleport shell with Nova's Scatter Missile as the main weapon, **WHEN** fired, **THEN** there is exactly one projectile (index 0) with Nova's `speedMul`/`gMul`/`windMul` and no pattern offsets; with Lumen's marker as the main weapon, no laser follows.
