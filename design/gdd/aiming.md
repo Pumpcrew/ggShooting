@@ -73,9 +73,9 @@ X/Y/Z 축과 전체 시점을 오가며 확인한다. 파워는 포트리스처�
     매치 설정에는 `guideMode`(Assist / Competitive / Off)로 담긴다(Match Setup & Roster).
 
 11. **가이드는 현재 파워 기준.** 충전 전에는 "지난 파워"(Rule 8, 없으면 50)로, 충전 중에는 차오르는
-    파워로 실시간 갱신한다. 다연발 등 여러 발 무기는 패턴의 선두 탄(Ballistics Rule 17) 하나만 그린다. 포신이 지형에 막혀 있으면(Ballistics Rule 5) 가이드 대신 "포신 막힘" 경고를 표시한다.
+    파워로 실시간 갱신한다. 다연발 등 여러 발 무기는 패턴의 선두 탄(Ballistics Rule 17) 하나만 그린다. 패턴의 탄 중 하나라도 발사 점검에서 막히면(Ballistics Rule 5, `PredictPath`가 막힌 탄 수를 알려 줌) "포신 막힘" 경고를 표시한다. 경고는 내 포신에 대한 Self 정보라 가이드 모드와 상관없이(꺼짐 포함) 항상 보인다.
 12. **계산.** 가이드는 Ballistics `PredictPath(shot, ticks, includeFields, buffer)`(Rule 16 — 호출자 버퍼, 할당 0)로 그린다 — 안내형은
-    `includeFields = true`, 경쟁형은 `false` 그리고 바람 0으로 계산한다. 실제 비행과 같은 코드라
+    `includeFields = true`, 경쟁형은 `false` 그리고 바람 0으로 계산한다. 이번 사격에 쓸 아이템(관통탄·윈드 브레이커·텔레포트)도 반영한다(Ballistics Rule 16). 실제 비행과 같은 코드라
     안내형 가이드는 같은 빌드(로컬·오프라인)에서 실제 궤적과 정확히 겹친다. 온라인에서는 서버와 클라이언트 런타임이 다를 수 있어(코어 Rule 10) 착탄점이 미세하게 다를 수 있고, 재생은 서버 착탄 기록에 맞춘다(Ballistics Rule 11).
 13. **가이드 공개 범위.** 가이드 선은 Team 정보(Information Visibility): 아군은 보고 적은 보지
     못한다. CPU의 내부 시험 사격은 가이드와 무관하다(CPU AI).

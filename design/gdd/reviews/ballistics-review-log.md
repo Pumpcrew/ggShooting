@@ -25,3 +25,26 @@ Findings:
 Reviewed-Content-Hash: design/gdd/ballistics.md 26a105e8c01cc0fa060b744504daba1aad159061
 Reviewed-Content-Hash: design/registry/entities.yaml 13d3c0ff572cf8e6d58c76f8d40e55b7ec9c0d02
 Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md a63d8fba9b7142eeb43791f061e2e1533c429b43
+
+## Review — 2026-11-17 (re-review 2, full) — Verdict: NEEDS REVISION
+Review mode: full · Workflow: standard
+Specialists: game-designer, systems-designer, qa-lead, performance-analyst, creative-director (senior) — fresh agents that did not see the revision; main review did only mechanical checks
+Scope signal: M (local fixes; cascades to 8 GDDs + registry)
+Blocking items: 8 | Recommended: 9
+Summary: 9 of 11 review-1 blockers resolved; TickLimit wording left in core F2/Edge Cases/AC and item hooks under-specified. The revision added new gaps: PredictPath omits Rule 12, satellite beam vs batched crater reveal, Tuning Knobs ranges degenerate in combination. All golden values reproduce.
+Prior verdict resolved: Partially (9/11)
+Findings:
+- [BLOCKING] Rule 16: PredictPath/trial use Rules 2–12 incl. the shot's item flags; endKind reports piercing; positions[k] = p at offset d+1+k; ACs for piercing + wind breaker; Aiming Rule 12
+- [BLOCKING] Rule 12 piercing: record tick = tick L exceeds 12 m, point s_in, velocity = post-integration v that tick; continue the same segment after s_in (tanks + exit); H = −∞ inside counts as exit; L = path from entry to exit bisection points; Items "path 12 m"; fixtures with vertex heights
+- [BLOCKING] Rule 12 teleport: one projectile (index 0, no pattern, delay 0, main slot muls, no weapon hooks)
+- [BLOCKING] satellite beam craters with craterR (Archetypes, DT Rule 5); batch reveal at the Fire's lastEventTick incl. beam, together with tank settling (Rule 14, DT Rule 11, HitFeel Rule 9); Dual Shot same spot = one crater
+- [BLOCKING] core F2 table / Edge Cases / AC: out-of-bounds → TickLimit; longest legit flight 1,134 ticks + validation formula (Ballistics F3, core Test fixtures)
+- [BLOCKING] Tuning Knobs: narrow to P2S 0.55–0.65, G 18–22, radius ≤ 3.3 (joint degeneracy)
+- [BLOCKING] Rule 6d/9: horizontal OOB only beyond margin AND v, a_field both outward on that axis; ACs (headwind return lands x 108 m; tailwind arrow OOB tick 174 at (168.574, 111.566, 0))
+- [BLOCKING] Rule 11: in-process position sink during resolve (not hashed, not timeline, preallocated); ReplayPath entry defined, online use → Network/Replay GDD; blend K = 10; spawnDelayTicks max in registry
+- [RECOMMENDED] amplify at contact point on the resolving tick; F5 n without sqrt, u = (float)i/(float)n; result-neutral broad phase (chunk Hmax, skip off-footprint) + F7 sub-benchmarks; event cap (amplified once); holeMask rule unified + |x| = 128 edge; barrel-blocked warning per entry in all guideModes + launch check sweeps other tanks; OOB presentation; AC fixtures (g=0 harness, ridge vertices, 6c p1.y −0.11, coverage); registry dual_shot_delay_ticks, pierce_max_m, arena_half_m
+- [BACKLOG] Alpha hooks, capsule shape, meteor clamp, F1–F5 labels, cross-ref cleanup, 89° self-blast tutorial hint, power-error wording per weapon, F3 −25% → −17.1%
+- [DECISION 2026-11-17] blocked teleport shell fails, item consumed; blocked piercing shell starts piercing at the pivot→tip crossing (explodes at the pivot if the pivot is underground); any terrain contact consumes the piercing
+Reviewed-Content-Hash: design/gdd/ballistics.md 55492243255bd836002f7873fce8e9161d309af3
+Reviewed-Content-Hash: design/registry/entities.yaml 1c302b4dae0564092fc4609783883dc9c4c2ccd1
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md a63d8fba9b7142eeb43791f061e2e1533c429b43

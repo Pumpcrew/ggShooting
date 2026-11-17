@@ -48,7 +48,7 @@ MVP는 원형 4종(강타·다연발·위성 레이저·화살)과 캐릭터 4�
    | `speedMul` | 파워 → 탄속 배율(Ballistics F2) | 0.7–1.5, 기본 1 |
    | `gMul` | 중력 배율 | 0.5–1.5, 기본 1 |
    | `windMul` | 바람 영향 배율(Ballistics F3 `a_wind × windMul`) | 0.5–1.5, 기본 1 |
-   | `pattern` | 탄별 (Δ방위, Δ각도, Δ파워 — 0.1 단위 정수, 발사 지연 tick `spawnDelayTicks`) 목록(Ballistics Rule 3). 선두 탄(가이드·카메라·CPU 시험 사격)은 Ballistics Rule 17로 정한다 | 1–12발 |
+   | `pattern` | 탄별 (Δ방위, Δ각도, Δ파워 — 0.1 단위 정수, 발사 지연 tick `spawnDelayTicks` 0–120) 목록(Ballistics Rule 3). 선두 탄(가이드·카메라·CPU 시험 사격)은 Ballistics Rule 17로 정한다 | 1–12발 |
    | `delayCost` | 이 무기로 턴을 끝낼 때의 행동 비용(Turn Delay Rule 3) | 슬롯 기본값 ±15 |
    | `params` | 원형 전용 값(Rule 6) | 원형별 |
 
@@ -182,7 +182,7 @@ The satellite_strike formula is defined as:
 | beamHitRadius | float32 (m) | 2.6 | data file (무기) | 직격 수평 반경 |
 | H(x, z) | float32 (m) | — | Destructible Terrain | 지면 높이(비행 중 고정) |
 
-**Output Range:** 착탄 후 60 tick(1.0초)에 레이저(프로토타입과 같음). 표식탄이 경계 밖으로 나가면 레이저 없음. 레이저는 바람·필드의 영향을 받지 않고, 증폭 여부는 표식탄을 따른다(Field Effects Rule 14).
+**Output Range:** 착탄 후 60 tick(1.0초)에 레이저(프로토타입과 같음). 레이저는 그 무기의 빔 R(`craterR`)로 크레이터를 만들고(Destructible Terrain Rule 5), 그 `Fire`의 `lastEventTick`은 레이저 tick이다(Ballistics Rule 14). 표식탄이 경계 밖으로 나가면 레이저 없음. 레이저는 바람·필드의 영향을 받지 않고, 증폭 여부는 표식탄을 따른다(Field Effects Rule 14).
 **Example:** 착탄 tick 140 → 레이저 tick 200.
 
 ## Edge Cases (예외 상황)

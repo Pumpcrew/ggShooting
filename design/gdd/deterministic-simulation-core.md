@@ -155,7 +155,7 @@ variable that will affect a shot is fixed and known before the shot is fired (Pi
 
 13. **Trial mode (solver support).** The core exposes an outcome-only trial resolution for the
     CPU AI: no timeline event list, no managed-heap allocation, optional lead-projectile-only
-    stepping and early-out when a projectile can no longer improve. It uses a state copy and never touches live state or the match stream (F7). The lead projectile is defined by Ballistics Rule 17, and early-out must not change the reported outcome. The terrain is read-only during a flight (Ballistics Rule 14), so trials share the heightmap by reference and copy only the small rule state once per solve, not per trial. The trial API is a preallocated trial context loaded from a `ViewFor` output written into a caller buffer, with a read-only heightmap handle; loading and running allocate nothing. Its exact shape is an ADR (Technical Setup).
+    stepping and early-out when a projectile can no longer improve. It uses a state copy and never touches live state or the match stream (F7). The lead projectile is defined by Ballistics Rule 17; trials use Ballistics Rules 2–12 including the shot's item, and early-out must not change the reported outcome. The terrain is read-only during a flight (Ballistics Rule 14), so trials share the heightmap by reference and copy only the small rule state once per solve, not per trial. The trial API is a preallocated trial context loaded from a `ViewFor` output written into a caller buffer, with a read-only heightmap handle; loading and running allocate nothing. Its exact shape is an ADR (Technical Setup).
 14. **Number types.** HP, max HP, gauge, delay and damage are **integers** in the state; scaled
     values are rounded by the owning GDD's formula (Match Setup:
     `maxHp = floor(5000 × hpBp / (N × 10000))`, registry `max_hp_per_participant`; e.g. standard
@@ -239,7 +239,7 @@ The flight_tick_limit formula is defined as:
 |----------|------|-------|--------|-------------|
 | flight_time_limit_s | int32 | 5–60 (default 25) | data file | Longest projectile flight before it is forced to resolve |
 | TICK_RATE_HZ | int32 | 60 | constant | See F1 |
-| flight_tick_limit | int32 | 300–3,600 (default 1,500) | calculated | Tick at which a still-flying projectile resolves out-of-bounds, 0 damage |
+| flight_tick_limit | int32 | 300–3,600 (default 1,500) | calculated | Tick (from the projectile's own launch) at which a still-flying projectile resolves `TickLimit`, 0 damage (Ballistics Rule 4); must exceed Ballistics `t_max` |
 
 **Output Range:** 300–3,600 ticks (data clamped). Computed once at match-data load and stored as an integer; authoring it directly as a tick count is preferred.
 **Example:** 25 s × 60 = 1,500 ticks (the prototype's 25 s was 3,000 steps at 120 Hz).
@@ -384,17 +384,17 @@ The resolution_budget formula is defined as:
 
 ## Edge Cases
 
-- **If a projectile has not resolved by the flight tick limit**: it resolves as out-of-bounds at the limit tick, with no damage. Guarantees `Resolving` always terminates.
+- **If a projectile has not resolved by the flight tick limit**: it resolves as `TickLimit` at the limit tick (Ballistics Rule 4), with no damage. Guarantees `Resolving` always terminates.
 - **If a command arrives from a participant who is not the current actor, or in the wrong state**: rejected with reason; state unchanged (Core Rule 5).
 - **If `Fire` names the special weapon with gauge below full**: rejected. The client should never send it; the core still guards it.
-- **If a command value is outside its integer range**: the command is rejected (Core Rule 5). **If a computed position becomes NaN or infinite mid-resolution**: that projectile resolves as out-of-bounds at that tick and a diagnostic event is emitted.
+- **If a command value is outside its integer range**: the command is rejected (Core Rule 5). **If a computed position becomes NaN or infinite mid-resolution**: that projectile resolves as `OutOfBounds` at that tick and a diagnostic event is emitted.
 - **If two pending hits land on the same target on the same tick**: applied in attacker index, then projectile index order (Core Rule 8). Same input → same order.
 - **If a defense phase is open and a judged participant's result never arrives** (disconnect, crash): the authority substitutes MISS after the window plus a grace period; the grace length is owned by Defense Timing Judgement (`DEF_GRACE_MS` = 2,000 ms, its Rule 13). The core only needs a complete result set.
 - **If the actor is eliminated by its own shot**: finalize completes normally; next-actor selection skips eliminated participants.
 - **If both teams lose their last participant in the same turn**: the core reports a draw outcome; the rule itself is owned by Damage, Health & Elimination.
 - **If a team is eliminated on the turn that completes the last round**: elimination is checked before the round limit (Core Rule 8 order), so the elimination result stands.
 - **If a command's turn tick is below the watermark or above the cap**: rejected, state unchanged (Core Rule 4a).
-- **Test fixtures** (test arenas, test weapon data — Match Setup AC Rule 8, core AC F7 and the flight-termination ACs): loaded through a test-only loader that skips data and arena validation; they never ship. A projectile that reaches the flight tick limit ends with outcome `TickLimit` (Ballistics Rule 4). Weapon and arena validation also checks that `flight_tick_limit` exceeds the longest legitimate flight in the weapon data (Ballistics F3, about 1,083 ticks at the data extremes).
+- **Test fixtures** (test arenas, test weapon data — Match Setup AC Rule 8, core AC F7 and the flight-termination ACs): loaded through a test-only loader that skips data and arena validation; they never ship. A projectile that reaches the flight tick limit ends with outcome `TickLimit` (Ballistics Rule 4). Weapon, arena and tuning validation also checks that `flight_tick_limit` exceeds the longest legitimate flight `t_max` (Ballistics F3: 1,134 ticks with the MVP extremes). Ballistics golden tests step a single projectile through the test entry `Step(p, v, weapon)` with no tank in the arena, and a segment harness tests one `p0 → p1` segment against terrain and spheres.
 - **If a client's view hash differs from the server's view hash for that client**: the client replaces its view state with the server's and plays the server's events; the mismatch is logged with both hashes and the turn number. If only the terrain hash differs, the client requests a terrain snapshot (Core Rule 10).
 - **If a replay was recorded by a different core version**: replay refuses to run and reports the version mismatch, rather than diverging silently.
 - **If the CPU AI solver calls the core thousands of times per turn**: it runs on a copy of the state; the live `MatchState` and match RNG stream are untouched.
@@ -536,7 +536,7 @@ None directly. Contextual HUD reads state through `ViewFor(localParticipant)`.
 
 **Edge case — flight termination**
 - **GIVEN** 10,000 valid `Fire` commands generated from fixed fuzz seed S, **WHEN** resolved, **THEN** every projectile has a terminal event at tick ≤ its spawn tick + `flight_tick_limit` (a Dual Shot second shell spawns 30 ticks later).
-- **GIVEN** test weapon data with gravity 0, fired straight up with wind 0, **WHEN** resolved, **THEN** the projectile resolves out-of-bounds at tick 1,500 with 0 pending hits.
+- **GIVEN** test weapon data with gravity 0, fired straight up with wind 0, **WHEN** resolved, **THEN** the projectile resolves `TickLimit` at tick 1,500 (from its launch) with 0 pending hits.
 
 **Edge case — missing defense result**
 - **GIVEN** an open phase, **WHEN** the authority substitutes MISS for an absent participant, **THEN** the hash equals a run where MISS was submitted explicitly.

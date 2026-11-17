@@ -681,9 +681,9 @@ constants:
       - design/gdd/arena-level.md
     value: 40
     unit: m beyond the heightmap edge
-    notes: "Horizontal limit |x|,|z| > 128 + this resolves OutOfBounds (ballistics Rule 6d)."
+    notes: "Beyond |x| or |z| > 128 + this, a projectile that cannot come back on that axis (v and a_field both outward) resolves OutOfBounds (ballistics Rule 6d)."
     added: 2026-11-16
-    revised: ""
+    revised: 2026-11-17
   - name: terrain_substep_m
     status: active
     source: design/gdd/ballistics.md
@@ -703,4 +703,85 @@ constants:
     unit: iterations
     notes: "Fixed bisection count for the terrain impact point (ballistics F5)."
     added: 2026-11-16
+    revised: ""
+  - name: dual_shot_delay_ticks
+    status: active
+    source: design/gdd/items.md
+    referenced_by:
+      - design/gdd/ballistics.md
+    value: 30
+    unit: ticks
+    notes: "Dual Shot copies every pattern entry this many ticks later (ballistics Rule 3; items Rule 1 '0.5 s')."
+    added: 2026-11-17
+    revised: ""
+  - name: pierce_max_m
+    status: active
+    source: design/gdd/items.md
+    referenced_by:
+      - design/gdd/ballistics.md
+    value: 12
+    unit: m of path inside terrain
+    notes: "Piercing shell resolves at its entry point when its path inside the first terrain body reaches this (ballistics Rule 12)."
+    added: 2026-11-17
+    revised: ""
+  - name: arena_half_m
+    status: active
+    source: design/gdd/arena-level.md
+    referenced_by:
+      - design/gdd/ballistics.md
+      - design/gdd/destructible-terrain.md
+    value: 128
+    unit: m
+    notes: "Heightmap footprint half-size; |x| or |z| >= this is off the footprint (arena Rule 1, ballistics Rule 7)."
+    added: 2026-11-17
+    revised: ""
+  - name: max_spawn_delay_ticks
+    status: active
+    source: design/gdd/ballistics.md
+    referenced_by:
+      - design/gdd/character-weapon-archetypes.md
+    value: 120
+    unit: ticks
+    notes: "Upper bound of a pattern entry's spawnDelayTicks; sizes the position sink (ballistics Rules 3, 11)."
+    added: 2026-11-17
+    revised: ""
+  - name: max_projectiles_per_fire
+    status: active
+    source: design/gdd/ballistics.md
+    referenced_by:
+      - design/gdd/deterministic-simulation-core.md
+    value: 24
+    unit: projectiles
+    notes: "12 pattern entries x Dual Shot (ballistics Rule 3; core F7 P_max)."
+    added: 2026-11-17
+    revised: ""
+  - name: max_events_per_projectile
+    status: active
+    source: design/gdd/ballistics.md
+    referenced_by:
+      - design/gdd/hit-feel-vfx.md
+    value: 9
+    unit: events
+    notes: "Timeline event cap per projectile; extra tornado enter/leave pairs are dropped from the timeline only (ballistics Rule 11)."
+    added: 2026-11-17
+    revised: ""
+  - name: replay_blend_ticks
+    status: active
+    source: design/gdd/ballistics.md
+    referenced_by:
+      - design/gdd/ballistics.md
+    value: 10
+    unit: ticks
+    notes: "Online replay blends its last ticks onto the authoritative impact (ballistics Rule 11; owned later by Network Turn Sync)."
+    added: 2026-11-17
+    revised: ""
+  - name: terrain_max_substeps
+    status: active
+    source: design/gdd/ballistics.md
+    referenced_by:
+      - design/gdd/ballistics.md
+    value: 16
+    unit: sub-segments per tick
+    notes: "Cap of n in F5 (8 m per tick); no legitimate flight reaches it."
+    added: 2026-11-17
     revised: ""

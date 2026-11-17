@@ -75,7 +75,7 @@ per-tick field rules that Ballistics calls, and the RNG draws for fields and win
 
 **Per-tick rules (called by Ballistics Rule 6)**
 
-Order each tick (Ballistics Rule 6): integrate → Rule 12 rotation on the new position (the rotated velocity is used from the next tick) → Rule 14 amplify test on the new position → collision. Ballistics emits the `enteredTornado` / `leftTornado` and `amplified` timeline events (Ballistics Rule 11).
+Order each tick (Ballistics Rule 6): integrate → collision on the tick's segment → Rule 14 amplify test at the contact point if the projectile resolved this tick, otherwise at the new position → Rule 12 rotation on the new position if still flying (the rotated velocity is used from the next tick). Ballistics emits the `enteredTornado` / `leftTornado` and `amplified` timeline events (Ballistics Rule 11).
 
 11. **Inside test.** A point is inside a field when its horizontal distance to the centre is
     `< r` and `fieldBaseY ≤ y ≤ fieldBaseY + h`.
@@ -254,7 +254,7 @@ The field_lifecycle formula is defined as:
 
 ## Cross-References
 
-- `design/gdd/ballistics.md` — Rule 4, F3
+- `design/gdd/ballistics.md` — Rule 6, F3
 - `design/gdd/deterministic-simulation-core.md` — Rule 9, F4 (rand_bp)
 - `design/gdd/match-setup-roster.md` — Rules 8, 10
 - `design/gdd/information-visibility.md` — Rule 3

@@ -38,8 +38,8 @@ it; CPU AI aims over it; Arena & Level authors it.
    Bedrock is height 0 everywhere; the arena's authored surface is ≥ `MIN_SOIL_DEPTH` above
    bedrock in every place a tank can spawn.
 3. **Height query.** `H(x, z)` returns the bilinear interpolation of the four surrounding
-   vertices, in metres (F1). Outside the footprint, `H` reports "no terrain"; Ballistics also treats `holeMask` cells as no terrain (Ballistics
-   Rule 7).
+   vertices, in metres (F1). Outside the footprint (`|x| ≥ 128` or `|z| ≥ 128`), `H` reports "no terrain"; so does a point whose nearest vertex `(floor(x + 128.5), floor(z + 128.5))` has its `holeMask` bit set (Ballistics
+   Rule 7). Each chunk keeps its maximum vertex height `Hmax`, updated in `Finalize`, for Ballistics' broad phase.
 4. **Terrain mostly goes down.** Explosions lower vertices. The one exception is the
    terrain-shaping archetype (Character & Weapon Archetypes #12, Full Vision), which raises
    ground like Fortress's dirt weapons (user decision 2026-11-12): vertices in its mound are
@@ -50,7 +50,7 @@ it; CPU AI aims over it; Arena & Level authors it.
    or driven off the edge — Tank Movement) **falls off the stage and is eliminated at once**,
    whatever its HP (user decision 2026-11-12). Recorded by Damage, Health & Elimination as kind
    `RingOut`.
-5. **Crater per impact.** Each impact with `explodes = true` (kind `Terrain` or `Tank`, Ballistics Rule 10 — an explosion) with weapon
+5. **Crater per impact.** Each impact with `explodes = true` (kind `Terrain` or `Tank`, Ballistics Rule 10 — an explosion) and each satellite beam strike (Character & Weapon Archetypes F3, at its ground point) with weapon
    crater radius `R > 0` lowers every vertex within horizontal distance `R` of the impact
    point to at most the bottom of a sphere of radius `R` centred at the impact point (F2).
    `R` is per weapon (Character & Weapon Archetypes; `R = 0` means the weapon does not dig).
@@ -75,8 +75,10 @@ it; CPU AI aims over it; Arena & Level authors it.
     The network never sends terrain per turn: clients apply the same craters from the same
     impact records. A full terrain snapshot is sent only on join or resync, compressed.
 11. **Presentation.** The explosion plays at its impact, but the visible craters of one `Fire`
-    appear together once its last projectile has ended, so the ground on screen matches the ground
-    the shells flew over (Ballistics Rule 14, 2026-11-16); the state still changes in `Finalize`. Meshes are rebuilt
+    appear together, with the tanks settling into them, once both the `Fire`'s `lastEventTick`
+    (a satellite beam included) has played and the `Finalize` result is known — so the ground on
+    screen matches the ground the shells flew over and no tank floats over a crater (Ballistics
+    Rule 14, 2026-11-17). Meshes are rebuilt
     per chunk of `CHUNK_CELLS × CHUNK_CELLS` cells, only for chunks a crater touched.
 12. **Information.** Terrain is Public (everyone sees the same ground).
 
