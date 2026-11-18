@@ -56,7 +56,7 @@ events.
    judgement grade for that flight (core Rule 7): multiplier `defenseBp` from Defense Timing
    Judgement (MVP: PERFECT 5,000, GREAT 7,500, MISS 10,000). Self-hits use 10,000.
 6. **Amplifier.** An amplified projectile (Field Effects Rule 14) multiplies its explosion
-   damage by `AMP_DAMAGE_MUL` = 1.5 (15,000 bp).
+   damage by `AMP_DAMAGE_BP` = 15,000 bp (×1.5), inside F1 — no float enters the HP path.
 7. **Integer damage.** All factors are integers or basis points; damage is one int64 product
    rounded half-up once at the end (F2), with a minimum of 1 for any pending hit whose result
    is > 0 before rounding. No float enters the HP path.
@@ -129,7 +129,7 @@ events.
 | Ballistics | impact records (kind, point, struck tank, amplified) |
 | Match Setup & Roster | `maxHp`, `damageScale` numerator/denominator, team list |
 | Destructible Terrain | craters (8b) and fall damage (8c) inside the damage step |
-| Field Effects | amplified flag, `AMP_DAMAGE_MUL` |
+| Field Effects | amplified flag, `AMP_DAMAGE_BP` |
 | Defense Timing Judgement | grade → `defenseBp`; one grade per target per flight |
 | Character & Weapon Archetypes | `B`, `R`, beam ground point per weapon |
 | Special Gauge | reads damage events (enemy `dealt`) |

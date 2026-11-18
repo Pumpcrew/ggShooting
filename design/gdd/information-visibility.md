@@ -50,7 +50,7 @@ the upcoming turn order is public while the delay values that produce it are not
    | Current actor, turn counter, rounds completed, round limit, current turn timer | Public |
    | **Upcoming turn order** (ordered list of participant indices) | Public |
    | "Consecutive turn" announcement | Public |
-   | Wind level and direction, tornado and amplifier geometry and spin, telegraphed next field change (ghost position, move/vanish/appear) | Public |
+   | Wind level and direction, tornado and amplifier geometry and spin, telegraphed next field change (ghost position and ghost spin, move/vanish/appear/stays) | Public |
    | Field countdowns (`turnsLeft`) | Authority-only (reveal future field changes) |
    | After a `Fire`: weapon slot used, projectiles, full flight timeline, impacts | Public |
    | Damage dealt per hit, defense judgement grade of each judged target | Public |

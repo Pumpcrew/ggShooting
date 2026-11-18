@@ -82,7 +82,7 @@ pass through ground the player can see (Pillar 4).
    the earliest terrain contact `s` (Rule 7, F5) on `p0 → p1`; the smaller one wins. On a tie,
    the tank wins; between tanks, the lower participant index wins. A piercing shell follows
    Rule 12 instead of the plain terrain test;
-   (c) **field hooks** — tested at the **contact point** (the record's `point`: the entry point when a piercing shell resolves at 12 m, the barrel contact for an `atLaunch` record) if the projectile resolved in (b),
+   (c) **field hooks** — only for fields the projectile is armed for (it has been outside that field's column — Field Effects Rule 11; armed bits are in-flight state) — tested at the **contact point** (the record's `point`: the entry point when a piercing shell resolves at 12 m, the barrel contact for an `atLaunch` record) if the projectile resolved in (b),
    otherwise at `p1`: Field Effects Rule 14 sets the `amplified` flag if that point is inside
    an Active amplifier; if the projectile is still flying (a `Piercing` shell counts as still
    flying here: the amplify test at `p1` and the tornado rotation on `p1` apply unchanged), Field Effects Rule 12 rotates its

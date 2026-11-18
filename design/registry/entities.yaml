@@ -365,57 +365,60 @@ constants:
     source: design/gdd/field-effects.md
     value: 0.6
     unit: m/s² per level
-    referenced_by: [design/gdd/ballistics.md]
+    referenced_by: [design/gdd/ballistics.md, design/gdd/practice-mode.md]
     added: 2026-11-12
-    revised: ""
+    revised: 2026-11-17
   - name: wind_change_bp
     status: active
     source: design/gdd/field-effects.md
     value: 4500
     unit: basis points
-    referenced_by: [design/gdd/ballistics.md]
+    referenced_by: [design/gdd/deterministic-simulation-core.md, design/gdd/practice-mode.md]
     added: 2026-11-12
-    revised: ""
-  - name: tornado_turn_deg_per_tick
+    revised: 2026-11-17
+  - name: tornado_turn_deg_per_m
     status: active
     source: design/gdd/field-effects.md
     value: 3
-    unit: deg per tick
+    unit: deg per horizontal metre inside
     referenced_by: [design/gdd/ballistics.md]
+    notes: "Renamed from tornado_turn_deg_per_tick (3 deg/tick) 2026-11-17: rotation proportional to horizontal distance; centre pass of a 7 m tornado ~39 deg (field-effects F3)."
     added: 2026-11-12
-    revised: ""
+    revised: 2026-11-17
   - name: tornado_max_turn_deg
     status: active
     source: design/gdd/field-effects.md
-    value: 120
+    value: 90
     unit: deg per projectile
     referenced_by: [design/gdd/ballistics.md]
+    notes: "Was 120 until 2026-11-17."
     added: 2026-11-12
-    revised: ""
-  - name: amp_damage_mul
+    revised: 2026-11-17
+  - name: amp_damage_bp
     status: active
     source: design/gdd/field-effects.md
-    value: 1.5
-    unit: multiplier
-    referenced_by: [design/gdd/ballistics.md]
+    value: 15000
+    unit: basis points (x1.5)
+    referenced_by: [design/gdd/damage-health-elimination.md, design/gdd/character-weapon-archetypes.md]
+    notes: "Renamed from amp_damage_mul 1.5 (float) 2026-11-17: integer bp inside Damage F1."
     added: 2026-11-12
-    revised: ""
+    revised: 2026-11-17
   - name: field_life_turns
     status: active
     source: design/gdd/field-effects.md
     value: [4, 10]
-    unit: turn ends (Active)
-    referenced_by: [design/gdd/ballistics.md]
+    unit: turn ends (Active), x LIFE_SCALE = scalingN / 2
+    referenced_by: [design/gdd/deterministic-simulation-core.md, design/gdd/practice-mode.md]
     added: 2026-11-12
-    revised: ""
+    revised: 2026-11-17
   - name: field_dormant_turns
     status: active
     source: design/gdd/field-effects.md
     value: [2, 5]
-    unit: turn ends (Dormant)
-    referenced_by: [design/gdd/ballistics.md]
+    unit: turn ends (Dormant), x LIFE_SCALE = scalingN / 2
+    referenced_by: [design/gdd/deterministic-simulation-core.md, design/gdd/practice-mode.md]
     added: 2026-11-12
-    revised: ""
+    revised: 2026-11-17
   - name: terrain_cell_size
     status: active
     source: design/gdd/destructible-terrain.md
@@ -783,5 +786,62 @@ constants:
     value: 16
     unit: sub-segments per tick
     notes: "Cap of n in F5 (8 m per tick); no legitimate flight reaches it."
+    added: 2026-11-17
+    revised: ""
+  - name: wind_max
+    status: active
+    source: design/gdd/field-effects.md
+    value: 10
+    unit: levels
+    referenced_by: [design/gdd/deterministic-simulation-core.md, design/gdd/practice-mode.md]
+    added: 2026-11-17
+    revised: ""
+  - name: field_gap_m
+    status: active
+    source: design/gdd/field-effects.md
+    value: 6
+    unit: m
+    referenced_by: [design/gdd/arena-level.md]
+    notes: "Extra centre gap between field columns and ghosts (field-effects Rule 10)."
+    added: 2026-11-17
+    revised: ""
+  - name: vanish_bp
+    status: active
+    source: design/gdd/field-effects.md
+    value: 5000
+    unit: basis points
+    referenced_by: [design/gdd/deterministic-simulation-core.md]
+    added: 2026-11-17
+    revised: ""
+  - name: tornado_radius_m
+    status: active
+    source: design/gdd/field-effects.md
+    value: 7
+    unit: m
+    referenced_by: [design/gdd/arena-level.md, design/gdd/match-setup-roster.md]
+    added: 2026-11-17
+    revised: ""
+  - name: tornado_height_m
+    status: active
+    source: design/gdd/field-effects.md
+    value: 55
+    unit: m above fieldBaseY (top)
+    referenced_by: [design/gdd/arena-level.md]
+    added: 2026-11-17
+    revised: ""
+  - name: amp_radius_m
+    status: active
+    source: design/gdd/field-effects.md
+    value: 9
+    unit: m
+    referenced_by: [design/gdd/arena-level.md, design/gdd/match-setup-roster.md]
+    added: 2026-11-17
+    revised: ""
+  - name: amp_height_m
+    status: active
+    source: design/gdd/field-effects.md
+    value: 35
+    unit: m above fieldBaseY (top)
+    referenced_by: [design/gdd/arena-level.md]
     added: 2026-11-17
     revised: ""

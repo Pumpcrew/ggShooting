@@ -222,7 +222,7 @@ The spawn_candidate formula is defined as:
 | rand_unit | float32 | [0, 1) | calculated (match stream, F3 of the core) | One draw per axis |
 | MIN_SPAWN_GAP | float32 (m) | 10 | data file | Minimum tank-to-tank distance at spawn; equals Tank Movement's minimum gap |
 | MAX_SPAWN_ATTEMPTS | int32 | 64 | data file | Candidates per participant before fallback |
-| TANK_CLEARANCE | float32 (m) | 3 | data file (Field Effects) | Added to a field radius for the exclusion footprint |
+| TANK_CLEARANCE | float32 (m) | 3 | registry `tank_hit_radius` (Ballistics F4) | Added to a field radius for the exclusion footprint (Field Effects Rule 10) |
 | x, z | float32 (m) | inside zone | calculated | Accepted spawn position (y = terrain height `H(x, z)`) |
 
 **Output Range:** any point in the zone satisfying the gaps; at most 64 × 2 = 128 draws per participant.

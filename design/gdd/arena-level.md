@@ -42,7 +42,7 @@ VECTOR DUEL의 경기장도 같은 역할을 하되, 3D라서 "측면 각"과 "�
    - 기반암 0 m. 탱크가 설 수 있는 곳의 지면은 기반암보다 `MIN_SOIL_DEPTH`(8 m) 이상 높아야 한다
      (시작 구역은 필수, 나머지는 권장).
    - 최대 높이 `ARENA_MAX_HEIGHT`(60 m) — 지형 성형(흙 쌓기)도 이 위로 못 올림(Destructible Terrain Rule 4).
-   - `fieldBaseY`: 필드 효과 원기둥의 바닥 높이(Field Effects Rule 5 개정). 보통 분지 바닥 높이.
+   - `fieldBaseY`: 필드 효과 원기둥 **꼭대기의 기준 높이**(꼭대기 = `fieldBaseY + h`). 원기둥에는 아래 경계가 없다(Field Effects Rules 5, 11 — 2026-11-17 개정). 보통 분지 바닥 높이.
 4. **장외.** 높이맵 영역 밖은 낭떠러지다. 영역 안의 **구멍**(장외로 취급하는 곳)은 정의 파일의 `holeMask`로만 표시한다(MVP 경기장에는 없음). 높이 0은 기반암이며 구멍이 아니다 — 기반암은 뚫리지 않는다(2026-11-16 설계 리뷰). 탄은 영역 밖·구멍 위에서 땅이 없어 계속 떨어지고, `KILL_Y`(−20 m) 아래로 내려가거나 가장자리에서 `OOB_MARGIN_M`(40 m)을 넘으면 장외로 끝난다(Ballistics Rule 9).
 
 **공정성**
@@ -60,7 +60,7 @@ VECTOR DUEL의 경기장도 같은 역할을 하되, 3D라서 "측면 각"과 "�
 
 9. 대칭(Rule 5, 높이 1 cm 이내), 사거리(Rule 6), 사선(Rule 7), 가장자리(Rule 8), 시작 구역 흙 깊이(Rule 3),
    시작 구역 경사 ≤ 20°, 대체 시작 위치(팀당 4개, 서로 ≥ 20 m — 탱크 1대가 두 슬롯을 함께 막지 못하게, Match Setup Rule 8 개정 2026-11-16; 상대 팀 시작 구역·대체 위치에서 10 m 초과 — 상대 탱크가 슬롯을 막지 못하게; 시작 구역 밖이어도 되나 흙 깊이·경사 ≤ 20°·가장자리 검사를 받음; 필드 구역 사각형에서 그 경기장 필드 슬롯의 최대 r + `TANK_CLEARANCE`(3 m)보다 멀리 — Match Setup
-   Edge Case), 필드 구역이 시작 구역과 겹치지 않음, 최대 높이 이하, `practiceOrigin`이 팀 0 시작 구역 안이고 Practice Mode Rule 5 (a)(b)를 만족.
+   Edge Case), 필드 구역이 시작 구역과 겹치지 않음, 필드 구역을 그 경기장 필드 슬롯의 최대 r만큼 넓혀도 높이맵 가장자리에서 40 m 이상 안쪽(Ballistics Rule 6d — 영역 밖에는 토네이도가 없다), 필드 수용력(최대 인원 8명, 모든 슬롯 Active + 예고 고스트로 Field Effects F4를 몬테카를로 시뮬레이션했을 때 유효 위치 실패율 ≤ 10⁻⁶), 최대 높이 이하, `practiceOrigin`이 팀 0 시작 구역 안이고 Practice Mode Rule 5 (a)(b)를 만족.
 
 **MVP 경기장: "잔해 분지 (Debris Basin)" — 설계안**
 
@@ -83,8 +83,8 @@ VECTOR DUEL의 경기장도 같은 역할을 하되, 3D라서 "측면 각"과 "�
 11. **팀 시작 구역:** 팀 0 x ∈ [−78, −62], z ∈ [−40, 40]; 팀 1은 점대칭. 최대 교차 거리 ≈ 175 m ≤ 180(Rule 6).
 12. **대체 시작 위치(팀 0):** (−70, −30), (−70, −10), (−70, 10), (−70, 30); 팀 1은 점대칭. (간격 20 m — Rule 9 충족)
 12a. **연습 원점:** `practiceOrigin` (−70, 0), `practiceForwardDeg` 0°(+X). 훈련장과 그 변형도 같은 값(Claude 기본값, 2026-11-16 — Practice Mode Open Question).
-13. **필드:** `fieldBaseY` = 12 m. 필드 구역 x ∈ [−45, 45], z ∈ [−60, 60](프로토타입 범위를 넓힘). 슬롯:
-    토네이도 1(반경 7, 높이 55), 증폭기 1(반경 9, 높이 35) — Field Effects 기본 크기.
+13. **필드:** `fieldBaseY` = 12 m(꼭대기 기준 — 토네이도 67 m, 증폭기 47 m). 필드 구역 x ∈ [−45, 45], z ∈ [−60, 60](프로토타입 범위를 넓힘). 슬롯:
+    토네이도 1, 증폭기 1 — 크기는 Field Effects Rule 5 표(토네이도 r 7 h 55, 증폭기 r 9 h 35; 경기장이 바꿀 수 없음).
 14. **테마:** 궤도 잔해 위 플랫폼. 지면은 금속판·흙이 섞인 어두운 저채도 색, 가장자리 아래로 구름층.
     탄 궤적·필드는 고채도 발광(컨셉 Visual Anchor 1). 밤 하늘, 멀리 행성 고리.
 
@@ -200,7 +200,7 @@ The soil_depth_check formula is defined as:
 - **능선이 완전히 깎임**: 분지가 평평해지면 바람·필드 위주 전투가 된다 — 의도된 매치 후반 변화.
 - **고지대 가장자리 아래 파기**: 고지대 끝 비탈이 깎여 절벽이 생길 수 있다 — 절벽 낙하는 Tank Movement 규칙.
 - **4:4에서 시작 구역 혼잡**: 16 × 80 m 구역에 4대 — 10 m 간격으로 충분(Match Setup 시험 10,000 시드).
-- **필드가 능선 위에 놓임**: 허용. 필드는 `fieldBaseY`(12 m)부터 위로 원기둥이라 능선(30 m)을 덮을 수 있다.
+- **필드가 능선 위에 놓임**: 허용. 필드 원기둥은 아래 경계 없이 꼭대기(`fieldBaseY + h`)까지라 능선(30 m)과 크레이터 안까지 덮는다.
 - **비대칭 아트 소품**: 충돌이 없는 장식만 비대칭 허용(높이맵·충돌에는 영향 없음).
 - **흙 쌓기로 최대 높이 도달**: 60 m에서 멈춤.
 
@@ -211,7 +211,7 @@ The soil_depth_check formula is defined as:
 **하위 (Downstream):** Ballistics(경계), Tank Movement, CPU AI, Camera System, Menus & Local Match Lobby, 환경 아트.
 
 **이 GDD가 요구하는 다른 문서 변경 (2026-11-12 반영):**
-- Field Effects Rules 5, 11: 필드 원기둥 바닥 = `fieldBaseY`(기존 "기반암 0부터").
+- Field Effects Rules 5, 11: 필드 원기둥 꼭대기 = `fieldBaseY + h`, 아래 경계 없음(2026-11-17 개정; 2026-11-12에는 바닥 = `fieldBaseY`).
 - Destructible Terrain: `MIN_SOIL_DEPTH` = 8 m, `ARENA_MAX_HEIGHT_CM` = 6,000 값을 이 GDD에서 정함.
 
 ## Visual/Audio Requirements (시각/청각 요구사항)
