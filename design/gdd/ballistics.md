@@ -133,8 +133,11 @@ pass through ground the player can see (Pillar 4).
 11. **Timeline events and positions.** Ballistics emits, with their Fire-relative tick:
     `spawned` (launch check passed, offset `d` — also for a piercing shell that starts piercing
     on the barrel), `pierceIn` / `pierceOut` (tick, point — piercing shells),
-    `enteredTornado(slot)` / `leftTornado(slot)` (the first tick `p1` is inside / outside a
-    tornado; a projectile counts as outside at spawn), `amplified` (once, the tick the flag is
+    `enteredTornado(slot)` / `leftTornado(slot)`
+    (the first tick `p1` is inside / outside a
+    tornado, only for slots the projectile is armed for — Field Effects Rule 11; whether the
+    launch point is inside is tested at spawn, and an unarmed projectile leaving a column is armed
+    silently), `amplified` (once, the tick the flag is
     first set), and the terminal record. At most `MAX_EVENTS_PER_PROJECTILE` (9) events per
     projectile: `spawned`, `amplified` and the terminal record always have a reserved slot
     (plus `pierceIn` / `pierceOut` for a piercing shell); a tornado `entered` event is written

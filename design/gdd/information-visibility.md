@@ -50,8 +50,8 @@ the upcoming turn order is public while the delay values that produce it are not
    | Current actor, turn counter, rounds completed, round limit, current turn timer | Public |
    | **Upcoming turn order** (ordered list of participant indices) | Public |
    | "Consecutive turn" announcement | Public |
-   | Wind level and direction, tornado and amplifier geometry and spin, telegraphed next field change (ghost position and ghost spin, move/vanish/appear/stays) | Public |
-   | Field countdowns (`turnsLeft`) | Authority-only (reveal future field changes) |
+   | Wind level and direction, tornado and amplifier geometry and spin, telegraphed next field change (ghost position and ghost spin, move/vanish/appear/stays, and `changeIn` — turn ends left while telegraphed; Field Effects Rule 8) | Public |
+   | Field countdowns (`turnsLeft`) | Authority-only (reveal future field changes); while a slot is telegraphed its countdown is Public as `changeIn` (row above) |
    | After a `Fire`: weapon slot used, projectiles, full flight timeline, impacts | Public |
    | Damage dealt per hit, defense judgement grade of each judged target | Public |
    | Power value, numeric angle/azimuth readouts, trajectory preview line | Team |
@@ -227,7 +227,7 @@ The public_turn_order formula is defined as:
 - **GIVEN** the list of `MatchState` fields and network message types, **WHEN** the build-time classification check runs, **THEN** every field and message has exactly one class, and the build fails if any is unclassified.
 - **GIVEN** `ViewFor(team A participant)` in a 2:2 match, **WHEN** inspected, **THEN** for each team B participant `ViewFor` together with the roster projection contains index, team, name, controller kind, characterId, position, alive, HP, max HP and barrel orientation (name from the roster projection), and neither contains power, pre-aim values, selected weapon, gauge, delay, move budget or cpuTier; for its ally they contain all of them except delay (Self), `cpuTier` coming from the roster projection; its own delay is present.
 - **GIVEN** any `ViewFor`, **WHEN** inspected, **THEN** it contains no RNG stream state and no match seed while the match is not `Ended`.
-- **GIVEN** `ViewFor` of any participant, **WHEN** inspected, **THEN** it contains the terrain heightmap, arena bounds, match state/phase, match configuration and every participant's `lastActedTurn`; it contains the last-shot power marker of that participant only; and it contains no field `turnsLeft`.
+- **GIVEN** `ViewFor` of any participant, **WHEN** inspected, **THEN** it contains the terrain heightmap, arena bounds, match state/phase, match configuration and every participant's `lastActedTurn`; it contains the last-shot power marker of that participant only; and it contains no field `turnsLeft` of an untelegraphed slot (a telegraphed slot carries `changeIn` = its `turnsLeft`, Public).
 
 **Rule 4 — Barrel sync (formulas barrel_sync_quantize, barrel_sync_rate)**
 - **GIVEN** a player pre-aiming during an enemy's turn, **WHEN** they change azimuth from 0° to 30°, **THEN** allied clients show the barrel at 30.0° ± 0.1° and enemy clients at 30° ± 0.5° within 200 ms, and the messages received contain no power or weapon field.

@@ -371,11 +371,11 @@ constants:
   - name: wind_change_bp
     status: active
     source: design/gdd/field-effects.md
-    value: 4500
-    unit: basis points
+    value: [4500, 2584, 1807, 1388]
+    unit: basis points per turn end, indexed by LIFE_SCALE 1-4 (round(1e4 x (1 - 0.55^(1/LS))))
     referenced_by: [design/gdd/deterministic-simulation-core.md, design/gdd/practice-mode.md]
     added: 2026-11-12
-    revised: 2026-11-17
+    revised: 2026-11-18
   - name: tornado_turn_deg_per_m
     status: active
     source: design/gdd/field-effects.md
@@ -622,6 +622,8 @@ constants:
     referenced_by:
       - design/gdd/field-effects.md
       - design/gdd/arena-level.md
+      - design/gdd/match-setup-roster.md
+      - design/gdd/practice-mode.md
     value: 3.0
     unit: m
     notes: "Tank hit-sphere radius; Field Effects TANK_CLEARANCE refers here (ballistics F4)."

@@ -11,7 +11,7 @@
 
 VECTOR DUEL은 1:1~4:4 팀 턴제 3D 포격전이다. 기계적 범위는 세 축으로 나뉜다. **(1) 결정론적 전투 코어** — 탄도·바람·회오리·증폭·피해를 엔진과 분리된 순수 C# 고정 스텝 시뮬레이션으로 계산하고, 모든 입력을 "명령"으로 받아 같은 결과를 재현한다(서버 권위 온라인, 리플레이, CPU 조준 계산이 모두 이 위에 선다). **(2) 턴 경제와 판단** — 포트리스식 턴 딜레이(이동 < 주무기 < 보조무기 < 필살기, 명중 할인, 연속 턴), 30초 제한, 다른 참가자 턴의 조준 준비, 피격 시 방어 타이밍 판정이 Pillar 2(빈 턴은 없다)와 Pillar 5(끝까지 모른다)를 만든다. **(3) 읽을 수 있는 정보** — 다중 카메라(탱크·전체·X/Y/Z·자유)와 상황별 HUD가 Pillar 4(읽을 수 있는 변수)를 책임지며, **정보 공개 범위** 규칙이 무엇을 읽을 수 있는지를 정한다(적에게는 모델·포신 방향·현재 체력만, 아군에게는 전부).
 
-**결정론적 시뮬레이션 코어**는 모든 전투 시스템의 병목이다 — 고정 timestep, 시드 RNG(바람 변경 45%, CPU 판정), 명령→시뮬레이션→결과 계약을 여기서 정한다. 서버(.NET)와 Web(IL2CPP/wasm)의 float 일치는 보장되지 않으므로 고정소수점 vs 서버 권위(클라이언트는 연출만)는 Technical Setup의 ADR 후보다(TD-PHASE-GATE 2026-11-12).
+**결정론적 시뮬레이션 코어**는 모든 전투 시스템의 병목이다 — 고정 timestep, 시드 RNG(바람 변경 — 1:1 기준 45%, 인원에 따라 조정, CPU 판정), 명령→시뮬레이션→결과 계약을 여기서 정한다. 서버(.NET)와 Web(IL2CPP/wasm)의 float 일치는 보장되지 않으므로 고정소수점 vs 서버 권위(클라이언트는 연출만)는 Technical Setup의 ADR 후보다(TD-PHASE-GATE 2026-11-12).
 
 **캐릭터·무기 아키타입**은 범위의 병목이다 — 출시 40명(무기 120종)을 감당하려면 무기를 "아키타입 + 파라미터" 데이터로, 캐릭터를 "공통 기체 + 파일럿·무기 모듈"로 정의해야 한다. 이 GDD의 성공 기준에 **캐릭터 1명 추가 비용**을 넣고, Vertical Slice 종료 시 실측해 출시 범위를 재판단한다(PR-PHASE-GATE 2026-11-12).
 
@@ -30,7 +30,7 @@ VECTOR DUEL은 1:1~4:4 팀 턴제 3D 포격전이다. 기계적 범위는 세 �
 | 3 | Match Setup & Roster (inferred) | Core | MVP | Approved | design/gdd/match-setup-roster.md | — |
 | 4 | Information Visibility | Core | MVP | Approved | design/gdd/information-visibility.md | Deterministic Simulation Core, Match Setup & Roster |
 | 5 | Ballistics | Gameplay | MVP | Approved | design/gdd/ballistics.md | Deterministic Simulation Core, Destructible Terrain |
-| 6 | Field Effects (wind, tornado, amplifier) | Gameplay | MVP | Needs Revision | design/gdd/field-effects.md | Deterministic Simulation Core, Ballistics |
+| 6 | Field Effects (wind, tornado, amplifier) | Gameplay | MVP | Approved | design/gdd/field-effects.md | Deterministic Simulation Core, Ballistics |
 | 7 | Damage, Health & Elimination (inferred) | Gameplay | MVP | In Review | design/gdd/damage-health-elimination.md | Match Setup & Roster, Ballistics |
 | 8 | Turn Delay Economy | Gameplay | MVP | In Review | design/gdd/turn-delay-economy.md | Deterministic Simulation Core, Match Setup & Roster, Information Visibility |
 | 9 | Character & Weapon Archetypes | Gameplay | MVP | In Review | design/gdd/character-weapon-archetypes.md | Ballistics, Damage, Health & Elimination |
