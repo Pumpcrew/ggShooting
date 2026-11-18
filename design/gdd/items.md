@@ -209,7 +209,7 @@ The teleport_landing formula is defined as:
 
 **이 GDD가 요구하는 다른 문서 변경 (2026-11-12 반영):**
 - Turn Delay Economy Rule 3·5: 아이템 추가 딜레이와 할인 순서.
-- Damage, Health & Elimination F2: `itemBp`(파워 업 13,000, 실드 7,000) 항, 빅 붐 R ×1.5.
+- Damage, Health & Elimination F2: `itemAtkBp`(파워 업 13,000)·`itemDefBp`(실드 7,000 — 사격 시점에 기록) 항, 빅 붐 R ×1.5; 수리 키트·팀 수리 회복은 Damage Rule 10a(내림, 최대체력 초과 없음, `UseItem` 수락 즉시, `Heal` 이벤트); 앵커·점프 팩 낙하 면제는 Damage Rule 8(c)(e).
 - Information Visibility 표: 로드아웃·남은 수 Team, 사용 Public, 방어 효과 Public.
 - Match Setup Rule 1: 슬롯별 `loadout`(최대 5).
 - 컨셉: 비즈니스 모델에 "아이템(게임 재화, 초기 유료 구매 없음)" 추가, 랭크 아이템전/노아이템전.

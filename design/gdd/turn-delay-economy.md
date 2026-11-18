@@ -54,7 +54,7 @@ UI에서만 나타난다.** 따라서 적은 물론 아군도 내 딜레이 숫�
 5. **명중 할인.** 이번 턴에 행동자에게 귀속된 피해 이벤트(Damage Rule 9, 낙하 피해 포함)
    중 `dealt > 0`인 것이 있으면 이번 턴 비용 전체(이동·아이템 추가분 포함)에서 깎는다:
    - 적 피해가 하나라도 있으면 `HIT_DISCOUNT_ENEMY_BP`(20%);
-   - 적 피해는 없고 자신·아군 피해만 있으면 `HIT_DISCOUNT_FRIENDLY_BP`(10%);
+   - 적 피해는 없고 아군 피해만 있으면 `HIT_DISCOUNT_FRIENDLY_BP`(10%); 자기 피해(relation Self — 자폭·이동 중 절벽 낙하·스스로 장외)는 비용일 뿐 할인이 없다(2026-11-18 사용자 결정, Damage Rule 9);
    - 둘은 겹치지 않는다(높은 쪽 하나). 이미 탈락한 대상에 대한 무효 피격은 세지 않는다.
 6. **적용 시점.** 비용과 할인은 `Finalize`의 "hit-discount on turn delay" 단계에서 한 번에
    `delay += cost − discount`로 반영된다(코어 Rule 8). `Fire` 직후·방어 판정 전에는 딜레이가

@@ -46,10 +46,13 @@ it; CPU AI aims over it; Arena & Level authors it.
    raised to at most the mound top, capped at `ARENA_MAX_HEIGHT_CM` (the 흙벽 item uses the same rule — Items GDD, 2026-11-12); a tank inside the mound
    is lifted onto the new surface (no damage). Mounds are applied in the same crater step,
    in impact order. No vertex ever goes below 0 (bedrock).
-4a. **Ring-out.** A tank whose centre leaves the heightmap footprint (pushed by a shockwave,
-   or driven off the edge — Tank Movement) **falls off the stage and is eliminated at once**,
-   whatever its HP (user decision 2026-11-12). Recorded by Damage, Health & Elimination as kind
-   `RingOut`.
+4a. **Ring-out.** `OffStage(p)` holds when the point's horizontal position is outside the
+   heightmap footprint (`|x| ≥ 128` or `|z| ≥ 128`) or over a hole (`holeMask` bit of the nearest
+   vertex `(floor(x + 128.5), floor(z + 128.5))`, Arena & Level Rule 4) — the same "no terrain" test
+   as Rule 3. A tank whose centre becomes `OffStage` (pushed by a shockwave, or driven off the edge —
+   Tank Movement Rule 5(c), where the move ends at once) **falls off the stage and is eliminated**,
+   whatever its HP (user decision 2026-11-12); the HP loss and elimination happen only in Damage,
+   Health & Elimination step 8(d) (kind `RingOut`).
 5. **Crater per impact.** Each impact with `explodes = true` (kind `Terrain` or `Tank`, Ballistics Rule 10 — an explosion) and each satellite beam strike (Character & Weapon Archetypes F3, at its ground point) with weapon
    crater radius `R > 0` lowers every vertex within horizontal distance `R` of the impact
    point to at most the bottom of a sphere of radius `R` centred at the impact point (F2).
@@ -68,9 +71,10 @@ it; CPU AI aims over it; Arena & Level authors it.
    judgement is about the incoming shot, not the ground giving way). If several attackers'
    craters overlap under one tank in one turn (only possible with pending hits from one
    `Fire`, so one attacker), the shooter of that `Fire` is credited.
-9. **Elimination order.** Fall damage is part of the damage step: explosion damage → craters
-   → settling and fall damage → eliminations (all inside the core's "damage and elimination"
-   step, core Rule 8). A tank killed by an explosion is not settled.
+9. **Elimination order.** Fall damage is part of the damage step, in Damage, Health & Elimination
+   Rule 8's order: explosion damage → craters and mounds → shockwave pushes → ring-out → settling and
+   fall damage → eliminations (all inside the core's "damage and elimination" step, core Rule 8). A
+   tank killed by an explosion is not settled.
 10. **State and sync.** The heightmap is in `MatchState` and in its canonical bytes (hashed).
     The network never sends terrain per turn: clients apply the same craters from the same
     impact records. A full terrain snapshot is sent only on join or resync, compressed.
@@ -140,14 +144,14 @@ The crater formula is defined as:
 
 The fall_damage formula is defined as:
 
-`fallDamage = round(max(0, drop − SAFE_FALL_M) × FALL_DMG_PER_M × damageScale)`
+`dropMm = roundHalfUp(drop × 1000)` (once, `DetMath`); `fallDamage = (2 × max(0, dropMm − SAFE_FALL_MM) × FALL_DMG_PER_M × NUM + 1000 × N) / (2 × 1000 × N)` (integer, half-up; `damageScale = NUM / N`) — revised 2026-11-18 (Damage review): no float after `dropMm`
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| drop | float32 (m) | 0–(soil depth) | calculated | Old tank height − new surface height |
-| SAFE_FALL_M | float32 | 2.0 | data file | Drop with no damage |
-| FALL_DMG_PER_M | float32 | 5 | data file | Base damage per metre beyond the safe drop (before damage scale) |
+| drop | float32 (m) → dropMm int32 | 0–(soil depth) | calculated | Old tank height − new surface height, quantised to mm |
+| SAFE_FALL_MM | int32 (mm) | 2,000 | registry `safe_fall_m` | Drop with no damage |
+| FALL_DMG_PER_M | int32 | 5 | registry `fall_dmg_per_m` | Base damage per metre beyond the safe drop (before damage scale) |
 | damageScale | rational | 2.5–10 | calculated (Match Setup) | Same scale as weapon damage |
 | fallDamage | int32 | 0– | calculated | HP lost |
 

@@ -97,8 +97,8 @@ variable that will affect a shot is fixed and known before the shot is fired (Pi
    arrival and beam events follow a projectile's impact by a fixed delay owned by Character &
    Weapon Archetypes and are not cut by the limit. The arena is open above. The output is a `FlightTimeline`: an ordered list of events,
    each with a tick offset from launch (projectile spawned, entered/left tornado, amplified,
-   pierce in/out, impact, satellite arrived, beam struck — per-projectile cap: Ballistics Rule 11) plus a list of **pending hits** (target, attacker,
-   base damage, hit tick). Pending hits are *not* applied yet.
+   pierce in/out, impact, satellite arrived, beam struck — per-projectile cap: Ballistics Rule 11) plus a list of **pending hits** (fields per Damage, Health & Elimination Rule 4: target, attacker,
+   projectile, tick, base damage, falloff and factor bp). Pending hits are *not* applied yet.
 7. **Defense phase.** If any pending hit lands on a participant other than its attacker, the
    core opens a defense phase for each such target, keyed on that target's earliest pending
    hit tick, and waits for `DefenseResults`. **One judgement per target per flight**: it applies to
@@ -388,7 +388,7 @@ The resolution_budget formula is defined as:
 - **If a command arrives from a participant who is not the current actor, or in the wrong state**: rejected with reason; state unchanged (Core Rule 5).
 - **If `Fire` names the special weapon with gauge below full**: rejected. The client should never send it; the core still guards it.
 - **If a command value is outside its integer range**: the command is rejected (Core Rule 5). **If a computed position becomes NaN or infinite mid-resolution**: that projectile resolves as `OutOfBounds` at that tick and a diagnostic event is emitted.
-- **If two pending hits land on the same target on the same tick**: applied in attacker index, then projectile index order (Core Rule 8). Same input → same order.
+- **If two pending hits land on the same target on the same tick**: applied in attacker index, then projectile index, then target index order (Damage, Health & Elimination Rule 8(a) — a total order). Same input → same order.
 - **If a defense phase is open and a judged participant's result never arrives** (disconnect, crash): the authority substitutes MISS after the window plus a grace period; the grace length is owned by Defense Timing Judgement (`DEF_GRACE_MS` = 2,000 ms, its Rule 13). The core only needs a complete result set.
 - **If the actor is eliminated by its own shot**: finalize completes normally; next-actor selection skips eliminated participants.
 - **If both teams lose their last participant in the same turn**: the core reports a draw outcome; the rule itself is owned by Damage, Health & Elimination.

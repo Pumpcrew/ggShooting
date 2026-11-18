@@ -171,7 +171,7 @@ The weapon_power_budget formula is defined as:
 
 The satellite_strike formula is defined as:
 
-`strikeTick = impactTick + round(SAT_BEAM_S × 60)`; 레이저 지점 `(x, H(x, z), z)`; 직격 = 수평 거리 `< beamHitRadius`인 탱크
+`strikeTick = impactTick + round(SAT_BEAM_S × 60)`; 레이저 지점 `(x, H(x, z), z)`; 직격 = 수평 거리 `< beamHitRadius`인 탱크(kind `Beam`, 감쇠 없음). 그 밖의 탱크는 레이저 피해 없음 — 빔 R은 크레이터 반경일 뿐(Damage, Health & Elimination Rule 2, 2026-11-18)
 
 **Variables:**
 | Variable | Type | Range | Source | Description |

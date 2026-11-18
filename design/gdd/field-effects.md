@@ -146,7 +146,7 @@ Order each tick (Ballistics Rule 6): integrate → collision on the tick's segme
     shown by the visual (Visual/Audio Requirements).
 14. **Amplifier.** The first tick a projectile is inside an Active amplifier it is armed for, it
     gets the `amplified` flag (once per projectile). Damage, Health & Elimination multiplies its
-    explosion damage by `AMP_DAMAGE_BP` (15,000 bp) inside its integer formula (Damage F1).
+    explosion damage by `AMP_DAMAGE_BP` (15,000 bp) inside its integer formula (Damage F2).
     Crater size is not changed. A satellite laser strike inherits the flag of the beacon shot
     that called it. Fields never act on tanks: a tank may stand in a field; its own shots are
     affected only after leaving and re-entering (Rule 11), and shots fired at it are affected
@@ -209,7 +209,7 @@ The telegraph is a value on the slot for the `LIFE_SCALE` turn ends before the c
 | Practice Mode | wind pin, slot on/off/re-draw/unpin, `FieldPlace` (Rule 14 there) |
 | Tutorial | lesson B uses `FieldPlace` |
 | Information Visibility | Public geometry/spin/ghost/planned change/wind, Authority-only countdown |
-| Damage, Health & Elimination | applies `AMP_DAMAGE_BP` to amplified explosions (F1 there) |
+| Damage, Health & Elimination | applies `AMP_DAMAGE_BP` to amplified explosions (F2 there) |
 | Destructible Terrain | none: field columns use absolute heights and have no lower bound |
 | Arena & Level | slot kinds, field zone, `fieldBaseY` (top reference) |
 | Aiming | the Assist guide shows field effects; Competitive and Off do not (Aiming Rules 10, 12) |
@@ -410,7 +410,7 @@ Unless stated, tests use a **flat test arena** (heightmap 0, no holes), wind 0 a
 - **GIVEN** a `Piercing` shell whose underground `p1` is inside a tornado and an amplifier, **WHEN** resolved, **THEN** both hooks apply.
 
 **Rule 14 / amplifier**
-- **GIVEN** 1:1, Titan Heavy Shell B 28, splash 7,500, GREAT (Damage F1 example 158 without amplifier), **WHEN** the same shell is amplified, **THEN** the damage is 236 (roundHalfUp(236.25)), on a target with HP above 236, and the crater radius is the same.
+- **GIVEN** 1:1, Titan Heavy Shell B 28, splash 7,500, GREAT (Damage F2 example 158 without amplifier), **WHEN** the same shell is amplified, **THEN** the damage is 236 (roundHalfUp(236.25)), on a target with HP above 236, and the crater radius is the same.
 - **GIVEN** a satellite beacon shot that was amplified, **WHEN** the laser strikes, **THEN** its record has `amplified = true` and its damage uses `ampBp` 15,000.
 - **GIVEN** a shell that passes through an amplifier twice, **WHEN** resolved, **THEN** `amplified` is set once and one `amplified` event is emitted.
 - **GIVEN** a tank inside an amplifier that fires out of the column without re-entering, **WHEN** resolved, **THEN** the shell is not amplified; **GIVEN** a lob that leaves through the top (`y > fieldBaseY + h`) and falls back into the same column, **THEN** it is amplified.

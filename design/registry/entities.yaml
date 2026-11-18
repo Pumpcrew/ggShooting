@@ -124,6 +124,43 @@ items: []
 # Optional: expression (the actual formula), notes
 
 formulas:
+  - name: splash_falloff
+    status: active
+    source: design/gdd/damage-health-elimination.md
+    referenced_by: [design/gdd/hit-feel-vfx.md, design/gdd/cpu-ai.md]
+    variables: [dMm, tank_hit_radius, RMm, splash_edge_falloff_bp]
+    output_range: [5001, 10000]
+    expression: "10000 - (2*5000*max(0, dMm-3000) + RMm) / (2*RMm) for max(0, dMm-3000) < RMm; direct hit 10000"
+    added: 2026-11-18
+    revised: ""
+  - name: hit_damage
+    status: active
+    source: design/gdd/damage-health-elimination.md
+    referenced_by: [design/gdd/field-effects.md, design/gdd/items.md, design/gdd/defense-timing-judgement.md]
+    variables: [B, NUM, scalingN, falloffBp, ampBp, defenseBp, itemAtkBp, itemDefBp]
+    output_range: [1, 1170]
+    expression: "p = B*NUM*falloffBp*(ampBp/100)*(defenseBp/100)*(itemAtkBp/100)*(itemDefBp/100); q = scalingN*1e12; max(1, (2p+q)/(2q)); then one-Fire cap"
+    notes: "All non-falloff bp factors are multiples of 100 (data validation); 2p+q <= 4.7e15 fits int64."
+    added: 2026-11-18
+    revised: ""
+  - name: team_hp
+    status: active
+    source: design/gdd/damage-health-elimination.md
+    referenced_by: [design/gdd/menus-local-lobby.md]
+    variables: [hp, maxHp]
+    output_range: [0, 1]
+    expression: "A wins if teamHp(A)*teamMax(B) > teamHp(B)*teamMax(A)"
+    added: 2026-11-18
+    revised: ""
+  - name: fall_damage
+    status: active
+    source: design/gdd/destructible-terrain.md
+    referenced_by: [design/gdd/damage-health-elimination.md, design/gdd/tank-movement.md]
+    variables: [dropMm, safe_fall_m, fall_dmg_per_m, NUM, scalingN]
+    output_range: [0, null]
+    expression: "(2*max(0, dropMm-2000)*FALL_DMG_PER_M*NUM + 1000*N) / (2*1000*N)"
+    added: 2026-11-18
+    revised: ""
   - name: max_hp_per_participant
     status: active
     source: design/gdd/match-setup-roster.md
@@ -190,10 +227,12 @@ formulas:
     source: design/gdd/match-setup-roster.md
     referenced_by:
       - design/gdd/match-setup-roster.md
+      - design/gdd/damage-health-elimination.md
+      - design/gdd/destructible-terrain.md
     variables:
-      - participant_count
+      - scalingN
     output_range: [2.5, 10]
-    expression: "20 / participant_count"
+    expression: "20 / scalingN"
     notes: "Multiplier on weapon base damage; integer rounding owned by Damage, Health & Elimination. Keeps hits-to-eliminate about constant across modes (±1). participant_count here is scalingN (2 in practice)."
     added: 2026-11-12
     revised: ""
@@ -345,13 +384,14 @@ constants:
     added: 2026-11-12
     revised: ""
   - name: inner_full_damage_m
-    status: active
+    status: deprecated
     source: design/gdd/damage-health-elimination.md
     value: 2.0
     unit: m
     referenced_by: []
+    notes: "Removed 2026-11-18 (user decision): splash is measured from the tank hit-sphere surface with no inner plateau (damage F1)."
     added: 2026-11-12
-    revised: ""
+    revised: 2026-11-18
   - name: splash_edge_falloff_bp
     status: active
     source: design/gdd/damage-health-elimination.md
@@ -400,7 +440,7 @@ constants:
     value: 15000
     unit: basis points (x1.5)
     referenced_by: [design/gdd/damage-health-elimination.md, design/gdd/character-weapon-archetypes.md]
-    notes: "Renamed from amp_damage_mul 1.5 (float) 2026-11-17: integer bp inside Damage F1."
+    notes: "Renamed from amp_damage_mul 1.5 (float) 2026-11-17: integer bp factor in Damage F2 (hit_damage)."
     added: 2026-11-12
     revised: 2026-11-17
   - name: field_life_turns
@@ -440,7 +480,7 @@ constants:
     source: design/gdd/destructible-terrain.md
     value: 2.0
     unit: m
-    referenced_by: []
+    referenced_by: [design/gdd/damage-health-elimination.md, design/gdd/tank-movement.md]
     added: 2026-11-12
     revised: ""
   - name: fall_dmg_per_m
@@ -448,7 +488,7 @@ constants:
     source: design/gdd/destructible-terrain.md
     value: 5
     unit: HP per m (before damage scale)
-    referenced_by: []
+    referenced_by: [design/gdd/damage-health-elimination.md, design/gdd/tank-movement.md]
     added: 2026-11-12
     revised: ""
   - name: sim_tick_rate
@@ -620,6 +660,7 @@ constants:
     status: active
     source: design/gdd/ballistics.md
     referenced_by:
+      - design/gdd/damage-health-elimination.md
       - design/gdd/field-effects.md
       - design/gdd/arena-level.md
       - design/gdd/match-setup-roster.md
@@ -846,4 +887,67 @@ constants:
     unit: m above fieldBaseY (top)
     referenced_by: [design/gdd/arena-level.md]
     added: 2026-11-17
+    revised: ""
+  - name: one_fire_cap_bp
+    status: active
+    source: design/gdd/damage-health-elimination.md
+    value: 5000
+    unit: basis points of the target maxHp
+    referenced_by: [design/gdd/game-concept.md]
+    notes: "Explosion damage one Fire deals to one tank is capped at floor(maxHp x bp / 10000) (damage Rule 7a, Pillar 5)."
+    added: 2026-11-18
+    revised: ""
+  - name: defense_grade_bp
+    status: active
+    source: design/gdd/defense-timing-judgement.md
+    value: [5000, 7500, 10000]
+    unit: basis points (PERFECT, GREAT, MISS)
+    referenced_by: [design/gdd/damage-health-elimination.md]
+    notes: "defenseBp factor in damage F2."
+    added: 2026-11-18
+    revised: ""
+  - name: power_up_bp
+    status: active
+    source: design/gdd/items.md
+    value: 13000
+    unit: basis points
+    referenced_by: [design/gdd/damage-health-elimination.md]
+    notes: "itemAtkBp in damage F2."
+    added: 2026-11-18
+    revised: ""
+  - name: shield_bp
+    status: active
+    source: design/gdd/items.md
+    value: 7000
+    unit: basis points
+    referenced_by: [design/gdd/damage-health-elimination.md]
+    notes: "itemDefBp in damage F2, snapshot at Fire; not for Fall/RingOut."
+    added: 2026-11-18
+    revised: ""
+  - name: repair_kit_bp
+    status: active
+    source: design/gdd/items.md
+    value: 1500
+    unit: basis points of maxHp
+    referenced_by: [design/gdd/damage-health-elimination.md]
+    notes: "Heal floor(maxHp x bp / 10000) (damage Rule 10a)."
+    added: 2026-11-18
+    revised: ""
+  - name: team_repair_bp
+    status: active
+    source: design/gdd/items.md
+    value: 800
+    unit: basis points of maxHp
+    referenced_by: [design/gdd/damage-health-elimination.md]
+    notes: "Team Repair heal per tank (damage Rule 10a)."
+    added: 2026-11-18
+    revised: ""
+  - name: team_repair_radius_m
+    status: active
+    source: design/gdd/items.md
+    value: 30
+    unit: m (3D, centre to centre)
+    referenced_by: [design/gdd/damage-health-elimination.md]
+    notes: "Team Repair reach (damage Rule 10a)."
+    added: 2026-11-18
     revised: ""
