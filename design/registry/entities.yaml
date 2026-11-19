@@ -129,8 +129,8 @@ formulas:
     source: design/gdd/damage-health-elimination.md
     referenced_by: [design/gdd/hit-feel-vfx.md, design/gdd/cpu-ai.md]
     variables: [dMm, tank_hit_radius, RMm, splash_edge_falloff_bp]
-    output_range: [5001, 10000]
-    expression: "10000 - (2*5000*max(0, dMm-3000) + RMm) / (2*RMm) for max(0, dMm-3000) < RMm; direct hit 10000"
+    output_range: [5000, 10000]
+    expression: "dSurfMm = max(0, dMm - TANK_HIT_RADIUS_MM); 10000 - (2*(10000-SPLASH_EDGE_BP)*dSurfMm + RMm) / (2*RMm) for dSurfMm < RMm; direct hit 10000; RMm = roundHalfUp(R*1000), Big Boom (RMm*15000+5000)/10000"
     added: 2026-11-18
     revised: ""
   - name: hit_damage
@@ -141,6 +141,15 @@ formulas:
     output_range: [1, 1170]
     expression: "p = B*NUM*falloffBp*(ampBp/100)*(defenseBp/100)*(itemAtkBp/100)*(itemDefBp/100); q = scalingN*1e12; max(1, (2p+q)/(2q)); then one-Fire cap"
     notes: "All non-falloff bp factors are multiples of 100 (data validation); 2p+q <= 4.7e15 fits int64."
+    added: 2026-11-18
+    revised: ""
+  - name: one_fire_cap
+    status: active
+    source: design/gdd/damage-health-elimination.md
+    referenced_by: [design/gdd/practice-mode.md, design/gdd/cpu-ai.md, design/gdd/items.md, design/gdd/hit-feel-vfx.md]
+    variables: [maxHp, one_fire_cap_bp, defenseBp, itemDefBp]
+    output_range: [92, 1437]
+    expression: "capEff = floor(maxHp * ONE_FIRE_CAP_BP * defenseBp * itemDefBp / 1e12); applied = min(damage, capEff - alreadyDealtThisFire)"
     added: 2026-11-18
     revised: ""
   - name: team_hp
@@ -397,7 +406,7 @@ constants:
     source: design/gdd/damage-health-elimination.md
     value: 5000
     unit: basis points
-    referenced_by: []
+    referenced_by: [design/gdd/hit-feel-vfx.md]
     added: 2026-11-12
     revised: ""
   - name: wind_acc_per_level
@@ -892,9 +901,9 @@ constants:
     status: active
     source: design/gdd/damage-health-elimination.md
     value: 5000
-    unit: basis points of the target maxHp
-    referenced_by: [design/gdd/game-concept.md]
-    notes: "Explosion damage one Fire deals to one tank is capped at floor(maxHp x bp / 10000) (damage Rule 7a, Pillar 5)."
+    unit: basis points of the target maxHp (on MISS without Shield; scaled by defenseBp and itemDefBp)
+    referenced_by: [design/gdd/practice-mode.md, design/gdd/cpu-ai.md, design/gdd/items.md, design/gdd/hit-feel-vfx.md]
+    notes: "Explosion damage one Fire deals to one tank is capped at capEff = floor(maxHp x bp x defenseBp x itemDefBp / 1e12) (damage Rule 7a, F4, Pillar 5)."
     added: 2026-11-18
     revised: ""
   - name: defense_grade_bp

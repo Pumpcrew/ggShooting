@@ -314,7 +314,7 @@ The field_lifecycle formula is defined as:
 | `TORNADO_R`, `AMP_R` | 7, 9 | 5–9, and `TORNADO_R + AMP_R` ≤ 16 on the MVP zone | Target size; any change must pass the Arena capacity bound (Arena & Level Rule 9) |
 | `LIFE_MIN..LIFE_MAX` | 4–10 | 3–12 | Base lifetime (× `LIFE_SCALE`) |
 | `VANISH_BP` | 5,000 | 3,000–7,000 | Vanish vs move |
-| `AMP_DAMAGE_BP` | 15,000 | 12,500–17,500 | Amplifier reward |
+| `AMP_DAMAGE_BP` | 15,000 | 12,500–17,500 (multiple of 100) | Amplifier reward |
 
 Playtest option (not default): limit a wind change to ±3 levels and ±90° (Open Questions).
 

@@ -61,7 +61,7 @@ it; CPU AI aims over it; Arena & Level authors it.
 6. **When craters apply.** Terrain is fixed during a flight (Ballistics Rule 14). In
    `Finalize`, after explosion damage is applied, all craters of the turn are applied in
    impact order (tick, then projectile index).
-7. **Settling and fall damage.** Right after the craters, each alive tank (ascending index)
+7. **Settling and fall damage.** In Damage, Health & Elimination step 8(e), each tank with HP > 0 that is not an `Inactive` practice target (ascending index)
    is checked: if its position is above `H(x, z)` at its (x, z), it drops vertically to the
    surface; x and z do not change. If the drop exceeds `SAFE_FALL_M`, it takes fall damage
    (F3), scaled by the match's damage scale (Match Setup).

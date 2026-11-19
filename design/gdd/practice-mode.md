@@ -65,7 +65,7 @@
 8. **(b) 종료.** 승리·라운드 검사를 건너뛴다. 매치는 나가기(`Surrender`, 사유 `PracticeExit`) 또는 튜토리얼 스크립트의 `ScriptEnd`(사유 `ScriptEnd`, 사용자 결정 2026-11-16)로 끝나며, 어느 쪽이든 outcome이 없고 아무 기록도 남지 않는다(Damage, Health & Elimination Rule 13).
 9. **(c) 체력이 줄지 않음.** 피해 단계에서 내 탱크와 표적에 대한 피격은 평소대로 계산되어 **피해 이벤트(숫자)와 게이지**는
    그대로 나오지만 `hp`는 깎지 않는다. 따라서 아무도 탈락하지 않고, Damage Rule 8a의 "HP 0 이후 버림"도 일어나지 않아 한
-   비행의 피해 숫자가 잘리지 않으며, 체력 30% 이하 게이지 가속(Special Gauge Rule 5)도 켜지지 않는다.
+   비행의 피해 숫자는 HP 0 버림으로 잘리지 않지만 한 사격 상한(Damage Rule 7a)은 실전처럼 적용되며, 체력 30% 이하 게이지 가속(Special Gauge Rule 5)도 켜지지 않는다.
 10. **(c) 제자리로 복귀와 표적 상태** (2026-11-16 설계 리뷰). 피해 단계의 밀기·장외·낙하(Damage Rule 8 (c)–(e))는
     평소대로 적용된 뒤, 피해 단계 끝에서 이 순서로 되돌린다:
     ① **내 탱크**가 장외로 나갔거나 낙하했으면 `practiceOrigin`(높이 `H`)으로 돌아온다. 원점에서 `MIN_TANK_GAP`(10 m) 미만에 표적이 있으면 그 표적을
@@ -210,7 +210,7 @@ Tank Movement, Items, CPU AI(솔버).
   `PracticeSet(표적 이동)`, **THEN** 셋업은 `PracticeTargetPosition`, `PracticeSet`은 `NoValidPosition`(코어 Rule 5)으로 거부되고 상태는 그대로다; 정확히 10 m는 통과한다.
 - **GIVEN** 루멘(표준) 주무기의 빔이 표적에서 수평 2.6 m 안에 떨어짐(B 20, 증폭 없음), **WHEN** Finalize, **THEN** 피해 이벤트 200, 표적 hp 2,500 그대로,
   방어 단계는 열리지 않았다, 상태는 `AwaitingCommand(0)`, 내 delay 0.
-- **GIVEN** 시험 무기 데이터(12발, B 25, 모두 직격, 증폭 없음)로 한 표적을 쏨, **WHEN** Finalize, **THEN** 피해 이벤트 12개가 모두 250이고 합이 3,000(표적 최대 체력 2,500보다 큼)이며 표적 hp는 2,500 그대로다.
+- **GIVEN** 시험 무기 데이터(12발, B 25, 모두 직격, 증폭 없음)로 한 표적을 쏨, **WHEN** Finalize, **THEN** 피해 이벤트 12개의 `judged`가 모두 250(합 3,000)이고, 한 사격 상한(최대 체력 2,500, 등급 None → `capEff` 1,250, Damage Rule 7a)으로 처음 5개는 `dealt` 250, 6번째부터는 `dealt` 0 + `capped`이며(`dealt` 합 1,250), 표적 hp는 2,500 그대로다.
 - **GIVEN** 내 탄의 폭발이 내 탱크를 맞힘(체력 30% 상당), **WHEN** Finalize, **THEN** 내 hp는 그대로이고 다음 게이지 획득에 ×1.5가 없다.
 - **GIVEN** 이동 무제한 켬, `MoveInput`으로 내 탱크가 장외로 나감, **WHEN** 진행, **THEN** 턴이 끝나고 내 탱크는 `practiceOrigin`(높이 H)에 있으며
   매치는 `Ended`가 아니다.

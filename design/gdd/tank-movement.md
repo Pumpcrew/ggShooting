@@ -50,7 +50,7 @@ tick 단위로 결정론적으로 계산되므로, 서버와 모든 클라이언
    (a) **이동량**: 이번 턴 이동 합계가 `moveBudget`에 닿으면 멈춘다(남은 양만큼만 이동);
    (b) **최소 간격**: 목표 지점이 살아 있는 다른 탱크(연습의 `Inactive` 표적 제외 — Practice Mode Rule 10)와 수평 `MIN_TANK_GAP`(10 m, 컨셉 결정)
        미만이면 그 tick은 움직이지 않는다;
-   (c) **장외**: 목표 지점이 `OffStage`(높이맵 영역 밖 또는 구멍 위 — Destructible Terrain Rule 4a)이면 이동이 즉시 끝나고 탱크는 **떨어져 탈락**한다.
+   (c) **장외**: 목표 지점이 `OffStage`(높이맵 영역 밖 또는 구멍 위 — Destructible Terrain Rule 4a)이면 탱크를 그 목표 지점(x, z, 높이는 유지)으로 옮긴 뒤 이동이 즉시 끝나고 탱크는 **떨어져 탈락**한다.
        체력 손실과 탈락은 Finalize의 Damage Rule 8(d)에서만 처리한다(Rule 8);
    (d) **경사**: 목표 지점 지면이 현재보다 높고 오르막 기울기가 `MAX_CLIMB_DEG`(40°)를 넘으면
        그 tick은 움직이지 않는다(F2). 내리막에는 제한이 없다;
@@ -144,7 +144,7 @@ The climb_check formula is defined as:
 
 The cliff_fall formula is defined as:
 
-`if H(pos) − H(target) > CLIFF_DROP_M: fall = H(pos) − H(target)`, 피해 = Destructible Terrain F3(`round(max(0, fall − 2) × 5 × damageScale)`)
+`if H(pos) − H(target) > CLIFF_DROP_M: fall = H(pos) − H(target)`, `dropMm = roundHalfUp(fall × 1000)`, 피해 = Destructible Terrain F3(정수 mm 식 — 2026-11-18 Damage 리뷰). 기록에는 그 tick의 앵커·점프 팩 효과 여부를 함께 저장한다(Damage Rule 8(e))
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
@@ -162,7 +162,7 @@ The cliff_fall formula is defined as:
 - **절벽 낙하로 체력 0이 될 피해**: Finalize에서 적용되어 탈락. 그 턴의 사격은 정상 처리된다(사격이 먼저 정산되고 낙하 피해가 뒤 — Damage 단계 8 (a) 다음 (e)).
 - **장외로 떨어진 탱크가 그 턴의 마지막 아군**: Finalize의 승리 판정에서 상대 팀 승리(또는 동시 전멸이면 무승부).
 - **크레이터 안에서 출발**: 경사 규칙대로 — 완만하면 나오고, 40°를 넘는 벽이면 갇힌다.
-- **장외 경계 정확히 위**: 영역 안(경계 포함)이면 안전.
+- **장외 경계 정확히 위**: `|x|` 또는 `|z|`가 128 m 이상이면 `OffStage`(Destructible Terrain Rule 4a) — 경계 위는 장외다.
 - **서버와 클라이언트 위치가 다름**: 서버 값으로 보정(부드럽게 보간하는 것은 연출).
 - **이동만 하고 발사 안 함**: 턴 넘기기 또는 시간초과로 끝낸다.
 

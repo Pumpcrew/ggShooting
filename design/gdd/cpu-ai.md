@@ -225,6 +225,8 @@ The target_score formula is defined as:
 
 `score = w_d × (1 − dist/150) + w_h × (1 − hp/maxHp) + w_k × (예상 피해 ≥ hp ? 1 : 0) + w_f × coop × (팀 목표 ? 1 : 0) + w_r × rand`, 가중치 `(w_d, w_h, w_k, w_f, w_r) = lerp((1, 0.2, 0.2, 0.4, 1), (0.3, 0.6, 1.2, 0.8, 0.1), tactics)`
 
+예상 피해는 한 사격 상한을 넣은 `min(폭발 피해 합, capEff)`다(Damage Rule 7a, 2026-11-18). 아이템 조건 표의 파워 업 마무리 판단도 같다.
+
 **Output Range:** 높을수록 우선. 낮은 티어는 가깝고 무작위, 높은 티어는 마무리 우선.
 **Example:** tactics 1, 체력 10% 적(탈락 가능, 80 m) → 0.3 × 0.47 + 0.6 × 0.9 + 1.2 = 1.88.
 

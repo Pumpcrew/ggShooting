@@ -92,7 +92,7 @@ The gauge_from_damage formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| dealt | int32 | 1–2,875 | calculated (Damage 이벤트) | 실제로 깎인 체력 |
+| dealt | int32 | 0–2,875 | calculated (Damage 이벤트) | 실제로 깎인 체력(상한에 걸리면 0일 수 있음 — gain 0) |
 | targetMaxHp | int32 | 531–2,875 | calculated (Match Setup) | 맞은 적의 최대체력 |
 | GAUGE_PER_HP_RATIO | int32 | 12,000 | data file | 최대체력 100%당 120.00 |
 | gain | int32 | 0–12,000 | calculated | 0.01 단위 획득량(상한 전) |
