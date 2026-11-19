@@ -59,7 +59,7 @@ off the edge is final.
    - any other tank whose sphere surface is within the explosion — `dSurf = max(0, d − TANK_HIT_RADIUS) < R`, with `d = |c − impact|` — takes **splash** with falloff F1 (10,000 at the surface, down to 5,000 at the explosion's edge);
    - otherwise nothing.
    For a **beam**: a tank whose horizontal distance from the beam point is `< beamHitRadius`
-   (2.6 m, Archetypes F3) takes a direct hit, kind `Beam`, falloff 10,000; every other tank takes
+   (weapon data `beamHitRadius`, MVP 3.5–4.0 m, × 1.5 with Big Boom — Archetypes F3, 2026-11-19) takes a direct hit, kind `Beam`, falloff 10,000; every other tank takes
    nothing (the beam's R is its crater radius only). Distances are quantised once at `Fire`
    (F1): `dMm = roundHalfUp(d × 1000)` with `DetMath`, then all later math is integer.
 3. **Friendly fire.** Every explosion hurts every tank in range, including the shooter and
@@ -257,8 +257,8 @@ The hit_damage formula is defined as:
 | itemDefBp | int32 | 7,000 / 10,000 | Items | Shield (multiple of 100) |
 | damage | int32 | 1–1,170 | calculated | HP to remove before the cap and overkill clamp |
 
-**Output Range:** 1–1,170 before the cap (1:1, B 60, direct, amplified, Power Up, MISS = 60 × 10 × 1.5 × 1.3 = 1,170). `p ≤ 2.34 × 10¹⁵`, `2p + q ≤ 4.7 × 10¹⁵ < 9.2 × 10¹⁸` — exact in int64. Minimum 1 (reachable only with test data: the MVP minimum, B 7 at 4:4 with PERFECT, Shield and edge splash, is 3).
-**Example:** 1:1, Titan Heavy Shell B 28, splash 7,500, no amp, GREAT → p = 28 × 20 × 7,500 × 100 × 75 × 100 × 100 = 3.15 × 10¹⁴, q = 2 × 10¹² → 157.5 → **158**; amplified → 236.25 → **236**.
+**Output Range:** 1–1,170 before the cap (1:1, B 60, direct, amplified, Power Up, MISS = 60 × 10 × 1.5 × 1.3 = 1,170). `p ≤ 2.34 × 10¹⁵`, `2p + q ≤ 4.7 × 10¹⁵ < 9.2 × 10¹⁸` — exact in int64. Minimum 1 (reachable only with test data: the MVP minimum, B 8 at 4:4 with PERFECT, Shield and edge splash, is 4 — 3.5 rounded half up).
+**Example:** 1:1, a B 28 test shell, splash 7,500, no amp, GREAT → p = 28 × 20 × 7,500 × 100 × 75 × 100 × 100 = 3.15 × 10¹⁴, q = 2 × 10¹² → 157.5 → **158**; amplified → 236.25 → **236**.
 
 ### F3 — team_hp
 
@@ -289,7 +289,7 @@ The one_fire_cap formula is defined as:
 | maxHp | int32 | 531–2,875 | Match Setup | Target's max HP |
 | defenseBp, itemDefBp | int32 | as F2 | F2 | The target's grade and Shield for this flight |
 
-**Output Range:** product ≤ 2,875 × 5,000 × 10⁴ × 10⁴ = 1.44 × 10¹⁵ (int64). A light 2,125 tank at 1:1: PERFECT 531, GREAT 796, MISS / None 1,062, MISS with Shield 743. Multi-shell specials reach the cap often: Nova Meteor Rain with amplifier and Power Up deals 12 × 137 = 1,644 on a MISS (GREAT 1,224, PERFECT 816); Lumen Prism with amplifier and Dual Shot 1,800 (amplifier and Power Up 1,170) — the data stays and is watched with the cap lint report (user decision 2026-11-18).
+**Output Range:** product ≤ 2,875 × 5,000 × 10⁴ × 10⁴ = 1.44 × 10¹⁵ (int64). A light 2,125 tank at 1:1: PERFECT 531, GREAT 796, MISS / None 1,062, MISS with Shield 743. Multi-shell specials reach the cap often: a 12 × B 7 test pattern with amplifier and Power Up deals 12 × 137 = 1,644 on a MISS (GREAT 1,224, PERFECT 816); MVP Nova Meteor Rain (8 × B 17, Archetypes Rule 8) deals 1,360 all direct with no items and 8 × 332 = 2,656 with amplifier and Power Up; Lumen Prism (3 × B 44) with amplifier and Dual Shot 6 × 660 = 3,960 (amplifier and Power Up 3 × 858 = 2,574) — the data stays and is watched with the cap lint report (user decision 2026-11-18).
 **Example:** a light tank with 2,125 max HP, MISS, hit by 700 and then 500 from one Fire → 700 + 362 = 1,062.
 
 ## Tuning Knobs
@@ -316,7 +316,7 @@ A non-failing **cap lint** report lists, per weapon × item × amplifier × form
 - **If a tank survives the explosions with 1 HP and then falls**: fall damage can eliminate it in 8(e); it is credited to the crater's shooter.
 - **If the actor eliminates itself and the last enemy in the same turn**: zero teams alive → draw only if its own team has no other alive tank; otherwise its team wins.
 - **If the last tank of each team dies to the same turn's fall damage**: draw (Rule 11 runs after 8(e)).
-- **If a beam lands 2.7 m (horizontally) from a tank**: no damage — the beam hits only inside `beamHitRadius`.
+- **If a beam lands just outside its `beamHitRadius` from a tank** (e.g. 3.5 m for the 3.5 m Photon Beam): no damage — the beam hits only inside `beamHitRadius`.
 - **If a tank is pushed over a hole**: `OffStage` holds → ring-out in 8(d).
 - **If Repair Kit is used at full HP**: heals 0 (Items warns first).
 - **If a hit's factors produce exactly .5**: damage rounds up (F2 half-up); in F1 the subtracted term rounds up, so falloff rounds down.
@@ -382,7 +382,7 @@ Tests use the core Test fixtures (flat test arena, `TestState` builder for HP, p
 - **GIVEN** an explosion with R = 7 m, **WHEN** tank centres are at d = 1.5, 5.5, 9.9 and 10.1 m, **THEN** their falloffBp is 10,000, 8,214, 5,071 and no hit.
 - **GIVEN** d = 3.0 m (dSurf 0) and d = 9.999 m (dSurf 6,999 mm) with R 7, **THEN** 10,000 and 5,001; at dSurf = R exactly, no hit.
 - **GIVEN** a `Tank` impact on tank A, **THEN** A's falloffBp is 10,000 whatever the distance to its centre.
-- **GIVEN** a satellite beam with B 20 in 1:1, MISS, no amplifier or items, **WHEN** a tank is 2.5 m horizontally from the beam point, **THEN** its `Beam` event has `dealt` 200 (falloff 10,000; the beam crater R 3 m gives it a 1.66 m drop, under the 2 m safe fall); at 2.7 m, no beam damage. The test is integer: `hMm² < 2,600²`.
+- **GIVEN** a test satellite beam (B 20, `beamHitRadius` 2.6 m, `craterR` 3 m — test data) in 1:1, MISS, no amplifier or items, **WHEN** a tank is 2.5 m horizontally from the beam point, **THEN** its `Beam` event has `dealt` 200 (falloff 10,000; the beam crater R 3 m gives it a 1.66 m drop, under the 2 m safe fall); at 2.7 m, no beam damage. The test is integer: `hMm² < 2,600²`.
 - **GIVEN** a Big Boom explosion of a 7 m weapon, **THEN** `RMm` = 10,500 and a tank centre 12 m away (dSurf 9,000) gets falloff 10000 − 4,286 = 5,714.
 - **GIVEN** an impact record with `explodes = false`, **THEN** no pending hit is created.
 - **GIVEN** an `Inactive` practice target inside the blast, **THEN** it gets no pending hit.
@@ -391,7 +391,7 @@ Tests use the core Test fixtures (flat test arena, `TestState` builder for HP, p
 - **GIVEN** 1:1, B 28, falloff 7,500, no amp, GREAT, **WHEN** finalized, **THEN** damage is 158; amplified, 236; with Power Up, 205 (204.75); with the target's Shield, 110 (110.25).
 - **GIVEN** a test weapon B 60 at 1:1, direct, amplified, Power Up, MISS on a 2,875-HP heavy tank, **THEN** F2 gives 1,170, below that tank's cap of 1,437, so 1,170 is applied; on a 2,125 light tank the cap of 1,062 applies.
 - **GIVEN** the golden table B {1, 5, 60} × N {2, 4, 6, 8} × falloff {5,000, 5,001, 10,000} × amp {10,000, 15,000, 17,500} × defense {5,000, 7,500, 10,000} × Power Up {10,000, 13,000} × Shield {7,000, 10,000} (reference values from an exact-integer script), **WHEN** F2 runs in a `checked` context in EditMode and in `dotnet test`, **THEN** every result matches and no overflow exception is thrown (2p + q ≤ 5.5 × 10¹⁵).
-- **GIVEN** Nova Meteor Rain (12 × B 7) all direct with amplifier and Power Up on a light 2,125 tank at 1:1, **WHEN** finalized, **THEN** the total explosion damage is 531 on PERFECT (raw total 816), 796 on GREAT (1,224), 1,062 on MISS (1,644) and 743 on MISS with Shield — PERFECT < GREAT < MISS; the hits past the cap have `dealt` 0 and `capped` true.
+- **GIVEN** a 12 × B 7 multi-shell test pattern all direct with amplifier and Power Up on a light 2,125 tank at 1:1, **WHEN** finalized, **THEN** the total explosion damage is 531 on PERFECT (raw total 816), 796 on GREAT (1,224), 1,062 on MISS (1,644) and 743 on MISS with Shield — PERFECT < GREAT < MISS; the hits past the cap have `dealt` 0 and `capped` true.
 - **GIVEN** a practice match with the same shot injected (`InjectImpact`) on a light 2,125 tank with its grade forced to MISS (`ForceGrades`), **THEN** the events' `dealt` totals 1,062 (cap applies) and HP is unchanged.
 - **GIVEN** one Fire whose explosions cap a tank and whose crater drops it 6 m, **THEN** the Fall event (200 at 1:1) is applied uncapped.
 - **GIVEN** a test weapon with B 1 in 4:4, falloff 5,001, PERFECT, target Shield, **THEN** damage is 1 (0.4376 → minimum 1).

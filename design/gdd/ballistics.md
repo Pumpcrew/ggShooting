@@ -191,7 +191,7 @@ pass through ground the player can see (Pillar 4).
     projectile of a spread flies over terrain that an earlier one will crater only after the
     turn. `lastEventTick` is the tick of the last terminal event of the `Fire`, including a
     satellite beam (Character & Weapon Archetypes); `lastEventTick ≤ MAX_SPAWN_DELAY_TICKS +
-    DUAL_SHOT_DELAY_TICKS + flight_tick_limit + SAT_BEAM delay` = 120 + 30 + 1,500 + 60 = 1,710
+    DUAL_SHOT_DELAY_TICKS + flight_tick_limit + SAT_BEAM_DELAY_TICKS` = 120 + 30 + 1,500 + 60 = 1,710
     (Defense Timing Judgement uses this bound). Presentation shows each explosion when it
     plays and reveals all craters of the `Fire` together with the tanks settling, once both
     `lastEventTick` has played and the `Finalize` result is known (Destructible Terrain
@@ -395,7 +395,7 @@ skill weapon; Practice Range trains it).
 - **If a shell flies over a hole or past the edge**: there is no ground; it falls visibly until `KILL_Y`, or ends once it is beyond the margin and moving away (Rule 6d), as `OutOfBounds` (Rule 9). Hit Feel & VFX fades its trail and marks the edge. A teleport shell there fails (Items); a satellite marker shell there calls no laser.
 - **If wind pushes a shell back over the arena after it left the footprint**: it is never cut while it can come back (Rule 6d); it flies on normally and may still hit the terrain or a tank.
 - **If wind pushes a projectile backwards past the shooter**: no special handling; it is an ordinary trajectory.
-- **If a pattern offset pushes angle above 89° or power out of range**: clamped (Rule 3) before launch; at power 100 the upward spread of a pattern (e.g. Meteor Rain +3) collapses onto 100 — accepted (Archetypes owns the pattern).
+- **If a pattern offset pushes angle above 89° or power out of range**: clamped (Rule 3) before launch; at power 100 the upward spread of a pattern (e.g. Meteor Rain +2) collapses onto 100 — accepted (Archetypes owns the pattern).
 - **If a Dual Shot is used with a multi-shell weapon**: the whole pattern is repeated 30 ticks later (Rule 3).
 - **If a piercing shell meets a tank while inside a hill**: it hits the tank (Rule 12).
 - **If a piercing shell exits one hill and meets another**: the second hill stops it normally.

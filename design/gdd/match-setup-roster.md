@@ -181,7 +181,7 @@ The damage_scale formula is defined as:
 | damageScale | rational (stored as numerator/denominator) | 2.5–10 | calculated | Multiplier on weapon base damage; rounding to integer damage is owned by Damage, Health & Elimination |
 
 **Output Range:** ×10 (1:1), ×5 (2:2), ×3.33… (3:3), ×2.5 (4:4). Hits to eliminate are about constant: maxHp / (base × damageScale) ≈ 5000/N ÷ (base × 20/N) = 250 / base for a standard frame; integer rounding moves it by ±1 (base 10, N = 6 → 26 instead of 25), and frame classes change it by design (base 28: light 8, standard 9, heavy 11).
-**Example:** Titan main base 28 against a standard-frame target → 1:1: 280 per hit, 2,500 HP → 9 hits; 4:4: 70 per hit, 625 HP → 9 hits.
+**Example:** Titan main (Heavy Shell) base 20 against a standard-frame target → 1:1: 200 per hit, 2,500 HP → 13 hits; 4:4: 50 per hit, 625 HP → 13 hits.
 
 The round_limit formula is defined as:
 

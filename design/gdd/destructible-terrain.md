@@ -155,7 +155,7 @@ The fall_damage formula is defined as:
 | damageScale | rational | 2.5–10 | calculated (Match Setup) | Same scale as weapon damage |
 | fallDamage | int32 | 0– | calculated | HP lost |
 
-**Output Range:** 1:1 (×10): 50 HP per metre beyond 2 m — a 10 m drop costs 400 of 2,500 HP (16%), comparable to 1.4 hits of a Titan main shell. 4:4 (×2.5): 12.5/m → same 16% of 625.
+**Output Range:** 1:1 (×10): 50 HP per metre beyond 2 m — a 10 m drop costs 400 of 2,500 HP (16%), comparable to 2 hits of a Titan main shell (B 20 → 200). 4:4 (×2.5): 12.5/m → same 16% of 625.
 **Example:** 1:1, drop 7.4 m → (7.4 − 2) × 5 × 10 = 270.
 
 The terrain_memory formula is defined as:

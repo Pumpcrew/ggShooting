@@ -410,7 +410,7 @@ Unless stated, tests use a **flat test arena** (heightmap 0, no holes), wind 0 a
 - **GIVEN** a `Piercing` shell whose underground `p1` is inside a tornado and an amplifier, **WHEN** resolved, **THEN** both hooks apply.
 
 **Rule 14 / amplifier**
-- **GIVEN** 1:1, Titan Heavy Shell B 28, splash 7,500, GREAT (Damage F2 example 158 without amplifier), **WHEN** the same shell is amplified, **THEN** the damage is 236 (roundHalfUp(236.25)), on a target with HP above 236, and the crater radius is the same.
+- **GIVEN** 1:1, a B 28 test shell, splash 7,500, GREAT (Damage F2 example 158 without amplifier), **WHEN** the same shell is amplified, **THEN** the damage is 236 (roundHalfUp(236.25)), on a target with HP above 236, and the crater radius is the same.
 - **GIVEN** a satellite beacon shot that was amplified, **WHEN** the laser strikes, **THEN** its record has `amplified = true` and its damage uses `ampBp` 15,000.
 - **GIVEN** a shell that passes through an amplifier twice, **WHEN** resolved, **THEN** `amplified` is set once and one `amplified` event is emitted.
 - **GIVEN** a tank inside an amplifier that fires out of the column without re-entering, **WHEN** resolved, **THEN** the shell is not amplified; **GIVEN** a lob that leaves through the top (`y > fieldBaseY + h`) and falls back into the same column, **THEN** it is amplified.

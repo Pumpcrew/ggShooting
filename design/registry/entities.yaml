@@ -390,16 +390,49 @@ constants:
     source: design/gdd/character-weapon-archetypes.md
     value: "light 24 / standard 20 / heavy 16"
     unit: m per turn
-    referenced_by: []
+    referenced_by: [design/gdd/tank-movement.md, design/gdd/turn-delay-economy.md]
     added: 2026-11-12
     revised: ""
-  - name: sat_beam_delay_s
+  - name: sat_beam_delay_ticks
     status: active
     source: design/gdd/character-weapon-archetypes.md
-    value: 1.0
-    unit: s after beacon impact
-    referenced_by: [design/gdd/deterministic-simulation-core.md]
+    value: 60
+    unit: ticks after marker impact (1.0 s)
+    referenced_by: [design/gdd/deterministic-simulation-core.md, design/gdd/ballistics.md, design/gdd/damage-health-elimination.md, design/gdd/defense-timing-judgement.md]
+    notes: "Integer tick constant (was sat_beam_delay_s 1.0); strikeTick = impactTick + 60 <= 1,710 (ballistics Rule 14)."
     added: 2026-11-12
+    revised: 2026-11-19
+  - name: sat_arrive_ticks
+    status: active
+    source: design/gdd/character-weapon-archetypes.md
+    value: 36
+    unit: ticks after marker impact (0.6 s, presentation event only)
+    referenced_by: [design/gdd/hit-feel-vfx.md]
+    added: 2026-11-19
+    revised: ""
+  - name: beam_hit_radius
+    status: active
+    source: design/gdd/character-weapon-archetypes.md
+    value: "per weapon 2.6-5.0 m (MVP Photon 3.5 / Hyper 4.0 / Prism 3.5); = visible beam = craterR; x1.5 with Big Boom"
+    unit: m (quantised to mm at load)
+    referenced_by: [design/gdd/damage-health-elimination.md, design/gdd/hit-feel-vfx.md, design/gdd/practice-mode.md]
+    added: 2026-11-19
+    revised: ""
+  - name: frame_move_speed
+    status: active
+    source: design/gdd/character-weapon-archetypes.md
+    value: "light 10 / standard 8 / heavy 6"
+    unit: m/s
+    referenced_by: [design/gdd/tank-movement.md]
+    added: 2026-11-19
+    revised: ""
+  - name: weapon_budget_e_target
+    status: active
+    source: design/gdd/character-weapon-archetypes.md
+    value: 3.6
+    unit: expected damage per delay (budget tool reference conditions), standard-frame main weapon; x 10000 / hpBp per frame
+    referenced_by: []
+    added: 2026-11-19
     revised: ""
   - name: inner_full_damage_m
     status: deprecated

@@ -208,7 +208,7 @@ Tank Movement, Items, CPU AI(솔버).
 - **GIVEN** 잔해 분지, d = 90, n = 2, **WHEN** F1 계산, **THEN** 표적은 (20, −10), (20, 10).
 - **GIVEN** 표적 좌표가 x = 125(가장자리 3 m), 시험 경기장의 구멍 마스크 위, 다른 표적에서 9 m, `practiceOrigin`에서 9 m 중 하나, **WHEN** 셋업 또는
   `PracticeSet(표적 이동)`, **THEN** 셋업은 `PracticeTargetPosition`, `PracticeSet`은 `NoValidPosition`(코어 Rule 5)으로 거부되고 상태는 그대로다; 정확히 10 m는 통과한다.
-- **GIVEN** 루멘(표준) 주무기의 빔이 표적에서 수평 2.6 m 안에 떨어짐(B 20, 증폭 없음), **WHEN** Finalize, **THEN** 피해 이벤트 200, 표적 hp 2,500 그대로,
+- **GIVEN** 루멘(표준) 주무기(포톤 빔, B 46, 빔 반경 3.5 m — Archetypes Rule 8)의 빔이 표적에서 수평 3.5 m 안에 떨어짐(증폭 없음), **WHEN** Finalize, **THEN** 피해 이벤트 460, 표적 hp 2,500 그대로,
   방어 단계는 열리지 않았다, 상태는 `AwaitingCommand(0)`, 내 delay 0.
 - **GIVEN** 시험 무기 데이터(12발, B 25, 모두 직격, 증폭 없음)로 한 표적을 쏨, **WHEN** Finalize, **THEN** 피해 이벤트 12개의 `judged`가 모두 250(합 3,000)이고, 한 사격 상한(최대 체력 2,500, 등급 None → `capEff` 1,250, Damage Rule 7a)으로 처음 5개는 `dealt` 250, 6번째부터는 `dealt` 0 + `capped`이며(`dealt` 합 1,250), 표적 hp는 2,500 그대로다.
 - **GIVEN** 내 탄의 폭발이 내 탱크를 맞힘(체력 30% 상당), **WHEN** Finalize, **THEN** 내 hp는 그대로이고 다음 게이지 획득에 ×1.5가 없다.
