@@ -262,6 +262,15 @@ formulas:
     notes: "Rounds completed before the team-HP-ratio decision; a round ends when every alive participant has acted (core Rule 8). Replaces turn_limit (50 + 10*(N-2) turns) — user decision 2026-11-13, stops stalling by repeated skips. Local roundLimitOverride 5..100 (Tutorial step 6 = 10). Practice stores 0."
     added: 2026-11-16
     revised: ""
+  - name: turn_delay
+    status: active
+    source: design/gdd/turn-delay-economy.md
+    referenced_by: [design/gdd/items.md, design/gdd/cpu-ai.md, design/gdd/match-setup-roster.md, design/gdd/contextual-hud.md]
+    variables: [moveMm, move_cost_per_km, actionCost, cost_main, itemBp, discBp]
+    output_range: [0, 199]
+    expression: "rhu(n,d)=(2n+d) div 2d; moveCost = rhu(moveMm*MOVE_COST_PER_KM, 1e6); turnCost = moveCost + actionCost; itemExtra = itemBp ? rhu(max(turnCost, COST_MAIN)*itemBp, 10000) : 0; total = turnCost + itemExtra; net = total - rhu(total*discBp, 10000)"
+    added: 2026-11-19
+    revised: ""
 constants:
   - name: min_soil_depth_m
     status: active
@@ -959,4 +968,103 @@ constants:
     referenced_by: [design/gdd/damage-health-elimination.md]
     notes: "Team Repair reach (damage Rule 10a)."
     added: 2026-11-18
+    revised: ""
+  - name: move_cost_per_km
+    status: active
+    source: design/gdd/turn-delay-economy.md
+    value: 1000
+    unit: delay per km of MoveInput movement (1 per m)
+    referenced_by: [design/gdd/cpu-ai.md]
+    notes: "Turn delay move cost (Turn Delay F1); was MOVE_COST_PER_M 1."
+    added: 2026-11-19
+    revised: ""
+  - name: cost_main
+    status: active
+    source: design/gdd/turn-delay-economy.md
+    value: 60
+    unit: delay
+    referenced_by: [design/gdd/character-weapon-archetypes.md, design/gdd/items.md]
+    notes: "Main weapon default action cost; also the item surcharge minimum base (Turn Delay Rules 3, 4a)."
+    added: 2026-11-19
+    revised: ""
+  - name: cost_sub
+    status: active
+    source: design/gdd/turn-delay-economy.md
+    value: 80
+    unit: delay
+    referenced_by: [design/gdd/character-weapon-archetypes.md]
+    notes: "Sub weapon default action cost (Turn Delay Rule 3)."
+    added: 2026-11-19
+    revised: ""
+  - name: cost_special
+    status: active
+    source: design/gdd/turn-delay-economy.md
+    value: 110
+    unit: delay
+    referenced_by: [design/gdd/character-weapon-archetypes.md, design/gdd/items.md]
+    notes: "Special default action cost (Turn Delay Rule 3)."
+    added: 2026-11-19
+    revised: ""
+  - name: cost_skip
+    status: active
+    source: design/gdd/turn-delay-economy.md
+    value: 20
+    unit: delay
+    referenced_by: [design/gdd/cpu-ai.md, design/gdd/match-setup-roster.md]
+    notes: "Skip action cost (Turn Delay Rule 3)."
+    added: 2026-11-19
+    revised: ""
+  - name: cost_timeout
+    status: active
+    source: design/gdd/turn-delay-economy.md
+    value: 50
+    unit: delay
+    referenced_by: [design/gdd/deterministic-simulation-core.md]
+    notes: "Timeout action cost (Turn Delay Rule 3)."
+    added: 2026-11-19
+    revised: ""
+  - name: hit_discount_enemy_bp
+    status: active
+    source: design/gdd/turn-delay-economy.md
+    value: 2000
+    unit: basis points of total
+    referenced_by: [design/gdd/damage-health-elimination.md, design/gdd/items.md]
+    notes: "Discount when an Enemy event with dealt > 0 is credited to the actor (Turn Delay Rule 5)."
+    added: 2026-11-19
+    revised: ""
+  - name: hit_discount_ally_bp
+    status: active
+    source: design/gdd/turn-delay-economy.md
+    value: 0
+    unit: basis points of total
+    referenced_by: [design/gdd/damage-health-elimination.md, design/gdd/game-concept.md]
+    notes: "Ally-only hits give no discount (user decision 2026-11-19; was 1000)."
+    added: 2026-11-19
+    revised: ""
+  - name: item_extra_attack_bp
+    status: active
+    source: design/gdd/items.md
+    value: 1000
+    unit: basis points of max(turnCost, COST_MAIN)
+    referenced_by: [design/gdd/turn-delay-economy.md]
+    notes: "Attack item turn surcharge (Items Rule 7, Turn Delay F1)."
+    added: 2026-11-19
+    revised: ""
+  - name: item_extra_defense_bp
+    status: active
+    source: design/gdd/items.md
+    value: 500
+    unit: basis points of max(turnCost, COST_MAIN)
+    referenced_by: [design/gdd/turn-delay-economy.md]
+    notes: "Defense item turn surcharge (Items Rule 7, Turn Delay F1)."
+    added: 2026-11-19
+    revised: ""
+  - name: item_extra_mobility_bp
+    status: active
+    source: design/gdd/items.md
+    value: 1500
+    unit: basis points of max(turnCost, COST_MAIN)
+    referenced_by: [design/gdd/turn-delay-economy.md]
+    notes: "Mobility item turn surcharge (Items Rule 7, Turn Delay F1)."
+    added: 2026-11-19
     revised: ""

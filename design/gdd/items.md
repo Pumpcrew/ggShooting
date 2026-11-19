@@ -62,7 +62,7 @@
    | **위치 교환** | 살아 있는 아군 하나를 골라 그 아군과 위치를 맞바꾼다(1:1에서는 사용 불가). 바꾼 뒤 이번 턴 이동은 남은 이동량만큼 가능 |
 
    목록은 **15종**(2026-11-12 사용자 요청으로 6종 추가: 관통탄·윈드 브레이커·정밀 조준·흙벽·팀 수리·위치 교환). 이후
-   추가는 이 세 종류 중 하나로 분류하고 **같은 딜레이 규칙**(공격 +10% · 방어 +5% · 이동 +15%, 그 턴 비용 기준)을 따른다.
+   추가는 이 세 종류 중 하나로 분류하고 **같은 딜레이 규칙**(공격 +10% · 방어 +5% · 이동 +15%, `max(turnCost, COST_MAIN)` 기준 — Rule 7)을 따른다.
 
 **사용 규칙**
 
@@ -72,7 +72,7 @@
    검증한다(내 턴, 남은 아이템, 이번 턴 아직 안 씀).
 6. **필살기와 함께.** 공격형 아이템은 필살기에도 쓸 수 있다(파워 업 필살기 = 큰 역전 카드, 대신 딜레이 110 × 1.1; 한 사격 폭발 피해 상한 — Damage Rule 7a — 에 걸릴 수 있다).
 7. **추가 딜레이 (사용자 결정: 그 턴 비용의 %).** 아이템을 쓴 턴은
-   `turnCost = 이동 비용 + 행동 비용`, `itemExtra = roundHalfUp(turnCost × itemBp / 10000)`,
+   `turnCost = 이동 비용 + 행동 비용`, `itemExtra = roundHalfUp(max(turnCost, COST_MAIN) × itemBp / 10000)`(기준 최소 60 — 넘기기 + 아이템 퇴화 방지, 사용자 결정 2026-11-19),
    `total = turnCost + itemExtra`이고, **명중 할인은 total에 적용**한다(F1, Turn Delay Rule 5 개정). itemBp = 공격형 1,000 ·
    방어형 500 · 이동형 1,500.
 
@@ -147,16 +147,16 @@
 
 The item_delay formula is defined as:
 
-`itemExtra = roundHalfUp(turnCost × itemBp / 10000)`; `total = turnCost + itemExtra`; `실제 증가 = total − roundHalfUp(total × discountBp / 10000)`
+`itemExtra = roundHalfUp(max(turnCost, COST_MAIN) × itemBp / 10000)`; `total = turnCost + itemExtra`; `실제 증가 = total − roundHalfUp(total × discountBp / 10000)` (정수 식과 반올림은 Turn Delay F1이 정본)
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| turnCost | int32 | 20–130(부스터 시 최대 158) | Turn Delay F1 | 이동 + 행동 비용 |
+| turnCost | int32 | 0–173(부스터 경량 48 m + `delayCost` 125) | Turn Delay F1 | 이동 + 행동 비용 |
 | itemBp | int32 | 1,000 / 500 / 1,500 | data file | 공격·방어·이동형 |
-| discountBp | int32 | 0 / 1,000 / 2,000 | Turn Delay F2 | 명중 할인 |
+| discountBp | int32 | 0 / 2,000 | Turn Delay F1 | 적 명중 할인(아군 할인 0 — 2026-11-19) |
 
-**Output Range:** 추가 1–24.
+**Output Range:** 추가 3–26(넘기기 + 방어형 = 20 + 3 = 23). 수리 키트 + 넘기기는 23 딜레이에 HP 15%라 효율이 높다 — 프로토타입 지표로 감시(Turn Delay Tuning Knobs).
 **Example:** 12 m 이동 + 주무기 = 72, 파워 업 → +7 → 79, 적 명중 −16 → 실제 +63.
 
 The gold_reward formula is defined as:

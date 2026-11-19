@@ -213,7 +213,7 @@ off the edge is final.
 | Character & Weapon Archetypes | `B`, `R`, beam point and `beamHitRadius`, shockwave |
 | Items | Power Up, Shield, Big Boom factors; Repair Kit, Team Repair (Rule 10a); Anchor, Jump Pack |
 | Special Gauge | reads damage events (enemy `dealt`; grade `None` counts as not judged) |
-| Turn Delay Economy | reads damage events (hit discount: Enemy → −20%, Ally → −10%, Self → none) |
+| Turn Delay Economy | reads damage events (hit discount: Enemy `dealt > 0` → −20%; Ally and Self → none, user decision 2026-11-19) |
 | Practice Mode | hp unchanged (8(a), 8(d)), return hook (8(e′)) |
 | Contextual HUD, Hit Feel & VFX | damage numbers (`rawDamage` / `judged` / `dealt`, `capped`), HP bars, elimination feedback, explosion radius = damage reach |
 | Menus & Local Lobby, Ranking (Alpha) | results record and derived totals |

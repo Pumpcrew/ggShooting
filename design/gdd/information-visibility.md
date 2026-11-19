@@ -58,7 +58,7 @@ the upcoming turn order is public while the delay values that produce it are not
    | Pre-aim values (angle, azimuth, weapon — power is charged on one's own turn, Aiming 2026-11-12) | Team |
    | Selected weapon before firing | Team |
    | Special gauge value | Team |
-   | Turn delay values, turn cost, hit-discount results (no breakdown is ever shown — turn-delay-economy.md Rules 11–15) | Self |
+   | Turn delay values, turn cost, hit-discount results, expected increments and expected rank (no breakdown is ever shown — turn-delay-economy.md Rules 11–15) | Self |
    | Delay cost table (only the participant's own character, online) | Self |
    | Remaining move budget | Team |
    | Item loadout and remaining item count (Items, 2026-11-12) | Team |
@@ -87,8 +87,11 @@ the upcoming turn order is public while the delay values that produce it are not
 5. **Upcoming turn order.** After every `Finalize` the authority computes the full order of
    alive participants by the next-actor rule of Turn Delay Economy (lowest delay, then
    earliest `lastActedTurn`, then lowest index) and publishes it as a list of indices. The
-   delay values themselves stay Self. Viewers can infer *relative* order of delays but not
-   their size.
+   delay values themselves stay Self. During its own turn a participant also receives, Self, its
+   expected rank for its miss and enemy-hit outcomes (Turn Delay Economy Rule 13). The order, a
+   participant's own delay and the expected rank let a careful player reconstruct the others' delays
+   (accepted limit, Turn Delay Economy Rule 15, user decision 2026-11-19); the formula and constants
+   stay unpublished.
 6. **Enforcement.** Online: the server builds every outgoing message from
    `ViewFor(recipient)`; a client never receives an enemy's Team data or any Authority-only
    data. Team data travels on a per-team channel. Local (offline) matches: one device holds

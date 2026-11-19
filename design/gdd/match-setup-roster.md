@@ -75,7 +75,7 @@ and fills empty ones with CPUs at a matching tier.
    alternation order.
 6. **Starting turn delay.** Each participant starts with `delay = 0` and `lastActedTurn = −1` (never acted — Turn Delay
    Economy Rule 2; user decision 2026-11-13, replacing `delay = index`, whose offset persisted through normalization).
-   Ties are broken by `lastActedTurn`, then by the lower index (Turn Delay Economy Rule 7), so with no override index 0 acts first and, because every action adds a positive cost (≥ 16 after hit discount), the first round runs strictly in index order — A, B, A, B, … (or B, A, …). After
+   Ties are broken by `lastActedTurn`, then by the lower index (Turn Delay Economy Rule 7), so with no override index 0 acts first and, because every surviving actor's turn adds a positive cost (≥ 20 after hit discount — Turn Delay F1), the first round runs strictly in index order — A, B, A, B, … (or B, A, …). After
    that, Turn Delay Economy takes over. A Local match with `initialDelayOverride` uses those values instead (Tutorial step 5). In every case the first actor is chosen by Turn Delay Economy's next-actor selection (Rule 7) applied to the initial state, followed by its normalization (Rule 8), so overridden delays are normalized before the first turn (added 2026-11-16, design review). The UI announces the first actor's team, which can differ from `firstTeam` when delay overrides are used.
 7. **Scaled numbers.** For N = 2s participants: `maxHp = floor(5000 × hpBp / (N × 10000))` where `hpBp` is the character's frame class (light 8,500 / standard 10,000 / heavy 11,500 — Character & Weapon Archetypes Rule 4; revised 2026-11-12), every
    participant starts with `hp = maxHp`; damage scale = `20 / N` (applied by Damage, Health &
@@ -208,7 +208,7 @@ The initial_delay formula is defined as:
 | index | int32 | 0–7 | calculated (Rule 5) | Participant index (alternating teams) |
 | initialDelay | int32 | 0 (override 0–200) | calculated | Starting turn delay |
 
-**Output Range:** all 0. The first round follows index order through the tie-break (`lastActedTurn` −1 for all, then lower index — Turn Delay Economy Rule 7); since every action adds a positive cost (≥ 16 after hit discount), nobody acts twice before everyone has acted once. Unlike the former `delay = index`, no offset persists after the first round (user decision 2026-11-13).
+**Output Range:** all 0. The first round follows index order through the tie-break (`lastActedTurn` −1 for all, then lower index — Turn Delay Economy Rule 7); since every surviving actor's turn adds a positive cost (≥ 20 after hit discount — Turn Delay F1), nobody acts twice before everyone has acted once. Unlike the former `delay = index`, no offset persists after the first round (user decision 2026-11-13).
 **Example:** firstTeam = B, 2:2 → order B0, A0, B1, A1, all delays 0.
 
 The spawn_candidate formula is defined as:
