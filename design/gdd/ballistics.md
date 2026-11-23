@@ -74,7 +74,7 @@ pass through ground the player can see (Pillar 4).
    above ground enters `Piercing` at the terrain crossing on the barrel, counts the barrel
    part toward `L` and emits `spawned` and `pierceIn` at offset `d` like any launched shell; a **teleport shell** that is blocked fails (its record has
    `atLaunch = true`, the item is consumed — Items F4). Aiming warns before firing when any
-   pattern entry would be blocked (Aiming Rule 11).
+   pattern entry would be blocked (Aiming Rule 13).
 6. **Per-tick order** for each live projectile, in projectile-index order, each tick:
    (a) **motion** — integrate (F3) with gravity and `a_field` (wind × `windMul`, Field Effects
    Rule 2); this gives the segment `p0 → p1`;
@@ -214,7 +214,7 @@ pass through ground the player can see (Pillar 4).
     outputs.
 17. **Lead projectile.** The lead projectile of a weapon is the pattern entry with the lowest
     `spawnDelayTicks`, then the smallest |Δazimuth|, then the smallest |Δangle|, then the
-    smallest |Δpower|, then the lowest index. It is the shell Aiming draws (Aiming Rule 11),
+    smallest |Δpower|, then the lowest index. It is the shell Aiming draws (Aiming Rule 12),
     Camera's anchor (multi-shell framing: Camera), and the one the core's trial mode may step alone (core Rule 13).
     Trial mode's early-out (stop a trial once its outcome can no longer improve) is an optional
     optimisation that must not change the outcome it reports.

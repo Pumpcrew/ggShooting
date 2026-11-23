@@ -212,7 +212,7 @@ The telegraph is a value on the slot for the `LIFE_SCALE` turn ends before the c
 | Damage, Health & Elimination | applies `AMP_DAMAGE_BP` to amplified explosions (F2 there) |
 | Destructible Terrain | none: field columns use absolute heights and have no lower bound |
 | Arena & Level | slot kinds, field zone, `fieldBaseY` (top reference) |
-| Aiming | the Assist guide shows field effects; Competitive and Off do not (Aiming Rules 10, 12) |
+| Aiming | the Assist guide shows field effects; Competitive and Off do not (Aiming Rules 11, 12) |
 | CPU AI | uses Public field state in trial shots |
 | Contextual HUD | wind dial and change cue, ghost markers, "이번 턴 끝나면 / N턴 끝 후 이동·소멸·출현" (`changeIn`), "그대로" labels, previous-shot trail ghost |
 | Hit Feel & VFX, Audio | tornado swirl, amplifier glow, boundary rings, amplified shell colour, apply animation and cue |
@@ -369,7 +369,7 @@ Playtest option (not default): limit a wind change to ±3 levels and ±90° (Ope
 ## Game Feel
 
 - In the **Assist** guide the aim guide shows the tornado bend and the amplifier for the guide's
-  length (Aiming Rules 10, 12). The Assist guide is 90 ticks long, so a field 40–100 m away is
+  length (Aiming Rules 11, 12). The Assist guide is 90 ticks long, so a field 40–100 m away is
   often beyond it. In every mode — Assist, Competitive and Off — fields are also read from the rules,
   the boundary rings and a fading ghost of the player's own previous shot's trail, so the Fortress
   loop — fire, see the bend, correct — works without a field-aware guide (user decisions
@@ -386,7 +386,7 @@ Playtest option (not default): limit a wind change to ±3 levels and ±90° (Ope
 - `design/gdd/tutorial.md` — lesson B
 - `design/gdd/damage-health-elimination.md` — F1
 - `design/gdd/information-visibility.md` — Rule 3
-- `design/gdd/aiming.md` — Rules 10, 12
+- `design/gdd/aiming.md` — Rules 11, 12
 
 ## Acceptance Criteria
 

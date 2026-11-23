@@ -365,18 +365,18 @@ constants:
     status: active
     source: design/gdd/aiming.md
     value: 40
-    unit: power per second
-    referenced_by: []
+    unit: power per second (CHARGE_RATE_TENTHS 400; powerTenths = min(1000, 50 + floor(heldMs * 2 / 5)), heldMs from input-event timestamps)
+    referenced_by: [design/gdd/input.md, design/gdd/cpu-ai.md, design/gdd/tutorial.md, design/gdd/contextual-hud.md, design/gdd/match-setup-roster.md]
     added: 2026-11-12
-    revised: ""
+    revised: 2026-11-23
   - name: guide_ticks
     status: active
     source: design/gdd/aiming.md
-    value: "assist 90 / competitive 36"
+    value: "precision 150 / assist 90 / competitive 36"
     unit: ticks
-    referenced_by: [design/gdd/ballistics.md]
+    referenced_by: [design/gdd/ballistics.md, design/gdd/items.md, design/gdd/tutorial.md, design/gdd/field-effects.md]
     added: 2026-11-12
-    revised: ""
+    revised: 2026-11-23
   - name: frame_hp_bp
     status: active
     source: design/gdd/character-weapon-archetypes.md
@@ -1100,4 +1100,12 @@ constants:
     referenced_by: [design/gdd/turn-delay-economy.md]
     notes: "Mobility item turn surcharge (Items Rule 7, Turn Delay F1)."
     added: 2026-11-19
+    revised: ""
+  - name: auto_fire_margin_ticks
+    status: active
+    source: design/gdd/aiming.md
+    value: 30
+    unit: ticks before TURN_TICK_MAX (auto-fire at tick 1,770 while charging)
+    referenced_by: [design/gdd/contextual-hud.md]
+    added: 2026-11-23
     revised: ""

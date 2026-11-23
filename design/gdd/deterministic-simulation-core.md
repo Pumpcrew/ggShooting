@@ -57,7 +57,7 @@ variable that will affect a shot is fixed and known before the shot is fired (Pi
    - `Fire(participant, turnTick, weaponSlot, angle, azimuth, power, itemSlot?)` — weaponSlot ∈ {main, sub,
      special}; angle, azimuth and power are integers ×10 (Aiming Rule 1); `itemSlot` optionally
      names an attack item or Teleport for this shot (Items Rule 5).
-   - `UseItem(participant, turnTick, slot)` — defensive and movement items (Items Rule 5); at most one item
+   - `UseItem(participant, turnTick, slot)` — defensive and movement items, and Precision Aim (Items Rule 5); at most one item
      per turn (Items Rule 4). An accepted `UseItem` immediately produces the Public command result `ItemUsed{participant, turnTick, slot, heals[]}` (heals per Damage, Health & Elimination Rule 10a); results totals read `TurnResolved` and `ItemUsed` (added 2026-11-18, design review).
    - `SkipTurn(participant, turnTick)`
    - `Surrender(participant)` — Local matches at MVP (Menus Rule 8): accepted from a human

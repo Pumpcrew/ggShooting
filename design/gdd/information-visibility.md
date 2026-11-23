@@ -56,7 +56,7 @@ the upcoming turn order is public while the delay values that produce it are not
    | Damage dealt per hit, defense judgement grade of each judged target | Public |
    | Power value, numeric angle/azimuth readouts, trajectory preview line | Team |
    | Pre-aim values (angle, azimuth, weapon — power is charged on one's own turn, Aiming 2026-11-12) | Team |
-   | Selected weapon before firing | Team |
+   | Selected weapon before firing; selected attack item / Teleport before firing (Aiming Rule 3a) | Team |
    | Special gauge value | Team |
    | Turn delay values, turn cost, hit-discount results, expected increments and expected rank (no breakdown is ever shown — turn-delay-economy.md Rules 11–15) | Self |
    | Delay cost table (only the participant's own character, online) | Self |
@@ -72,7 +72,8 @@ the upcoming turn order is public while the delay values that produce it are not
    | Field slot lifecycle state (Active / Dormant) | Public (the countdown stays Authority-only — row above) |
    | Item-used-this-turn flag; attack or movement item applied to the current shot or move | Public once used (same as "Item used") |
    | Pending hits before `Finalize` | target and hit tick Public (part of the timeline); damage numbers not sent until `Finalize` (Damage, Health & Elimination Rule 14) |
-   | Last-shot power marker (Aiming Rule 8) | Self |
+   | Last-shot power marker (Aiming Rule 9; Team since 2026-11-23 so allies can draw the pre-charge guide) | Team |
+   | Barrel-blocked / teleport-fail warning for one's own aim (Aiming Rule 13) | Self |
    (Rows from "Terrain heightmap" down added 2026-11-12, design re-review: every `MatchState` field of core Rule 3 now has a class.)
 4. **Barrel orientation is presentation sync, not match state.** The authority keeps a
    **presentation-sync store** (per tank: barrel angle and azimuth) outside `MatchState`; it is
@@ -83,7 +84,11 @@ the upcoming turn order is public while the delay values that produce it are not
    holds the store. At setup the store is seeded with the initial facing of Match Setup Rule 9. `ViewFor(p)` is the filtered `MatchState` plus this store, at 0.1° for
    `p`'s own team and **rounded to 1° for enemies** (user decision 2026-11-12: a modified client
    must not be able to read an enemy's exact angle and azimuth before the shot). The authoritative launch
-   orientation is the one in the `Fire` command. Power is never part of this message.
+   orientation is the one in the `Fire` command. Power is never part of this message. The same store
+   holds each human's `AimSelection{participant, weaponSlot, itemSlot?, charging, powerTenths}` (Aiming
+   Rule 16, 2026-11-23): sent when the selection or charging state changes and while charging (≤ 10 Hz),
+   delivered to the authority and the sender's team only (Team), not a command and not hashed; the
+   authority uses it to recompute `DelayPreview` (Turn Delay Economy Rule 13).
 5. **Upcoming turn order.** After every `Finalize` the authority computes the full order of
    alive participants by the next-actor rule of Turn Delay Economy (lowest delay, then
    earliest `lastActedTurn`, then lowest index) and publishes it as a list of indices. The

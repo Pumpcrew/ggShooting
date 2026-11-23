@@ -31,7 +31,7 @@ and fills empty ones with CPUs at a matching tier.
 ### Core Rules
 
 1. **Match configuration.** A setup request contains: `mode` (Local | Online), `guideMode`
-   (Assist | Competitive | Off — Aiming Rule 10; Local = Assist, matchmaking = Competitive,
+   (Assist | Competitive | Off — Aiming Rule 11; Local = Assist, matchmaking = Competitive,
    friendly room = host's choice, practice = player's choice — Menus Rule 15; added 2026-11-12), `teamSize`
    s ∈ {1, 2, 3, 4}, `arenaId`, `matchSeed` (uint64), and for each team an ordered list of s
    **slots**. Each slot has `controller` (Local | Cpu | Remote | Target — `Target` only in practice matches, Rule 14; in an Online configuration, built by the server, every human slot is `Remote`; `MatchState` stores the kind device-neutrally as `Human`, `Cpu` or `Target` — core Rule 3), `displayName` (player profile name or CPU name tag; roster data, not `MatchState`), `characterId`, `position` (x, z — `Target` slots only, Rule 14), `loadout` (0–5
@@ -89,7 +89,7 @@ and fills empty ones with CPUs at a matching tier.
 9. **Facing.** Each tank's initial barrel azimuth points at the centroid of the opposing
    team's spawn zone, rounded to 0.1°; initial angle 45.0°. Both values seed the authority's
    presentation-sync store (Information Visibility Rule 4) — barrel orientation is not a `MatchState` field. Power has no initial value — it is charged at fire time
-   (Aiming Rules 4, 8).
+   (Aiming Rules 4, 9).
 10. **Match-stream draw order at setup** (contract with the Deterministic Simulation Core):
     (1) `firstTeam` — 1 × `rand_range(2)` (none with `firstTeamOverride`); (2) field placement, then initial wind (2 draws) — both listed by Field Effects Rule 16 (a slot with no valid position at setup starts Dormant — Field Effects Rule 6);
     (3) spawn positions — for each participant in index order, 2 × `rand_unit` per candidate
