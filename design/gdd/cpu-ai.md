@@ -255,7 +255,7 @@ The move_score formula is defined as:
 **하위 (Downstream):** Match Setup & Roster(티어 값), Matchmaking Queue(티어 채움), Ranking(T), Menus & Local Match Lobby(티어 선택), Tutorial(6단계 쉬운 CPU 1:1).
 
 **이 GDD가 요구하는 다른 문서 변경:**
-- Defense Timing Judgement F3: MVP 기본값 20/35%는 "티어 4–5 근사"로 남기고, 실제 값은 이 GDD의 티어 표를 따른다.
+- Defense Timing Judgement F3: 실제 값은 이 GDD의 티어 표를 따른다(반영됨 2026-11-23).
 - Ranking(Alpha): 랭크 티어 수 T 확정 시 이 GDD의 임시 표를 다시 계산.
 
 ## Visual/Audio Requirements (시각/청각 요구사항)
@@ -308,7 +308,7 @@ The move_score formula is defined as:
 - **GIVEN** 티어 8 CPU 턴, **THEN** 계산 ≤ 500 ms, 웹 프레임 조각 ≤ 8 ms, 할당 0(코어 AC).
 
 **Rule 17**
-- **GIVEN** 티어 1, 10,000번 방어, **THEN** PERFECT 5% ± 1, GREAT 20% ± 1.5.
+- **GIVEN** 티어 1, 10,000번 방어, **THEN** 고정 시드면 기준 벡터와 정확히 같고, 무작위 시드면 PERFECT 5% ± 0.8, GREAT 20% ± 1.4(±3.5σ, Defense Timing Judgement AC와 같음).
 
 ## Open Questions (미해결 질문)
 

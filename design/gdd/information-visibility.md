@@ -53,7 +53,10 @@ the upcoming turn order is public while the delay values that produce it are not
    | Wind level and direction, tornado and amplifier geometry and spin, telegraphed next field change (ghost position and ghost spin, move/vanish/appear/stays, and `changeIn` — turn ends left while telegraphed; Field Effects Rule 8) | Public |
    | Field countdowns (`turnsLeft`) | Authority-only (reveal future field changes); while a slot is telegraphed its countdown is Public as `changeIn` (row above) |
    | After a `Fire`: weapon slot used, projectiles, full flight timeline, impacts | Public |
-   | Damage dealt per hit, defense judgement grade of each judged target | Public |
+   | Damage dealt per hit, defense judgement grade of each judged target (Public when the authority applies `DefenseResults` — Defense Timing Judgement Rule 14) | Public |
+   | Own defense input error (ms) and judgement calibration; own result-screen mean error (Defense Rules 11, 14) | Self |
+   | Per-account defense error statistics (`rawDeltaMs` history, Defense anti-macro A) | Authority-only (server) |
+   | Ranked-replay defense input times (Defense anti-macro C) | Authority-only (operators) |
    | Power value, numeric angle/azimuth readouts, trajectory preview line | Team |
    | Pre-aim values (angle, azimuth, weapon — power is charged on one's own turn, Aiming 2026-11-12) | Team |
    | Selected weapon before firing; selected attack item / Teleport before firing (Aiming Rule 3a) | Team |

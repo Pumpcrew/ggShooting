@@ -433,7 +433,7 @@ None directly. The core emits events; Hit Feel & VFX, Camera and Audio decide ho
 
 ## Game Feel
 
-None directly. Requirement on consumers: presentation may stretch or pause playback (hit stop, slow motion) but must play every timeline event in tick order, and must not apply slow motion before the earliest judged hit (owned by Defense Timing Judgement).
+None directly. Requirement on consumers: presentation may stretch or pause playback (hit stop, slow motion) but must play every timeline event in tick order, and must not apply hit stop or slow motion on a judging device before its judgement is settled (input or window close — Defense Timing Judgement Rules 10, 11a).
 
 ## UI Requirements
 

@@ -36,7 +36,7 @@ VECTOR DUEL은 1:1~4:4 팀 턴제 3D 포격전이다. 기계적 범위는 세 �
 | 9 | Character & Weapon Archetypes | Gameplay | MVP | Approved | design/gdd/character-weapon-archetypes.md | Ballistics, Damage, Health & Elimination |
 | 10 | Aiming | Gameplay | MVP | Approved | design/gdd/aiming.md | Input, Ballistics, Turn Delay Economy, Information Visibility |
 | 11 | Tank Movement | Gameplay | MVP | Approved | design/gdd/tank-movement.md | Input, Match Setup & Roster, Turn Delay Economy, Destructible Terrain |
-| 12 | Defense Timing Judgement | Gameplay | MVP | In Review | design/gdd/defense-timing-judgement.md | Input, Ballistics, Damage, Health & Elimination |
+| 12 | Defense Timing Judgement | Gameplay | MVP | Approved | design/gdd/defense-timing-judgement.md | Input, Ballistics, Damage, Health & Elimination |
 | 13 | Special Gauge | Gameplay | MVP | In Review | design/gdd/special-gauge.md | Damage, Health & Elimination, Defense Timing Judgement, Information Visibility |
 | 14 | Camera | Core | MVP | In Review | design/gdd/camera.md | Input, Aiming |
 | 15 | CPU AI | Gameplay | MVP | In Review | design/gdd/cpu-ai.md | Ballistics, Field Effects, Turn Delay Economy, Character & Weapon Archetypes, Information Visibility |
@@ -197,7 +197,7 @@ Input is a Foundation system but is designed 13th: Aiming, Movement and Defense 
 |--------|-----------|-----------------|------------|
 | Deterministic Simulation Core | Technical | Float results may differ between server (.NET) and Web (IL2CPP/wasm) | ADR in Technical Setup: fixed-point vs server-authoritative; determinism test suite from day one |
 | Character & Weapon Archetypes | Scope | 40 characters × 3 weapons at launch, solo developer, unproven 3D pipeline (Craft tools; no human-pilot modeller) | Data-driven archetypes, modular chassis + pilot/weapon parts; per-character add cost as acceptance criterion; re-decide scope at Vertical Slice end |
-| Defense Timing Judgement | Technical | ±70/±160 ms windows are narrower than network RTT; remote judgement can be spoofed | Server-announced impact time, client timestamp, server-side tolerance validation (Network Turn Sync) |
+| Defense Timing Judgement | Technical | ±50/±120 ms windows are narrower than network RTT; remote judgement can be spoofed | Server-announced impact time, client timestamp, server-side tolerance validation (Network Turn Sync) |
 | Information Visibility | Technical / Design | Hidden values leak if only hidden client-side; enemy turn-order preview impossible without enemy delays | Server filters per recipient; Turn Delay/HUD redesign preview with "?" for enemies; enemy CPU reads only public state |
 | Turn Delay Economy | Design | 4:4 has long stretches of other players' turns (Pillar 2) | Pre-aim during others' turns; validate engagement at Vertical Slice |
 | Field Effects | Design | Tornado sends shells too far (prototype); wind + tornado + amplifier can read as luck | Tuning knobs for exit height/speed; spike before GDD approval |

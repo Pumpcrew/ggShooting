@@ -188,7 +188,7 @@ The tutorial_time_target formula is defined as:
 
 **Rules 5–7**
 - **GIVEN** 단계 2, **WHEN** 시점 하나만 쓰고 명중, **THEN** 성공으로 치지 않고 "다른 시점으로도 확인해 보세요" 힌트.
-- **GIVEN** 단계 4, **THEN** 판정 창은 ±70/±160 ms 그대로이고, 트랙 표시만 처음 3발 동안 길다.
+- **GIVEN** 단계 4, **THEN** 판정 창은 ±50/±120 ms 그대로이고, 트랙 표시만 처음 3발 동안 길다(`TRACK_DISPLAY_SCALE` 1.5 — Defense Tuning Knobs).
 - **GIVEN** 단계 5, **THEN** 안내 문구 어디에도 딜레이 숫자·계산식이 없다.
 
 **Rules 8–9**

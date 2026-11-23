@@ -318,16 +318,40 @@ constants:
     source: design/gdd/defense-timing-judgement.md
     value: 1200
     unit: ms
-    referenced_by: []
+    referenced_by: [design/gdd/tutorial.md, design/gdd/contextual-hud.md]
     added: 2026-11-12
     revised: ""
   - name: defense_windows_ms
     status: active
     source: design/gdd/defense-timing-judgement.md
-    value: "perfect 70 / great 160"
-    unit: ms (half-width)
-    referenced_by: [design/gdd/damage-health-elimination.md, design/gdd/game-concept.md]
+    value: "perfect 50 / great 120"
+    unit: ms (half-width; user decision 2026-11-23, was 70 / 160)
+    referenced_by: [design/gdd/damage-health-elimination.md, design/gdd/game-concept.md, design/gdd/hit-feel-vfx.md, design/gdd/tutorial.md]
     added: 2026-11-12
+    revised: 2026-11-23
+  - name: defense_early_lock_ms
+    status: active
+    source: design/gdd/defense-timing-judgement.md
+    value: 400
+    unit: ms (post-calibration delta in [-400, -121] is MISS; earlier presses ignored)
+    referenced_by: []
+    added: 2026-11-23
+    revised: ""
+  - name: defense_min_cue_lead_ms
+    status: active
+    source: design/gdd/defense-timing-judgement.md
+    value: 700
+    unit: ms (presentation pre-roll at playback tick 0 when the reference impact is closer; added to the deadline)
+    referenced_by: []
+    added: 2026-11-23
+    revised: ""
+  - name: track_display_scale
+    status: active
+    source: design/gdd/defense-timing-judgement.md
+    value: 1.0
+    unit: display-only multiplier of the cue track (tutorial stage 4 uses 1.5; windows unchanged)
+    referenced_by: [design/gdd/tutorial.md]
+    added: 2026-11-23
     revised: ""
   - name: defense_grace_ms
     status: active

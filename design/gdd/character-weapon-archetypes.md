@@ -343,7 +343,7 @@ strikeTick = impactTick + SAT_BEAM_DELAY_TICKS
 | 이동 속도 | 10 / 8 / 6 m/s | 5–12 | 이동 연출 시간 |
 | `E_TARGET` | 3.6 | 3.0–4.5 | 전체 피해 템포(매치 길이) |
 | 슬롯 배율(Rule 2) | 한 방 × 1.3 / × 2.0, 효율 ±15% / +25% | — | 연속 턴 vs 한 방의 선택 |
-| `SAT_BEAM_DELAY_TICKS` | 60 | 45–90 | 위성 방어 판정 여유 |
+| `SAT_BEAM_DELAY_TICKS` | 60 | 45–90 | 위성 방어 판정 여유(하한은 `EARLY_LOCK_MS` 상한 600 ms보다 길어야 함 — Defense Timing Judgement) |
 | `beamHitRadius` | 3.5–4.0 m | 2.6–5.0 | 루멘의 관대함 |
 
 **지표:** 등급별 승률(Practice CPU 대전·Alpha 자동 대전), 캐릭터 × CPU 티어 명중률, 캐릭터별 슬롯 사용 비율.

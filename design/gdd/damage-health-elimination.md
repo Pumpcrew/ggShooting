@@ -182,7 +182,8 @@ off the edge is final.
 
 14. Current HP is **Public** (Information Visibility). Damage events are Public after
     `Finalize` (core). Pending-hit damage numbers are not shown before judgement; a target's
-    number is shown as soon as its judgement is done (Hit Feel & VFX).
+    number is shown when the flight's `DefenseResults` is applied — on the judging device right after
+    its own judgement, on other devices at settlement (Hit Feel & VFX Rule 12, Defense Timing Judgement Rule 14).
 
 ### States and Transitions
 
