@@ -337,28 +337,52 @@ constants:
     referenced_by: [design/gdd/deterministic-simulation-core.md]
     added: 2026-11-12
     revised: ""
-  - name: max_climb_deg
+  - name: climb_easy_deg
     status: active
     source: design/gdd/tank-movement.md
     value: 40
-    unit: deg
-    referenced_by: []
+    unit: deg (CLIMB_EASY_DEG — uphill up to this costs x1; 40-85 deg costs climb_steep_mult; above climb_max_deg blocked)
+    referenced_by: [design/gdd/cpu-ai.md, design/gdd/turn-delay-economy.md]
     added: 2026-11-12
-    revised: ""
-  - name: cliff_drop_m
+    revised: 2026-11-23
+  - name: climb_max_deg
     status: active
     source: design/gdd/tank-movement.md
-    value: 1.0
-    unit: m per tick
-    referenced_by: []
-    added: 2026-11-12
+    value: 85
+    unit: deg (steeper uphill is blocked; Jump Pack ignores)
+    referenced_by: [design/gdd/arena-level.md, design/gdd/items.md, design/gdd/cpu-ai.md]
+    added: 2026-11-23
+    revised: ""
+  - name: climb_steep_mult
+    status: active
+    source: design/gdd/tank-movement.md
+    value: 3
+    unit: budget and delay multiplier for 40-85 deg uphill ticks
+    referenced_by: [design/gdd/turn-delay-economy.md, design/gdd/cpu-ai.md]
+    added: 2026-11-23
+    revised: ""
+  - name: cliff_slope_deg
+    status: active
+    source: design/gdd/tank-movement.md
+    value: 60
+    unit: deg (descent steeper than this is a fall; consecutive steep ticks = one fall segment, closed only by a non-steep moving tick, ring-out, turn end or Position Swap; replaces cliff_drop_m 1.0 m per tick)
+    referenced_by: [design/gdd/damage-health-elimination.md, design/gdd/destructible-terrain.md]
+    added: 2026-11-23
+    revised: ""
+  - name: edge_warn_m
+    status: active
+    source: design/gdd/tank-movement.md
+    value: 5
+    unit: m (distance to OffStage incl. holes)
+    referenced_by: [design/gdd/contextual-hud.md, design/gdd/practice-mode.md]
+    added: 2026-11-23
     revised: ""
   - name: min_tank_gap_move_m
     status: active
     source: design/gdd/tank-movement.md
     value: 10
-    unit: m
-    referenced_by: [design/gdd/game-concept.md]
+    unit: m (blocks only moves that get closer)
+    referenced_by: [design/gdd/game-concept.md, design/gdd/practice-mode.md, design/gdd/cpu-ai.md]
     added: 2026-11-12
     revised: ""
   - name: charge_rate

@@ -93,7 +93,7 @@ CPU는 시뮬레이션 코어의 **시험 사격(trial mode)** 으로 후보 조
     사격으로 확인한다. 점수 항목:
     - **안전(모든 티어 강제):** 스테이지 끝에서 `CPU_EDGE_MARGIN`(10 m) 안으로는 절대 가지 않는다. 절벽 낙하
       피해가 예상되는 경로도 피한다. → CPU의 장외·자멸은 이동 때문에는 생기지 않는다.
-    - **탈출:** 40°를 넘는 벽에 둘러싸인 구덩이·크레이터 안이면 나갈 수 있는 쪽 가산.
+    - **탈출:** 구덩이·크레이터 안이면 경사 비용(Tank Movement Rule 5(d): 40–85° ×3, 85° 초과 막힘)이 가장 적게 드는 쪽 가산.
     - **각:** 대상과의 사선이 지형에 막혀 있으면 막히지 않는 쪽 가산.
     - **비용:** 이동 비용(Turn Delay F1의 `moveCost`)을 감점(`tactics`가 높을수록 비용을 더 신경 씀).
     - **무작위:** 낮은 티어는 무작위 비중이 커서 "의미 없이 조금 움직이기"도 한다(살아 있는 느낌).
@@ -139,7 +139,7 @@ CPU는 시뮬레이션 코어의 **시험 사격(trial mode)** 으로 후보 조
      | 팀 체력 비율이 상대보다 15%p 이상 낮고 30 m 안 아군 ≥ 1 | 팀 수리 |
      | 가장자리 15 m 안 또는 충격파 원형 적이 있음 | 앵커 |
      | 적 사선이 열려 있고 내 앞이 평지(다음 적 사격 각을 막을 수 있음) | 흙벽 |
-     | 구덩이 탈출 불가(Rule 10) | 점프 팩, 없으면 텔레포트 |
+     | 구덩이 탈출에 한 턴 넘게 걸림(85° 넘는 벽 또는 이동량 부족, Rule 10) | 점프 팩, 없으면 텔레포트 |
      | 이동 점수 최고 후보가 이동량 밖 | 부스터 |
      | 아군이 사선 좋은 고지대, 나는 막힘(2:2 이상) | 위치 교환 |
 
@@ -276,7 +276,7 @@ The move_score formula is defined as:
 - `design/gdd/deterministic-simulation-core.md` — Rules 9, 11, 13, F7
 - `design/gdd/information-visibility.md` — Rule 7
 - `design/gdd/defense-timing-judgement.md` — F3
-- `design/gdd/tank-movement.md` — Rules 5, 12
+- `design/gdd/tank-movement.md` — Rules 5, 11, 13
 
 ## Acceptance Criteria (인수 기준)
 

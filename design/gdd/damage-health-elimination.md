@@ -121,7 +121,7 @@ off the edge is final.
        tank taken to HP 0 by a cliff fall is not processed further. Fall damage comes from
        Destructible Terrain F3 (integer mm), is a damage event of kind `Fall`, grade `None`, never
        judged; a fall of 0 damage makes no event. Exemptions: a cliff fall is judged by the tank's
-       item effects at the tick it was recorded (an Anchor or Jump Pack active then makes it 0; the
+       item effects at the tick it was recorded — the first tick of its fall segment (Tank Movement Rule 7, 2026-11-23) — (an Anchor or Jump Pack active then makes it 0; the
        record stores this — an item used later does not exempt it retroactively); a settle fall is
        judged by the effects at `Finalize` (Anchor makes it 0; `UseItem` is not accepted after
        `Fire`, so this equals the state at `Fire`);
@@ -136,7 +136,7 @@ off the edge is final.
    what the HP actually lost (0–judged); `capped` is true when the cap cut the hit. Hit Feel shows
    raw → judged (the defense) → dealt ("MAX" when capped) (Hit Feel & VFX Rule 12). `tick` is the
    impact or strike tick for explosions; for a Fall or RingOut caused by this turn's `Fire`, the
-   `Fire`'s `lastEventTick`; for a cliff fall or a self ring-out during movement, its recorded turn
+   `Fire`'s `lastEventTick`; for a cliff fall, the first tick of its fall segment; for a self ring-out during movement, its recorded turn
    tick. `tick` is not a sort key — the event list order is the application order. `relation` compares `creditTo`'s team with the target's team. Special Gauge and
    Turn Delay Economy read only these events; a `Self` event is a cost only — it gives no hit
    discount (user decision 2026-11-18, Turn Delay Economy Rule 5).

@@ -123,7 +123,7 @@ VECTOR DUEL은 웹 우선(PC 브라우저와 모바일 브라우저)으로 출�
 
       한 착탄에 여러 명이 맞으면 켜진 항목 중 "내 캐릭터 > 적 > 아군" 순으로 하나만 진동한다. 낙하·장외 피해도
       "맞았을 때"에 포함한다.
-    - 그 밖의 진동(방어 판정 순간, 충전 100 도달, 장외 경고 — Tank Movement Rule 12)은 항목 선택 없이 **On/Off
+    - 그 밖의 진동(방어 판정 순간, 충전 100 도달, 장외 경고 — Tank Movement Rule 13)은 항목 선택 없이 **On/Off
       스위치만** 따른다.
     - 웹 진동 API를 지원하지 않는 브라우저(예: iOS의 브라우저)에서는 진동 메뉴를 비활성으로 보이고
       "이 기기에서는 진동을 지원하지 않습니다"를 표시한다. PC에는 진동 메뉴가 없다(게임패드 추가 시 재검토).
@@ -231,7 +231,7 @@ The aim_pad_drag formula is defined as:
 ## Cross-References (상호 참조)
 
 - `design/gdd/aiming.md` — Rules 2–10
-- `design/gdd/tank-movement.md` — Rules 1–3, 12
+- `design/gdd/tank-movement.md` — Rules 1–3, 13
 - `design/gdd/defense-timing-judgement.md` — Rules 3, 9, UI 요구사항, 부정 입력 대응
 - `design/gdd/game-concept.md` — 줌·회전 제스처
 

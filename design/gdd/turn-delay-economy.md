@@ -51,8 +51,8 @@ VECTOR DUEL은 팀이 번갈아 쏘는 게임이 아니다. 누가 다음에 쏠
 **턴 비용**
 
 3. 한 턴의 비용 = **이동 비용 + 행동 비용**(F1의 `turnCost`).
-   - **이동 비용:** 이번 턴에 `MoveInput`으로 직접 움직인 거리(Tank Movement Rule 6이 mm 정수
-     `moveMm`으로 보고)에서 F1로 구한다. 텔레포트 착지, 위치 교환, 충격파·폭발 밀림, 텔레포트
+   - **이동 비용:** 이번 턴에 `MoveInput`으로 직접 움직인 소비량(Tank Movement Rule 6이 mm 정수
+     `moveMm`으로 보고 — 40–85° 오르막은 거리의 3배, 2026-11-23)에서 F1로 구한다. 텔레포트 착지, 위치 교환, 충격파·폭발 밀림, 텔레포트
      착지 보정, 낙하는 `moveMm`에 들어가지 않는다(2026-11-19).
    - **행동 비용:** 그 턴을 끝낸 명령 하나 — 무기 `Fire`는 발사한 무기의 `delayCost`(Character &
      Weapon Archetypes가 무기 데이터에 둔다; 없으면 슬롯 기본값 `COST_MAIN` 60 · `COST_SUB` 80 ·
@@ -150,7 +150,7 @@ VECTOR DUEL은 팀이 번갈아 쏘는 게임이 아니다. 누가 다음에 쏠
 | Match Setup & Roster | 초기 딜레이 0(또는 로컬 `initialDelayOverride` 0–200), 첫 행동자는 Rule 7 선택 + Rule 8 정규화 |
 | Damage, Health & Elimination | 피해 이벤트(relation, dealt)로 할인 판정; Enemy만 할인 |
 | Destructible Terrain | 낙하 피해도 이벤트로 들어와 할인에 포함(Enemy일 때) |
-| Tank Movement | 이번 턴 `MoveInput` 이동 거리(`moveMm`), 이동 중 장외 종료 |
+| Tank Movement | 이번 턴 `MoveInput` 이동 소비량(`moveMm`, 경사 배율 포함), 이동 중 장외 종료 |
 | Items | 아이템 종류별 `itemBp`(Rule 4a), 텔레포트 턴 비용(Rule 3), 부스터(이동량 ×2) |
 | Character & Weapon Archetypes | 무기별 `delayCost`(45–125) |
 | Practice Mode | Rule 7: 비용·할인·선택·정규화 생략, `delay` 0 유지 |
@@ -178,7 +178,7 @@ net       = total − discount
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| moveMm | int32 (mm) | 0–48,000 | calculated (Tank Movement Rule 6) | 이번 턴 `MoveInput` 이동 거리(경량 24 m × 부스터 ×2) |
+| moveMm | int32 (mm) | 0–48,000 | calculated (Tank Movement Rule 6) | 이번 턴 `MoveInput` 이동 소비량(경사 배율 포함; 최대 = 경량 24 m × 부스터 ×2) |
 | MOVE_COST_PER_KM | int32 | 1,000 | data file (내부) | 1 km당 비용(= 1 m당 1) |
 | actionCost | int32 | 0, 20–125 | data file (내부, 무기별) | Rule 3: 무기 `delayCost` 45–125(기본 60 · 80 · 110), 넘기기 20, 시간초과 50, 이동 중 장외 0 |
 | COST_MAIN | int32 | 60 | data file (내부) | 아이템 추가분의 최소 기준 |
