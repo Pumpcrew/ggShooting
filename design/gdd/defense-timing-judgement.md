@@ -88,14 +88,15 @@
 9. **재생 시계 기준 (2026-11-23).** 판정 기기는 입력 이벤트와 **같은 단조 시계**를 쓴다(Unity
    `InputEvent.time` ↔ `Time.realtimeSinceStartupAsDouble`, 웹 `event.timeStamp` ↔ `performance.now()` — 필요하면 jslib로
    직접 받는다, Input Rule 11). 기준 시각은 화면 프레임이 아니라 **예정 시각**이다:
-   `impactAt = playbackAnchor + preRollMs + refTick × 1000 / 60 + pausedMs` (`playbackAnchor` = 재생 tick 0을 시작한 시각,
+   `impactAt = playbackAnchor + preRollMs + refTick × 1000 / 60 + pausedMs` (`playbackAnchor` = 재생 tick 0을 시작한 시각 — 연출 재생 큐에서 그 비행 차례가 와서 컷인이 끝난 때(Camera Rule 11c),
    한 번만 정함). 재생은 이 시계를 따라간다 — 프레임이 늦으면 tick을 건너뛰고 늦추지 않는다(건너뛴 tick의 이벤트 —
    착탄 이펙트·효과음 — 는 다음 프레임에 그대로 낸다). 필살기 컷인은 모든 기기에서 재생 tick 0 전에(`playbackAnchor` 이전)
    재생하고, 그 시간 `cutInMs`(필살기 `Fire`면 `SPECIAL_CUTIN_MS` 600, 아니면 0 — Special Gauge)를 마감에 더한다(Rule 13).
    컷인을 끈 기기는 바로 재생한다(마감은 그대로). 판정 창이 열린 동안
    기준을 다시 맞추는(재동기화) 일은 없다. 네트워크 지연은 Δ에 들어가지 않는다.
 9a. **입력의 정의.** 트랙이 열린 뒤의 누름(key-down, `repeat = false`)·**방어 버튼 위의** 터치 시작(pointerdown, 첫 손가락)만 센다
-   (화면의 다른 곳 터치는 카메라 조작이므로 세지 않는다).
+   (화면의 다른 곳 터치는 카메라 조작이므로 세지 않는다; 창이 열린 동안 버튼 둘레 24 dp 안에서 시작한 터치는 카메라
+   조작으로도 쓰지 않고 무시한다 — Input Rule 8, Camera Rule 10a).
    창이 열리기 전부터 눌려 있던 키는 한 번 뗀 뒤에만 센다(Input Rule 3). 키를 바꾼 방어 동작도 같다(Input Rule 6a).
    뗌은 무시한다.
 10. **판정 확정 전까지 연출 속도 1.0×.** 슬로 모션·히트 스톱 같은 시간 조작은 그 기기의 판정이 **확정된 뒤**

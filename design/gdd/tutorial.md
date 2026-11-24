@@ -109,7 +109,7 @@
 | 시스템 | 상호작용 |
 |---|---|
 | Aiming | 충전·가이드 종류(단계별 고정) |
-| Camera System | 단계 2 시점 사용 판정 |
+| Camera System | 단계 2 시점 사용 판정(`CameraViewUsed(mode)` — 한 시도의 조준 중 사용자 입력으로 들어간 서로 다른 시점 수, 자동 시점 제외, Camera Rule 17) |
 | Field Effects | 바람 고정, 강좌 B 필드 |
 | Defense Timing Judgement | 단계 4, 트랙 표시 확대(판정 창 불변) |
 | Turn Delay Economy | 단계 5, 정성적 안내 |

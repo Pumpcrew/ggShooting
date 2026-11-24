@@ -38,7 +38,7 @@ VECTOR DUEL은 1:1~4:4 팀 턴제 3D 포격전이다. 기계적 범위는 세 �
 | 11 | Tank Movement | Gameplay | MVP | Approved | design/gdd/tank-movement.md | Input, Match Setup & Roster, Turn Delay Economy, Destructible Terrain |
 | 12 | Defense Timing Judgement | Gameplay | MVP | Approved | design/gdd/defense-timing-judgement.md | Input, Ballistics, Damage, Health & Elimination |
 | 13 | Special Gauge | Gameplay | MVP | Approved | design/gdd/special-gauge.md | Damage, Health & Elimination, Defense Timing Judgement, Information Visibility |
-| 14 | Camera | Core | MVP | In Review | design/gdd/camera.md | Input, Aiming |
+| 14 | Camera | Core | MVP | Approved | design/gdd/camera.md | Input, Aiming |
 | 15 | CPU AI | Gameplay | MVP | In Review | design/gdd/cpu-ai.md | Ballistics, Field Effects, Turn Delay Economy, Character & Weapon Archetypes, Information Visibility |
 | 16 | Arena & Level (inferred) | Gameplay | MVP | In Review | design/gdd/arena-level.md | Match Setup & Roster, Field Effects, Destructible Terrain |
 | 17 | Contextual HUD | UI | MVP | In Review | design/gdd/contextual-hud.md | Turn Delay Economy, Field Effects, Damage, Health & Elimination, Defense Timing Judgement, Special Gauge, Information Visibility |

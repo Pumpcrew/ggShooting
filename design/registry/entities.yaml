@@ -1189,3 +1189,51 @@ constants:
     referenced_by: [design/gdd/contextual-hud.md]
     added: 2026-11-23
     revised: ""
+  - name: camera_vfov_deg
+    status: active
+    source: design/gdd/camera.md
+    value: 50
+    unit: degrees (perspective vertical FOV; horizontal from aspect, landscape 4:3-21:9)
+    referenced_by: []
+    added: 2026-11-24
+    revised: ""
+  - name: camera_blend_s
+    status: active
+    source: design/gdd/camera.md
+    value: 0.3
+    unit: seconds (auto transition / return; never inside the defense judgement window)
+    referenced_by: [design/gdd/settings-accessibility.md]
+    added: 2026-11-24
+    revised: ""
+  - name: camera_fade_ms
+    status: active
+    source: design/gdd/camera.md
+    value: 150
+    unit: ms (reduce-motion fade replacing camera_blend_s; instant cut inside the judgement window)
+    referenced_by: [design/gdd/settings-accessibility.md]
+    added: 2026-11-24
+    revised: ""
+  - name: camera_holds_s
+    status: active
+    source: design/gdd/camera.md
+    value: "impact 0.6 / out-of-bounds marker 0.4 / tank fall follow 1.0"
+    unit: seconds real time (presentation only; never delays simulation, deadlines or turn start)
+    referenced_by: [design/gdd/hit-feel-vfx.md, design/gdd/practice-mode.md]
+    added: 2026-11-24
+    revised: ""
+  - name: touch_rotate_threshold_dp
+    status: active
+    source: design/gdd/input.md
+    value: 10
+    unit: dp (one-finger drag distance before camera rotation starts)
+    referenced_by: [design/gdd/camera.md]
+    added: 2026-11-24
+    revised: ""
+  - name: defense_button_deadzone_dp
+    status: active
+    source: design/gdd/input.md
+    value: 24
+    unit: dp around the defense button; touches starting there are ignored while the judgement window is open
+    referenced_by: [design/gdd/camera.md, design/gdd/defense-timing-judgement.md]
+    added: 2026-11-24
+    revised: ""
