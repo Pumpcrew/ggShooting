@@ -308,10 +308,42 @@ constants:
   - name: low_hp_gauge_boost
     status: active
     source: design/gdd/special-gauge.md
-    value: "hp <= 30% -> x1.5 (15000 bp)"
+    value: "hp <= 30% and own team HP ratio <= opponent's -> x1.5 (15000 bp)"
     unit: multiplier
-    referenced_by: []
+    referenced_by: [design/gdd/contextual-hud.md, design/gdd/practice-mode.md, design/gdd/tutorial.md]
     added: 2026-11-12
+    revised: 2026-11-23
+  - name: gauge_max
+    status: active
+    source: design/gdd/special-gauge.md
+    value: 10000
+    unit: gauge 0.01-units (display floor(gauge/100) %)
+    referenced_by: [design/gdd/aiming.md, design/gdd/match-setup-roster.md, design/gdd/deterministic-simulation-core.md, design/gdd/contextual-hud.md, design/gdd/cpu-ai.md]
+    added: 2026-11-23
+    revised: ""
+  - name: gauge_credit_cap_bp
+    status: active
+    source: design/gdd/special-gauge.md
+    value: 5000
+    unit: bp of GAUGE_PER_HP_RATIO: max gain per Fire per (creditTo, target) pair = 6000 (50% of target maxHp)
+    referenced_by: [design/gdd/game-concept.md]
+    added: 2026-11-23
+    revised: ""
+  - name: defense_gauge_bonus
+    status: active
+    source: design/gdd/special-gauge.md
+    value: [800, 400]
+    unit: gauge 0.01-units for PERFECT / GREAT on an enemy shot, once per participant per Finalize
+    referenced_by: [design/gdd/defense-timing-judgement.md, design/gdd/game-concept.md]
+    added: 2026-11-23
+    revised: ""
+  - name: special_cutin_ms
+    status: active
+    source: design/gdd/special-gauge.md
+    value: 600
+    unit: ms (special cut-in before playback tick 0; added to the defense deadline)
+    referenced_by: [design/gdd/defense-timing-judgement.md, design/gdd/hit-feel-vfx.md]
+    added: 2026-11-23
     revised: ""
   - name: defense_cue_lead_ms
     status: active

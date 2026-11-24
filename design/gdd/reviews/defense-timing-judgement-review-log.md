@@ -27,3 +27,5 @@ Carried to Items review: Position Swap UseItem target field; Earth Wall barrel a
 Reviewed-Content-Hash: design/gdd/defense-timing-judgement.md fbd903d3b1e81a2ba306ab9fc72185289446bdb9
 Reviewed-Content-Hash: design/registry/entities.yaml 033a024425c1fcf4f02026ef935f58c58091b5dc
 Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md a63d8fba9b7142eeb43791f061e2e1533c429b43
+
+- [CASCADE 2026-11-23/24 from Special Gauge review] Special cut-in `cutInMs` (600 for a special Fire, else 0) plays before playbackAnchor and is added to the deadline (Rules 9, 13, F2; AC refTick 180 special → 5,820 ms). Cross-ref Special Gauge Rules 5–6.

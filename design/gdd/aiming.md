@@ -46,8 +46,9 @@ X/Y/Z 축과 전체 시점을 오가며 확인한다. 파워는 포트리스처�
    이어진다. 조작은 포신에 즉시 반영된다 — 포신 방향은 아군에게 0.1°, 적에게 1°로 반올림되어
    보인다(Information Visibility Rules 3–4).
 3. **무기 선택.** 1 주무기 · 2 보조무기 · 3 필살기. 필살기는 `gauge = 10,000`일 때만 고를 수 있다
-   (Special Gauge Rule 8); 미리 준비 중 필살기를 골라 두었는데 내 턴 시작 때 게이지가 가득이 아니면
-   주무기로 되돌린다. 선택은 Team 정보다.
+   (Special Gauge Rule 9); 미리 준비 중 필살기를 골라 두었는데 내 턴 시작 때 게이지가 가득이 아니면
+   주무기로 되돌린다(방어 코드 — 게이지는 내 필살기로만 줄어들므로 정상 흐름에서는 일어나지 않는다; 게이지가 10,000이면
+   미리 준비 중에도 고를 수 있다, Special Gauge Rule 9). 선택은 Team 정보다.
 3a. **아이템 선택 (2026-11-23).** 내 턴의 `Aiming` 상태에서만 쓴다(한 턴 하나 — Items Rule 4).
    - **공격형·텔레포트**는 아이템 키로 고르거나 해제하고(토글), 고른 아이템은 `Fire.itemSlot`에 실린다(Items Rule 5).
    - **정밀 조준**(공격형)만은 예외로, 아이템 키를 누르는 즉시 `UseItem`으로 쓰고 소모된다(사용자 결정 2026-11-23 — 골라서 가이드만 보고 해제하는 무료 이용을 막는다). 딜레이 추가분은 공격형 그대로(+10%)이고, 그 턴에는 다른 아이템을 쓸 수 없다.
@@ -316,7 +317,7 @@ The guide_length formula is defined as:
 - `design/gdd/practice-mode.md` — Rule 7
 - `design/gdd/tutorial.md` — Rule 9, `hintLevel`
 - `design/gdd/field-effects.md` — 궤적 잔상
-- `design/gdd/special-gauge.md` — Rule 8
+- `design/gdd/special-gauge.md` — Rule 9
 - `design/gdd/character-weapon-archetypes.md` — 패턴
 
 ## Acceptance Criteria (인수 기준)
@@ -326,7 +327,7 @@ The guide_length formula is defined as:
 **Rules 1–3a**
 - **GIVEN** 각도 45.0°에서 Shift+↑, **THEN** 45.1°; ↑만 누르면 46.0°; 89.0°에서 ↑는 89.0° 유지.
 - **GIVEN** 방위 359.9°에서 +0.1°, **THEN** 0.0°.
-- **GIVEN** 미리 준비로 필살기를 골라 둠, 내 턴 시작 시 `gauge` 9,999, **THEN** 선택은 주무기.
+- **GIVEN** (방어 코드 단위 테스트) 미리 준비로 필살기를 골라 둔 상태에서 `gauge`를 9,999로 주입하고 내 턴 시작, **THEN** 선택은 주무기.
 - **GIVEN** 로컬 매치에서 파워 업을 고름, **WHEN** 발사, **THEN** `Fire.itemSlot`이 그 슬롯이고, 고른 순간 같은 프레임에 가이드와 `DelayPreview`가 다시 계산된다.
 - **GIVEN** 정밀 조준 키를 누름, **THEN** 즉시 `UseItem`이 보내져 아이템이 소모되고 이번 턴 150 tick 가이드가 켜진다; 그 뒤 다른 아이템 키는 무시된다.
 - **GIVEN** 충전 중, **WHEN** 아이템 키를 누름, **THEN** 선택이 바뀌지 않고 `UseItem`도 보내지지 않는다.

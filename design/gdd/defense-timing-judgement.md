@@ -66,7 +66,7 @@
    - 그 밖, 또는 누르지 않음 → **MISS**: 10,000 bp
    피해 배율은 Damage, Health & Elimination F2의 `defenseBp`로 들어간다(한 사격 상한도 등급에 따라 — Damage Rule 7a).
 5. **게이지 보너스.** PERFECT +800, GREAT +400(게이지 10,000 기준, 화면 +8% / +4%; 위기 시 배율과 "실제 피해 0이면 0"은
-   Special Gauge Rules 4–5가 소유). **적의 탄에 대한 판정만** 보너스를 준다 — 아군 탄의 판정은 피해 감소만 있고
+   Special Gauge Rules 5–6이 소유). **적의 탄에 대한 판정만** 보너스를 준다 — 아군 탄의 판정은 피해 감소만 있고
    게이지는 없다(사용자 결정 2026-11-23, 아군 스플래시로 게이지를 모으는 악용 방지).
 
 **누가 판정하나**
@@ -90,8 +90,9 @@
    직접 받는다, Input Rule 11). 기준 시각은 화면 프레임이 아니라 **예정 시각**이다:
    `impactAt = playbackAnchor + preRollMs + refTick × 1000 / 60 + pausedMs` (`playbackAnchor` = 재생 tick 0을 시작한 시각,
    한 번만 정함). 재생은 이 시계를 따라간다 — 프레임이 늦으면 tick을 건너뛰고 늦추지 않는다(건너뛴 tick의 이벤트 —
-   착탄 이펙트·효과음 — 는 다음 프레임에 그대로 낸다). 스페셜 컷인 같은 연출은 `playbackAnchor` 이전에 끝나야 한다
-   (컷인이 재생 tick 0을 늦추면 그만큼 마감도 늦어지므로 컷인은 Fire 처리 전에 둔다). 판정 창이 열린 동안
+   착탄 이펙트·효과음 — 는 다음 프레임에 그대로 낸다). 필살기 컷인은 모든 기기에서 재생 tick 0 전에(`playbackAnchor` 이전)
+   재생하고, 그 시간 `cutInMs`(필살기 `Fire`면 `SPECIAL_CUTIN_MS` 600, 아니면 0 — Special Gauge)를 마감에 더한다(Rule 13).
+   컷인을 끈 기기는 바로 재생한다(마감은 그대로). 판정 창이 열린 동안
    기준을 다시 맞추는(재동기화) 일은 없다. 네트워크 지연은 Δ에 들어가지 않는다.
 9a. **입력의 정의.** 트랙이 열린 뒤의 누름(key-down, `repeat = false`)·**방어 버튼 위의** 터치 시작(pointerdown, 첫 손가락)만 센다
    (화면의 다른 곳 터치는 카메라 조작이므로 세지 않는다).
@@ -127,8 +128,8 @@
     `DefenseResults(flightId, results[] = {target, grade}, 대상 index 오름차순)`을 만든다(코어 Rule 4, 7). 명령 로그에는
     등급이 남으므로 등급 경계를 바꿔도 옛 로그의 재생은 같다. `rawDeltaMs`·`calibrationMs`는 이상 탐지(부정 입력
     대응 A)용으로만 서버에 남는다.
-13. **마감.** 대상별 `deadline = fireProcessedAt + max(MIN_CUE_LEAD_MS, ceil(refTick × 1000 / 60)) + WIN_GREAT_MS + 100 + DEF_GRACE_MS`
-    (= `preRollMs + ceil(refTick × 1000 / 60)` + …)
+13. **마감.** 대상별 `deadline = fireProcessedAt + cutInMs + max(MIN_CUE_LEAD_MS, ceil(refTick × 1000 / 60)) + WIN_GREAT_MS + 100 + DEF_GRACE_MS`
+    (= `cutInMs + preRollMs + ceil(refTick × 1000 / 60)` + …)
     (권위의 단조 시계, F2). 비행의 마감은 대상들 중 가장 늦은 값이다. 마감 시각 이후(≥)에 도착한 결과는 거부하고
     MISS로 대체한다(코어 Rule 7). **로컬(오프라인) 권위는 마감을 쓰지 않는다:** 모든 대상의 결과(사람은 입력 또는
     `judgeCloseAt`, CPU는 Rule 7)가 확정되는 즉시 정산한다(재생 끝을 기다리지 않는다).
@@ -191,17 +192,18 @@ The judgement_grade formula is defined as:
 
 The defense_deadline formula is defined as:
 
-`deadline = fireProcessedAt + max(MIN_CUE_LEAD_MS, ceil(refTick × 1000 / 60)) + WIN_GREAT_MS + 100 + DEF_GRACE_MS` (대상별; 비행 마감 = 최댓값; 온라인 권위만)
+`deadline = fireProcessedAt + cutInMs + max(MIN_CUE_LEAD_MS, ceil(refTick × 1000 / 60)) + WIN_GREAT_MS + 100 + DEF_GRACE_MS` (대상별; 비행 마감 = 최댓값; 온라인 권위만)
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | refTick | int32 | 0–1,710 | 타임라인 | 그 대상의 기준 착탄 tick(위성은 레이저 tick; 상한은 Ballistics Rule 14의 `lastEventTick`) |
+| cutInMs | int32 (ms) | 0 / 600 | Rule 9, Special Gauge | 필살기 `Fire`면 `SPECIAL_CUTIN_MS`, 아니면 0 |
 | preRollMs | int32 (ms) | 0–700 | Rule 2a | `max(0, 700 − ceil(refTick × 1000 / 60))` — 최소 안내를 위해 멈춘 시간 |
 | DEF_GRACE_MS | int32 (ms) | 2,000 | data file | 지연 여유 |
 | deadline | int64 (ms) | — | 권위의 단조 시계 | 이후 도착은 MISS 대체 |
 
-**Output Range:** 보통 기준 착탄 2.5–4 s → 마감 4.7–6.2 s; 상한 `refTick` 1,710 → 28,500 + 2,220 = 30,720 ms.
+**Output Range:** 보통 기준 착탄 2.5–4 s → 마감 4.7–6.2 s; 상한 `refTick` 1,710 → 28,500 + 2,220 = 30,720 ms(필살기면 + 600 = 31,320 ms).
 **Example:** `refTick` 180 → 3,000 + 120 + 100 + 2,000 = 5,220 ms 뒤 마감.
 
 The cpu_grade formula is defined as:
@@ -243,7 +245,7 @@ The cpu_grade formula is defined as:
 - Input Rule 3: 연습 표적 사격은 내 턴에도 판정 창(Space = 방어).
 - Hit Feel & VFX Rule 5: 확정 = 입력 또는 `judgeCloseAt`(보정 반영); Rule 6: 근거 문구(로컬 정산 시점 관련).
 - 코어 Game Feel 요구: "판정 확정 전 시간 조작 금지"(이 문서 Rule 10).
-- Special Gauge Rule 4: +800 / +400, 적 탄만.
+- Special Gauge Rule 5: +800 / +400, 적 탄만, 참가자당 Finalize당 한 번.
 - Information Visibility Rule 3: 오차·보정 Self, 서버 통계 서버 전용, 리플레이 입력 시각 운영자 전용, 등급 Public(정산 시).
 - Game Concept: 방어 판정 ±50 / ±120 ms, 게이지 +8% / +4%.
 - Tutorial: 단계 4 AC의 판정 창 수치, 트랙 표시 배율.
@@ -296,7 +298,7 @@ The cpu_grade formula is defined as:
 - `design/gdd/information-visibility.md` — Rules 3, 10
 - `design/gdd/input.md` — Rules 3, 6a, 11
 - `design/gdd/practice-mode.md` — Rule 15
-- `design/gdd/special-gauge.md` — Rules 4–5
+- `design/gdd/special-gauge.md` — Rules 5–6, `SPECIAL_CUTIN_MS`
 - `design/gdd/cpu-ai.md` — 티어 표, Rule 17
 - `design/gdd/hit-feel-vfx.md` — Rules 5, 6, 12
 - `design/gdd/aiming.md` — 방어 입력과 조준 입력의 분리, 연습 표적 판정
@@ -332,7 +334,7 @@ The cpu_grade formula is defined as:
 - **GIVEN** 기기가 `clientGrade` PERFECT와 `rawDeltaMs` 100, 보정 0을 보냄, **THEN** 권위는 GREAT로 정산한다.
 - **GIVEN** `{pressed: false, rawDeltaMs: 0}`, **THEN** MISS. **GIVEN** 다른 연결이 보낸 내 대상의 결과, **THEN** 버린다. **GIVEN** 같은 대상의 두 번째 메시지, **THEN** 버린다. **GIVEN** `rawDeltaMs` 5,000 또는 −1,000(보정 0), **THEN** MISS와 이상 기록. **GIVEN** `calibrationMs` 150, `rawDeltaMs` −140, **THEN** 보정은 100으로 잘려 Δ = −40 → PERFECT.
 - **GIVEN** 사람 1명과 CPU 1명이 판정 대상인 비행, **THEN** `DefenseResults.results`가 대상 index 순으로 2개이고 등급만 담긴다.
-- **GIVEN** `refTick` 180, **WHEN** 결과가 `fireProcessedAt` + 5,219 ms에 도착, **THEN** 수락; + 5,220 ms면 MISS 대체 후 거부되고, 해시는 MISS를 직접 보낸 경우와 같다.
+- **GIVEN** `refTick` 180, **WHEN** 결과가 `fireProcessedAt` + 5,219 ms에 도착, **THEN** 수락; + 5,220 ms면 MISS 대체 후 거부되고, 해시는 MISS를 직접 보낸 경우와 같다. **GIVEN** 같은 `refTick`의 필살기 `Fire`, **THEN** 마감은 + 5,820 ms(`cutInMs` 600).
 
 **Rules 5, 7 / gauge, cpu_grade**
 - **GIVEN** 적 탄에 PERFECT, **THEN** 게이지 +800(Special Gauge 배율 전); **GIVEN** 아군 탄에 PERFECT, **THEN** 피해는 −50%, 게이지 +0.
