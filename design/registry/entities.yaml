@@ -1237,3 +1237,27 @@ constants:
     referenced_by: [design/gdd/camera.md, design/gdd/defense-timing-judgement.md]
     added: 2026-11-24
     revised: ""
+  - name: cpu_tier_params
+    status: active
+    source: design/gdd/cpu-ai.md
+    value: "sigmaLand 9.0->2.0 m (gamma 1.5); windKnowledge 0.20->1.00; fieldKnowledgeBp 0->10000; correction 0.30->0.90; pPerfect 500->4500 bp; pGreat 2000->4000 bp; tactics 0->1; itemRandomBp 1500->0"
+    unit: lowest -> highest tier, f = (t-1)/(T-1); ints round-half-up, floats 0.01
+    referenced_by: [design/gdd/defense-timing-judgement.md, design/gdd/match-setup-roster.md]
+    added: 2026-11-25
+    revised: ""
+  - name: cpu_trials_turn
+    status: active
+    source: design/gdd/cpu-ai.md
+    value: 2292
+    unit: trials per CPU turn, all tiers (move prediction 33-41 + move checks 490 + main 1058 + other weapon 245 + items 450 + full checks 3 + sensitivity 4 + replay 1); core F7 cap 2800
+    referenced_by: [design/gdd/deterministic-simulation-core.md]
+    added: 2026-11-25
+    revised: ""
+  - name: cpu_fire_deadline_tick
+    status: active
+    source: design/gdd/cpu-ai.md
+    value: 1740
+    unit: turn tick; every CPU command tick <= this (< auto-fire 1770)
+    referenced_by: [design/gdd/aiming.md]
+    added: 2026-11-25
+    revised: ""
