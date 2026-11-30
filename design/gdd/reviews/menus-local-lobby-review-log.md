@@ -15,4 +15,4 @@ Prior verdict resolved: First review
 - R1 FAIL (ux, uip): practice target start distance/character undefined; Tutorial Rule 1 prompt vs 3-input target; FullscreenExit could never clear; timeline icons 44 dp vs Input 48 dp.
 - Fixes: Rule 12 target distance (default 90 m) and target character (default Nova); Tutorial Rule 1 → non-blocking banner; PauseReason state vs one-shot (FullscreenExit), Portrait only on touch devices, pause-screen Esc/back; 48 dp; wind/field changes from turn-boundary ViewFor snapshots; bar formula uses BARS knob; AC fixture wording.
 - Cascades: information-visibility Rule 9 (defense error/calibration Self after match), match-setup-roster Edge Case (CPU-only = test harness) + Rule 1 ref, practice-mode (Menus rule numbers, default map, d source), tutorial (Rule 1 banner, refs), camera/audio (refs).
-Status → Approved 2026-11-30. Commit: pending.
+Status → Approved 2026-11-30. Commit: 37d4de4.

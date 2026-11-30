@@ -403,6 +403,23 @@ constants:
     referenced_by: []
     added: 2026-11-30
     revised: ""
+  - name: max_voices
+    status: active
+    source: design/gdd/audio.md
+    value: 32
+    unit: pooled SFX voices (4 reserved for judgement / cues / elimination; music and UI outside the pool)
+    referenced_by: []
+    added: 2026-11-30
+    revised: ""
+  - name: crisis_hp_gap
+    status: active
+    source: design/gdd/audio.md
+    value: "on >= 0.20, off < 0.15"
+    unit: team HP ratio difference (integer cross-multiplication, evaluated at turn start)
+    referenced_by: [design/gdd/damage-health-elimination.md]
+    notes: "Round condition: roundLimit > 0 and L - n + 1 <= 3 (latches). Off in practice; tutorial HP condition only (Audio Rule 11a, F2)."
+    added: 2026-11-30
+    revised: ""
   - name: range_max_flat_m
     status: active
     source: design/gdd/ballistics.md

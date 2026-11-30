@@ -258,7 +258,7 @@ HP를 주고받으며 게이지가 차고, 바람이 바뀌고, 딜레이 순서
 | **Key Technical Challenges** | 결정론적 3D 탄도(바람·회오리·증폭) — 서버·클라이언트 동일 결과 필요, 최대 8인 턴 동기화, 매칭 큐 + 티어 맞춤 CPU 채움, 원격 방어 판정 입력의 시간 검증(치트 방지), 다중 카메라와 마우스·터치 제스처 통합, 웹 성능·로딩 용량 |
 | **Art Style** | 3D stylized (Neon Hard-Light, 초안) |
 | **Art Pipeline Complexity** | High (custom 3D) — 캐릭터 40명. 공통 기체 + 파일럿·무기 모듈 조합으로 제작량을 줄이는 구조가 필수 |
-| **Audio Needs** | Moderate — 타격·판정 사운드가 핵심, 음악은 아레나 테마 소수 |
+| **Audio Needs** | Moderate — 타격·판정 사운드가 핵심; 음악은 맵별 전용 곡(Vertical Slice 1곡 → Alpha 20곡, Audio Rule 13 — 2026-11-12·11-30 사용자 결정) |
 | **Networking** | Client-Server: 계정/인증(SNS 로그인·탈퇴), 매칭 큐(최대 1분), 랭크 티어, 턴 동기화(턴제라 지연 허용폭 큼, 방어 판정 창만 시간 민감), CPU 대체 |
 | **Content Volume** | 출시: 캐릭터 40명(각 주무기·보조무기·필살기), **맵 20**(2026-11-12 변경), 필드 효과 3~4종(바람·회오리·증폭 + α) |
 | **Procedural Systems** | 필드 배치·바람의 제한적 랜덤(쏘기 전 항상 공개, 이후 결정론적) |
