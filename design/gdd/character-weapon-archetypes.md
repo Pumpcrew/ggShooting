@@ -69,6 +69,7 @@ MVP는 원형 4종(강타·다연발·위성 레이저·화살)과 캐릭터 4�
    - Rule 3 표의 모든 범위, 위성 레이저의 `beamHitRadius` 2.6–5.0 m와 `craterR = beamHitRadius`;
    - (분열 등 원형 6–12용, MVP 데이터로는 걸리지 않는다) 빅 붐(× 1.5, Items)을 붙인 `R`·`craterR`·`beamHitRadius`가 18 m 이하;
    - 무기별 `t_max < flight_tick_limit`(Ballistics F3, 코어 F2);
+   - 주무기의 무풍 최대 사거리(파워 100, 그 무기의 `speedMul`·`gMul`) ≥ 사용 가능한 모든 경기장의 최대 교차 거리(Arena & Level F5 `max_cross_distance` — MVP 175.3 m);
    - 한 `Fire`의 탄 수(듀얼 샷 × 2, 분열 자탄 포함) ≤ `MAX_PROJECTILES`(24, 코어);
    - Rule 2와 F2 목표: 데이터 빌드는 도구를 직접 돌리지 않고, CI가 만든 골든 CSV(Rule 9)를 읽어 검사한다; 벗어난 무기는 `budgetException`이 없으면 실패. `budgetException.metric`은 `efficiency`·`shot`·`slotRatio` 중 하나이고, 허용 폭 `tolerance`(%)를 함께 적는다;
    - Rule 5의 **두 축 규칙**(같은 원형의 두 캐릭터): 축은 등급, 탄속·중력 대역(`speedMul`·`gMul`을 0.1 단위로 반올림한 쌍), 패턴 모양(탄 수 + Δ 튜플 집합), 보조·필살 원형. 등급 분포(12·16·12)와 "원형마다 두 등급"은 출시 로스터 lint(경고)로만 검사한다(MVP는 원형당 1명).

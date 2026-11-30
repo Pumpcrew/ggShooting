@@ -371,7 +371,7 @@ The pierce_length formula is defined as (per tick, while `Piercing`, in order al
 | `OOB_MARGIN_M` | 40 | 20–60 | How far past the edge a shell may fly before ending |
 
 **Joint constraints** (checked by tuning validation, any knob change): `(100 × POWER_TO_SPEED)² / G`
-≥ `RANGE_MAX` needed by every arena (Arena Rule 6) and ≤ 200 m; `t_max` (F3) < `flight_tick_limit`;
+≥ `RANGE_MAX` needed by every arena (Arena Rule 6, V04b — F5 `max_cross_distance` ≤ `RANGE_MAX`) and ≤ 200 m; `t_max` (F3) < `flight_tick_limit`;
 chassis tip distance − `TANK_HIT_RADIUS` ≥ 0.25 m. Each range above is safe with the other
 knobs at their defaults (P2S 0.595 → 177 m and G 20.5 → 175.6 m still pass the MVP arena's
 175.3 m check; P2S 0.63 → 198.5 m and G 18 → 200 m stay within the cap); combinations are not

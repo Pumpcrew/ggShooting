@@ -53,7 +53,9 @@
    (a) 높이맵 영역 안이고 가장자리에서 `EDGE_WARN_M`(5 m) 이상 — `|x|, |z| ≤ 128 − 5`;
    (b) 경기장 정의 파일의 `holeMask` 위가 아님(Arena & Level Rules 1, 4 — MVP 경기장에는 구멍이 없다; 높이 0, 곧 기반암까지 파인 크레이터는 구멍이 아니다);
    (c) `practiceOrigin`과, 내 탱크의 현재 위치와, 다른 모든 표적의 지정 위치에서 수평 거리 `MIN_TANK_GAP`(10 m) 이상;
-   (d) 런타임에서만: 활성 필드와 예고 고스트의 금지 구역 밖(수평 거리 > `r + TANK_CLEARANCE`, `TANK_CLEARANCE` = registry `tank_hit_radius`, Field Effects Rule 10).
+   (d) 런타임에서만: 활성 필드와 예고 고스트의 금지 구역 밖(수평 거리 > `r + TANK_CLEARANCE`, `TANK_CLEARANCE` = registry `tank_hit_radius`, Field Effects Rule 10);
+   (e) 경사: `p`에서 수평 거리 3 m 안의 모든 정점과 그 4방향 이웃의 **현재 지형** 높이 차 `|Δh|` ≤ 36 cm(20° — Arena & Level V07과 같은 기준, 2026-11-30 Arena 리뷰).
+   능선 옆면·절벽·크레이터 벽 위에는 표적을 놓지 않는다.
    설정 시 (d)를 보지 않는 이유: 표적을 먼저 놓고 필드를 뽑으므로(Rule 6) 필드가 표적을 피한다.
 6. **필드와 바람 추첨 순서.** 표적과 내 탱크를 먼저 놓은 뒤 필드 배치와 초기 바람을 평소대로 뽑는다(Match Setup Rule
    10 (2)). 필드 위치 검증(Field Effects Rule 10)의 "살아 있는 탱크를 포함하지 않음"이 내 탱크와 표적에 적용된다.
@@ -167,8 +169,9 @@ The practice_target formula is defined as:
 | target_k | float32 (m) × 2 | — | calculated | k번째 표적 (x, z) |
 
 **Output Range:** n = 4이면 옆 오프셋 −30, −10, +10, +30 m — 표적끼리 20 m, 내 탱크와 ≥ 40 m. 결과는 Rule 5로 검증하고, 하나라도 실패하면 d를 10 m 줄여 최대 3회 다시 계산하며(d ≥ 20), 그래도 실패하면 로비가 "이 거리에 놓을 수 없음"을 표시하고 가까운 프리셋을 제안한다.
-**Example:** 잔해 분지 origin (−70, 0), f = 0°, d = 90, n = 2 → (20, −10), (20, 10). 튜토리얼 1단계 d = 60, L = 0 → (−10, 0); 2단계 d = 60, L = 40 → (−10, 40). 능선(x ≈ 0) 바로 뒤라 높은 각도가 필요한
-어려운 표적이다(의도된 연습 거리).
+**Example:** 잔해 분지 origin (−70, 0), f = 0°, d = 90, n = 2 → (20, −10), (20, 10) — 능선(|x| ≤ 12) 바로 뒤 분지 바닥이라 높은 각도가 필요한 어려운 표적이다.
+튜토리얼은 평평한 훈련장(Arena & Level Rule 14a)에서 하므로 1단계 d = 60, L = 0 → (−10, 0); 2단계 d = 60, L = 40 → (−10, 40)이 그대로 유효하다. 같은 좌표가 잔해 분지에서는
+능선 옆면이라 Rule 5 (e)로 거부된다.
 
 **무작위 프리셋:** 로비의 시드 지정 가능한 난수(매치 스트림 아님 — 좌표가 설정에 들어가므로 결정론에 영향 없음; 테스트는 시드를 주입)로 `d ∈ [40, 150]`, 방향 `f + 정수 [−30, 30]`°(0–359로 감음)를 뽑아 F1을 계산하고, Rule 5 실패 시 최대 16회 다시 뽑은 뒤 "중간" 프리셋으로 대체한다.
 **맵 누르기:** 누른 점을 그대로 `ValidPracticePoint`로 검사한다.
@@ -208,6 +211,7 @@ Tank Movement, Items, CPU AI(솔버).
 - **GIVEN** 잔해 분지, d = 90, n = 2, **WHEN** F1 계산, **THEN** 표적은 (20, −10), (20, 10).
 - **GIVEN** 표적 좌표가 x = 125(가장자리 3 m), 시험 경기장의 구멍 마스크 위, 다른 표적에서 9 m, `practiceOrigin`에서 9 m 중 하나, **WHEN** 셋업 또는
   `PracticeSet(표적 이동)`, **THEN** 셋업은 `PracticeTargetPosition`, `PracticeSet`은 `NoValidPosition`(코어 Rule 5)으로 거부되고 상태는 그대로다; 정확히 10 m는 통과한다.
+- **GIVEN** 잔해 분지 표적 좌표 (−10, 0)(능선 옆면, 높이 차 425 cm/m) 또는 3 m 안 이웃 차 37 cm인 시험 경사, **WHEN** 셋업 또는 `PracticeSet(표적 이동)`, **THEN** `PracticeTargetPosition` / `NoValidPosition`; 차 36 cm와 (−20, 0)은 통과. 런타임에 크레이터로 경사가 생긴 곳으로의 표적 이동도 같은 이유로 거부된다.
 - **GIVEN** 루멘(표준) 주무기(포톤 빔, B 46, 빔 반경 3.5 m — Archetypes Rule 8)의 빔이 표적에서 수평 3.5 m 안에 떨어짐(증폭 없음), **WHEN** Finalize, **THEN** 피해 이벤트 460, 표적 hp 2,500 그대로,
   방어 단계는 열리지 않았다, 상태는 `AwaitingCommand(0)`, 내 delay 0.
 - **GIVEN** 시험 무기 데이터(12발, B 25, 모두 직격, 증폭 없음)로 한 표적을 쏨, **WHEN** Finalize, **THEN** 피해 이벤트 12개의 `judged`가 모두 250(합 3,000)이고, 한 사격 상한(최대 체력 2,500, 등급 None → `capEff` 1,250, Damage Rule 7a)으로 처음 5개는 `dealt` 250, 6번째부터는 `dealt` 0 + `capped`이며(`dealt` 합 1,250), 표적 hp는 2,500 그대로다.

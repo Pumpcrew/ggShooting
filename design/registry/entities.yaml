@@ -288,6 +288,51 @@ constants:
     referenced_by: [design/gdd/destructible-terrain.md]
     added: 2026-11-12
     revised: ""
+  - name: arena_edge_margin_m
+    status: active
+    source: design/gdd/arena-level.md
+    value: 40
+    unit: m from heightmap edge
+    referenced_by: [design/gdd/match-setup-roster.md]
+    notes: "Start zones and fallback slots are at least this far inside the edge (arena V05); field zone + tornado r also stays 40 m inside (V11)."
+    added: 2026-11-30
+    revised: ""
+  - name: arena_grid_size
+    status: active
+    source: design/gdd/arena-level.md
+    value: 257
+    unit: vertices per side (1 m cells, x/z in [-128, 128])
+    referenced_by: [design/gdd/destructible-terrain.md, design/gdd/deterministic-simulation-core.md]
+    notes: "Global constant; x0 = z0 = -128. Core arena bounds (mm) = (-128000, 128000, -128000, 128000, -20000, 60000)."
+    added: 2026-11-30
+    revised: ""
+  - name: arena_start_slope_max_cm
+    status: active
+    source: design/gdd/arena-level.md
+    value: 36
+    unit: cm height difference per 1 m (4-neighbour; 20 deg)
+    referenced_by: [design/gdd/practice-mode.md]
+    notes: "Arena V07 and Practice Mode Rule 5 (e)."
+    added: 2026-11-30
+    revised: ""
+  - name: arena_edge_lip_max_cm
+    status: active
+    source: design/gdd/arena-level.md
+    value: 1143
+    unit: cm height difference per 1 m outward (85 deg)
+    referenced_by: [design/gdd/tank-movement.md]
+    notes: "Arena V08, ring i or j in {0-3, 253-256}."
+    added: 2026-11-30
+    revised: ""
+  - name: arena_content_hash
+    status: active
+    source: design/gdd/arena-level.md
+    value: "uint64 (core hash of .r16 bytes + holeMask + canonical JSON)"
+    unit: hash
+    referenced_by: [design/gdd/match-setup-roster.md, design/gdd/deterministic-simulation-core.md]
+    notes: "Stored with arenaId in match setup and replays; mismatch -> UnknownArena (Arena Rule 1a)."
+    added: 2026-11-30
+    revised: ""
   - name: range_max_flat_m
     status: active
     source: design/gdd/ballistics.md
@@ -325,7 +370,7 @@ constants:
     status: active
     source: design/gdd/special-gauge.md
     value: 5000
-    unit: bp of GAUGE_PER_HP_RATIO: max gain per Fire per (creditTo, target) pair = 6000 (50% of target maxHp)
+    unit: "bp of GAUGE_PER_HP_RATIO; max gain per Fire per (creditTo, target) pair = 6000 (50% of target maxHp)"
     referenced_by: [design/gdd/game-concept.md]
     added: 2026-11-23
     revised: ""
@@ -806,6 +851,7 @@ constants:
     source: design/gdd/ballistics.md
     referenced_by:
       - design/gdd/damage-health-elimination.md
+      - design/gdd/arena-level.md
     value: 1.5
     unit: m above tank ground position
     notes: "Hit-sphere centre height; Damage TANK_CENTER_Y refers here."

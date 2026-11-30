@@ -33,7 +33,7 @@ and fills empty ones with CPUs at a matching tier.
 1. **Match configuration.** A setup request contains: `mode` (Local | Online), `guideMode`
    (Assist | Competitive | Off — Aiming Rule 11; Local = Assist, matchmaking = Competitive,
    friendly room = host's choice, practice = player's choice — Menus Rule 15; added 2026-11-12), `teamSize`
-   s ∈ {1, 2, 3, 4}, `arenaId`, `matchSeed` (uint64), and for each team an ordered list of s
+   s ∈ {1, 2, 3, 4}, `arenaId`, `arenaContentHash` (uint64, Arena Rule 1a — a mismatch with the loaded arena is rejected as `UnknownArena`), `matchSeed` (uint64), and for each team an ordered list of s
    **slots**. Each slot has `controller` (Local | Cpu | Remote | Target — `Target` only in practice matches, Rule 14; in an Online configuration, built by the server, every human slot is `Remote`; `MatchState` stores the kind device-neutrally as `Human`, `Cpu` or `Target` — core Rule 3), `displayName` (player profile name or CPU name tag; roster data, not `MatchState`), `characterId`, `position` (x, z — `Target` slots only, Rule 14), `loadout` (0–5
    item ids — Items Rule 8, added 2026-11-12; empty in no-item modes), and for CPUs a
    `cpuTier` (defined by CPU AI). `itemsEnabled` (bool — false for the rank no-item queue and for

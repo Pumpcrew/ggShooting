@@ -117,7 +117,7 @@ The height_query formula is defined as:
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | x, z | float32 (m) | inside footprint | calculated | Query point |
-| x0, z0 | float32 (m) | arena-defined | data file (Arena) | Footprint minimum corner |
+| x0, z0 | float32 (m) | −128 (global constant) | Arena Rule 1 | Footprint minimum corner (same for every arena; the validator rejects others) |
 | CELL_SIZE | float32 (m) | 1.0 | data file | Grid spacing |
 | h00..h11 | uint16 (cm) | 0–65,535 | calculated (state) | Four surrounding vertex heights |
 | fx, fz | float32 | [0, 1) | calculated | Fractions inside the cell |
@@ -165,7 +165,7 @@ The terrain_memory formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| GRID_SIZE | int32 | 257 | data file (arena) | Vertices per side (256 cells at 1 m → 256 m arena) |
+| GRID_SIZE | int32 | 257 (global constant) | Arena Rule 1 | Vertices per side (256 cells at 1 m → 256 m arena) |
 
 **Output Range:** 257² × 2 = 132,098 bytes (≈ 129 KB) per state copy. Canonical hashing over it costs ≈ 0.3 ms (FNV, core F6). The CPU trial mode must **not** copy the terrain per trial (terrain is read-only during a flight).
 **Example:** 129 KB; compressed snapshot for resync typically far smaller on mostly smooth terrain (to be measured).
