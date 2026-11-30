@@ -368,6 +368,41 @@ constants:
     referenced_by: [design/gdd/settings-accessibility.md]
     added: 2026-11-30
     revised: ""
+  - name: max_time_stretch_s
+    status: active
+    source: design/gdd/hit-feel-vfx.md
+    value: 1.0
+    unit: s per flight (or per flightless turn)
+    referenced_by: [design/gdd/camera.md, design/gdd/defense-timing-judgement.md]
+    notes: "Greedy budget in tick order; cut to 0 when a next flight is queued (Hit Feel Rule 6, F3)."
+    added: 2026-11-30
+    revised: ""
+  - name: parry_stop_ms
+    status: active
+    source: design/gdd/hit-feel-vfx.md
+    value: 120
+    unit: ms
+    referenced_by: []
+    notes: "Fixed stop on a PERFECT for the judging device; max with hit stop (Hit Feel Rule 4a)."
+    added: 2026-11-30
+    revised: ""
+  - name: late_hitstop_max_ms
+    status: active
+    source: design/gdd/hit-feel-vfx.md
+    value: 150
+    unit: ms after the reference impact
+    referenced_by: [design/gdd/defense-timing-judgement.md]
+    notes: "Judgement confirmed within this window starts hit stop at the confirm frame; later -> shake only."
+    added: 2026-11-30
+    revised: ""
+  - name: max_particles
+    status: active
+    source: design/gdd/hit-feel-vfx.md
+    value: "600 / 1200 / 2000"
+    unit: live particles (quality low / medium / high)
+    referenced_by: []
+    added: 2026-11-30
+    revised: ""
   - name: range_max_flat_m
     status: active
     source: design/gdd/ballistics.md

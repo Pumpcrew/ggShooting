@@ -116,7 +116,7 @@ The explosion_loudness formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| pct | float32 | 0–100 | Hit Feel | 최대체력 대비 피해 % |
+| pct | float32 | 0–100 | Hit Feel `feelPct`(Rule 1 — 착탄 순간 `rawDamage` 기준, 판정 기기 자기 피격은 확정 뒤 `judged`) | 최대체력 대비 피해 %; 착탄음은 연출 시계(Hit Feel F4)에 맞춤 |
 | gainDb | float32 (dB) | −12 – 0 | calculated | 폭발음 크기 |
 | lowShelfDb | float32 (dB) | 0–6 | calculated | 저음 강조 |
 

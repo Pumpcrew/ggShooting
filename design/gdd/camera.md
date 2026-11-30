@@ -129,7 +129,7 @@
     - 온라인에서는 턴 시작이 재생 큐를 기다리지 않는다(턴 시간은 권위 소유 — Network Turn Sync, PROVISIONAL): `MyTurnStart`가 오면
       남은 유지 연출을 끊고 S0으로 간다.
 11a. **비행 연출 끝(`FlightPresentationEnded(id)`).** = max(`lastEventTick` 재생 완료 — 크레이터 공개 포함(Ballistics Rule 14),
-    고정 연출 유지 시간 끝, Hit Feel & VFX의 시간 늘림 끝). 고정 연출 유지 시간은 **카메라 설정·수동 조작과 무관하게** 타임라인으로
+    고정 연출 유지 시간 끝, Hit Feel & VFX의 시간 늘림 끝 — 연출 시계 Hit Feel F4; 재생 큐에 다음 비행이 있으면 늘림은 끊긴다, Hit Feel Rule 6). 고정 연출 유지 시간은 **카메라 설정·수동 조작과 무관하게** 타임라인으로
     정한다: 마지막 terminal 이벤트의 `HOLD_IMPACT`(장외면 `HOLD_OOB`), 위성 유지(F4), 낙하·장외 탱크(Rule 11b)의 `HOLD_TANK_FALL` 중
     가장 늦은 것(`HOLD_TANK_FALL`은 그 비행의 Finalize 피해 이벤트로 정함 — Rule 11b). 각 유지의 시작은 보호 구간 미룸
     `max(이벤트, judgeCloseAt)`(Rule 6b)을 반영하되 카메라 모드와 무관하게 계산한다. 탱크 추적(11b)이 있으면 그것이 착탄 지점 유지를

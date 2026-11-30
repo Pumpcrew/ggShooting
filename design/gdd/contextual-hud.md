@@ -102,7 +102,7 @@ Visibility Rule 6). (4) **결과는 연출과 함께** — 체력·탈락·게�
    - **모드 변형:** `Practice`(타이머·턴 순서 바의 고스트·딜레이·자동 발사 경고 숨김, 연습 설정 버튼 표시 — TDE Rule 12, Practice Mode Rule 7),
      `Tutorial`(C 구역 위쪽 줄 목표 문구, 강조 대상 요소의 테두리 — Tutorial V/A).
    - **연습 표적 사격 흐름(Practice Mode Rule 15, Camera Rule 9):** `FlightMine` → 내 비행 `FlightPresentationEnded` → 표적 비행 `FlightReceived` → `FlightOther` + `DefenseShown` →
-     표적 비행 `FlightPresentationEnded` → S0 → `OwnTurn`. 한 비행에 내 판정이 여럿이면(다탄) 각 판정이 차례로 `DefenseShown`을 연다.
+     표적 비행 `FlightPresentationEnded` → S0 → `OwnTurn`. 한 비행에 내 판정은 하나다(다탄도 하나 — Defense Rule 2).
    - overlay 우선순위: `Paused` > `DefenseShown` > `CutIn`(정의상 `DefenseShown`과 `CutIn`은 겹치지 않지만, 겹치면 트랙이 이긴다).
    - 상태 사이 전환은 0.15초 페이드(`HUD_FADE_MS`). **예외:** `DefenseShown`·`DefenseOpen` 진입과 `CutIn`은 즉시(페이드 없음).
 3a. **재생 계약 (Pillar 3).** HUD가 그리는 값 = **턴 경계의 `ViewFor` 스냅샷 + 재생 중인 비행 타임라인의 이벤트를 그 재생 tick에 적용한 것**이다.
@@ -110,8 +110,9 @@ Visibility Rule 6). (4) **결과는 연출과 함께** — 체력·탈락·게�
 
     | 값 | 바뀌는 때 | 출처 |
     |---|---|---|
-    | 체력 바·숫자, 피해 숫자 | 그 피해 이벤트의 재생 tick(Damage Rule 9 이벤트 `tick`) | 비행 타임라인 |
-    | 탈락 ✕ | 그 탈락 이벤트의 재생 tick | 비행 타임라인 |
+    | 피해 숫자 | 판정 기기의 자기 피격: 확정 순간 `rawDamage` → `judged`, 정산 뒤 `dealt`. 그 밖: 착탄 때는 숫자 없음(Damage Rule 14), 정산 뒤(재생 tick이 더 늦으면 그 tick에 — 연출 시계, Hit Feel F4) `rawDamage` → `judged` → `dealt`(Hit Feel Rule 12) | 비행 타임라인 → `ViewFor` |
+    | 체력 바·숫자 | 그 피해 이벤트의 재생 tick과 정산 결과 수신 중 늦은 때(로컬은 정산이 즉시라 재생 tick) | `ViewFor` |
+    | 탈락 ✕ | 그 탈락 이벤트의 재생 tick과 정산 결과 수신 중 늦은 때(Hit Feel Rule 13) | `ViewFor` |
     | 게이지·Ready, 턴 순서 바, 내 딜레이, 바람 다이얼, 필드 라벨·고스트, 라운드 표시 | 그 비행의 `FlightPresentationEnded` 때 새 `ViewFor` 스냅샷으로 | `ViewFor` |
     | 비행 없는 턴의 결과(턴 넘기기·`Timeout`, 이동 중 절벽 낙하, 이동 장외 — Damage Rule 8) | 그 턴의 Finalize를 받는 즉시(장외 추적 연출 Camera Rule 11b가 진행 중이면 그 끝에) | `ViewFor` |
     | 아이템 즉시 효과(수리 키트·팀 수리 "+N" 등) | 그 아이템 사용 이벤트를 받는 즉시 | `ViewFor` 이벤트 |
@@ -185,7 +186,7 @@ Visibility Rule 6). (4) **결과는 연출과 함께** — 체력·탈락·게�
     - 장외 경고: 내 탱크가 가장자리나 구멍(`OffStage`)까지 `EDGE_WARN_M`(5 m) **이하**이면(Tank Movement Rule 13) 그쪽 화면 가장자리에 붉은 띠 + 방향 화살표 + "장외 주의" 글자, 처음 진입 때 알림(Rule 14).
     - 착탄 방향 화살표: Camera Rule 12. 가이드 선: Aiming Rule 11(월드 표시, HUD는 그리지 않음).
 14. **알림(C 구역, 트랙 위쪽 줄).** 우선순위 큐: 동시에 최대 2개를 위아래로 쌓아 보이고, 각 `ALERT_MS`(1초, 설정 1–3초). 큐에서 2초 넘게 기다린 알림은 버린다 —
-    **단 판정 등급은 버리지 않는다**(트랙 바로 위 고정 자리에 따로 표시, 다탄이면 차례로). 우선순위(높은 것부터):
+    **단 판정 등급은 버리지 않는다**(트랙 바로 위 고정 자리에 따로 표시; 관전·동료 기기에서 한 비행에 여러 대상의 등급이 나오면 차례로). 우선순위(높은 것부터):
     판정 등급 > 탈락 > 내 차례 > 연속 턴 > 5초 > 장외 주의 > 라운드 제한(남은 3) > 필살기 준비(나만 — 아군 Ready는 TL 배지) > 바람 변경 > 필드 예고(이동·출현).
     "내 차례"는 `OwnTurn` 진입마다 1회(움직임 줄이기와 무관하게 보이는 시각 신호). 소리 신호(Audio)가 있는 알림은 자막 설정과 무관하게 글자로 나온다(Settings Rule 10을 충족).
 
@@ -390,7 +391,7 @@ overlay(`CutIn`, `DefenseShown`/`DefenseOpen`, `Paused`)는 기본 상태 위에
   **GIVEN** 짧은 비행(기준 착탄이 `playbackAnchor` + 800 ms)과 필살기 컷인, **THEN** `DefenseShown`은 `playbackAnchor`(컷인 끝)에 시작하고 `CutIn`과 겹치지 않는다.
 - **GIVEN** 온라인에서 내 `Fire` 전송 후 `FlightReceived`까지 300 ms, **THEN** 그동안 `FlightMine`(입력 잠금, 큰 버튼 ○, "발사됨"), 체력·순서 값은 그대로.
 - **GIVEN** 이동 중 절벽 낙하 200(relation `Self`)로 턴을 넘김, **THEN** 체력 바와 "낙하 −200"(주황 + "⚠")은 그 턴의 Finalize를 받는 즉시 바뀐다.
-- **GIVEN** 다탄 비행에서 내 판정 3개, **THEN** 등급 알림 3개가 모두 차례로 표시된다(버림 없음).
+- **GIVEN** 다탄 비행(12발 중 5발이 나에게), **THEN** 내 판정은 하나이고 `DefenseShown`은 한 번 열린다. **GIVEN** 관전 기기, 한 비행에 판정 대상 3명, **THEN** 정산 뒤 등급 표시 3개가 모두 차례로 보인다(버림 없음).
 - **GIVEN** 적에게 1,000 피해를 주는 비행, **WHEN** 재생, **THEN** 적 체력 바는 그 피해 이벤트의 재생 tick 전에는 바뀌지 않고, 턴 순서 바·게이지는 `FlightPresentationEnded`까지 이전 값이다.
 - **GIVEN** 필살기 컷인 켬, **THEN** `CutIn` 동안 모든 HUD가 Reduced; 컷인 끔이면 `CutIn` 상태가 없다.
 - **GIVEN** 연습 매치, **THEN** 타이머·딜레이·고스트·자동 발사 경고가 없고 연습 설정 버튼이 있다; 표적 사격이 예정되면 상태가 `FlightMine` → `FlightOther` + `DefenseShown` → `OwnTurn` 순서다.

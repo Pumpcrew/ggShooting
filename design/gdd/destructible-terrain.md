@@ -238,7 +238,7 @@ The terrain_memory formula is defined as:
 - **GIVEN** an online match, **WHEN** 20 turns with craters are played, **THEN** no per-turn message contains terrain heights, and every client's terrain bytes equal the server's after each turn.
 
 **Rule 11 — Presentation**
-- **GIVEN** a crater with R = 12 on the Web build on the reference laptop, **WHEN** it plays, **THEN** the affected chunks are rebuilt within one frame (≤ 4 ms) and the frame time stays ≤ 16.67 ms.
+- **GIVEN** a crater with R = 12 on the Web build on the reference laptop, **WHEN** it plays, **THEN** the affected chunks are rebuilt within one frame (≤ 4 ms) and the frame time stays ≤ 16.67 ms. For a whole `Fire` (e.g. 12 craters, Big Boom R 18), the presentation prebuilds the changed chunk meshes over several frames (≤ 4 ms each) after the `Finalize` result and only swaps them at the reveal frame (Hit Feel & VFX Rule 9).
 
 **terrain_memory**
 - **GIVEN** a 257 × 257 arena, **WHEN** canonical bytes are produced, **THEN** the terrain section is 132,098 bytes and CPU trial mode allocates no terrain copy per trial.

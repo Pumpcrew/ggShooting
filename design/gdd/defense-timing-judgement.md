@@ -89,7 +89,7 @@
    `InputEvent.time` ↔ `Time.realtimeSinceStartupAsDouble`, 웹 `event.timeStamp` ↔ `performance.now()` — 필요하면 jslib로
    직접 받는다, Input Rule 11). 기준 시각은 화면 프레임이 아니라 **예정 시각**이다:
    `impactAt = playbackAnchor + preRollMs + refTick × 1000 / 60 + pausedMs` (`playbackAnchor` = 재생 tick 0을 시작한 시각 — 연출 재생 큐에서 그 비행 차례가 와서 컷인이 끝난 때(Camera Rule 11c),
-   한 번만 정함). 재생은 이 시계를 따라간다 — 프레임이 늦으면 tick을 건너뛰고 늦추지 않는다(건너뛴 tick의 이벤트 —
+   한 번만 정함). 재생은 이 시계를 따라간다(연출 시계 `contentMs`는 여기서 Hit Feel의 시간 늘림 `stretchMs`를 뺀 값 — 늘림은 그 기기의 판정 확정 뒤에만 쌓이므로 `impactAt`에는 항이 없다, Hit Feel F4) — 프레임이 늦으면 tick을 건너뛰고 늦추지 않는다(건너뛴 tick의 이벤트 —
    착탄 이펙트·효과음 — 는 다음 프레임에 그대로 낸다). 필살기 컷인은 모든 기기에서 재생 tick 0 전에(`playbackAnchor` 이전)
    재생하고, 그 시간 `cutInMs`(필살기 `Fire`면 `SPECIAL_CUTIN_MS` 600, 아니면 0 — Special Gauge)를 마감에 더한다(Rule 13).
    컷인을 끈 기기는 바로 재생한다(마감은 그대로). 판정 창이 열린 동안

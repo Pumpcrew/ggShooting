@@ -17,4 +17,4 @@ Prior verdict resolved: First review
 - R2 FAIL: Camera F2–F5 hard-coded PC rect ratios → Camera now computes centre/SAFE_W/SAFE_H from the HUD rect (phone AC); 4:4 phone tiles → corner boxes 0.25 W × 112 dp, tiles 96 × 52; notch AC 928 dp.
 - R3 FAIL: cornerBoxes fixed at y 0.75 → CORNER_Y0 per device class; tile status-icon slot (✕ > READY > ×1.5); enemy tiles "?".
 - Cascades: information-visibility (AC), camera (16a, F2–F5, AC), input (Rule 7), tutorial (V/A), settings-accessibility (Rules 1, 6, 9 formula, 10), registry (hud_area_budget, camera_safe_rect, hud_fade_ms, hud_alert_ms).
-Status → Approved 2026-11-30. Commit: pending.
+Status → Approved 2026-11-30. Commit: 6b92c7c.
