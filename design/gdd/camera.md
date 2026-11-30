@@ -175,9 +175,9 @@
     HUD 바람 다이얼은 `YawDeg`로 돈다.
 16a. **화면 안전 사각형.** "화면 안" = 뷰포트 정규 좌표(왼쪽 아래 0, 오른쪽 위 1)의 사각형 x ∈ [`SAFE_X0` 0.10, `SAFE_X1` 0.90],
     y ∈ [`SAFE_Y0` 0.30, `SAFE_Y1` 0.86] 안(아래 30%: 판정 트랙 띠와 좌우 아래 조작부, 위 14%: 턴 순서 바·시점 버튼, 좌우 10%:
-    가장자리 여백). 값은 Contextual HUD가 데이터로 주며(Contextual HUD Rule 1), 기기 안전 영역(노치) 안쪽 기준이다. TL·TR 팀 목록
+    가장자리 여백). 값은 **고정 상수**이고 Contextual HUD가 데이터로 주며(Contextual HUD Rule 1b — HUD 편집·배율이 이 사각형을 침범하지 못하게 막는다, 2026-11-30), 기기 안전 영역(노치) 안쪽 기준이다. 방어 버튼 둘레 무시 영역(Rule 10a)은 HUD가 주는 `DefenseButtonRect`에서 잰다. 휴대폰(짧은 변 < 600 dp)은 고정 dp 여백(좌우 168, 아래 144, 위 56 dp)으로 정한 사각형을 쓴다(Contextual HUD Rule 1d) — 위 분수 값은 PC·웹·태블릿 값이다. TL·TR 팀 목록
     모서리와는 겹칠 수 있다(그 모서리 밑의 탄은 허용). 맞춤(F2–F5)은 이 사각형에 맞추고, O·축 시점·자동 시점은 렌즈 시프트(직교는
-    투영 오프셋)로 바라보는 점(축 시점은 중심)을 사각형 중심(정규 좌표 (0.5, 0.58))에 놓는다. T·F 시점은 시프트 없음 — 자동 전환과 복귀
+    투영 오프셋)로 바라보는 점(축 시점은 중심)을 사각형 중심(`((SAFE_X0 + SAFE_X1)/2, (SAFE_Y0 + SAFE_Y1)/2)` — PC 기본값 (0.5, 0.58))에 놓는다. 아래 공식의 `SAFE_W = SAFE_X1 − SAFE_X0`(PC 0.8), `SAFE_H = SAFE_Y1 − SAFE_Y0`(PC 0.56)은 HUD가 준 사각형에서 매번 계산한다(휴대폰 960 × 432 dp: 중심 (0.5, 0.602), 0.65, 0.537 — Contextual HUD Rule 1d). T·F 시점은 시프트 없음 — 자동 전환과 복귀
     보간은 시프트도 함께 보간한다. 원근 원거리 클리핑 `CAM_FAR_CLIP` 2,000 m.
 17. **시점 사용 이벤트(Tutorial).** 사용자 입력(시점 키·버튼·회전으로 F)으로 `Manual(mode)`에 들어갈 때마다 `CameraViewUsed(mode)`를
     낸다. 자동 시점·복귀·S0은 내지 않는다. Tutorial 2단계는 한 시도의 조준 중 서로 다른 mode 수를 센다(Tutorial).
@@ -294,7 +294,7 @@
 
 `target` = 레이저 지점들의 중심, 반지름 `rs` = 지점들 사이 최대 거리 / 2 + 빔 반경 + `SAT_PAD` 6 m, 바라보는 점 = `target`.
 `pos = target + (−dirShot × cos(SAT_PITCH) + up × sin(SAT_PITCH)) × max(SAT_DIST 40, rs / sin(min(aH, aV))) × zoom`, `SAT_PITCH` 40°,
-`aH = atan(tan(hFOV/2) × 0.8)`, `aV = atan(tan(vFOV/2) × 0.56)`(안전 사각형의 반폭·반높이 비율, Rule 16a), `dirShot` = 쏜 탱크 → target
+`aH = atan(tan(hFOV/2) × SAFE_W)`, `aV = atan(tan(vFOV/2) × SAFE_H)`(안전 사각형의 반폭·반높이 비율, Rule 16a — PC 0.8, 0.56), `dirShot` = 쏜 탱크 → target
 수평 단위 벡터(길이 1 m 미만이면 그때 카메라 `Forward`의 수평 성분). 유지: `strikeTick` 재생 + `HOLD_IMPACT`(0.6초).
 
 **Output Range:** 레이저 하나면 거리 40 m, 프리즘 3발처럼 퍼지면 모든 지점이 안전 사각형 안.
@@ -303,7 +303,7 @@
 ### F5 — axis_fit
 
 축 시점 진입 때와 선택 표적이 바뀔 때(Tab, 표적 탈락):
-`zoom = min(3, max(사용자 줌, (spanR + 2 × AXIS_PAD) / (AXIS_HEIGHT × aspect × 0.8), (spanU + 2 × AXIS_PAD) / (AXIS_HEIGHT × 0.56)))`,
+`zoom = min(3, max(사용자 줌, (spanR + 2 × AXIS_PAD) / (AXIS_HEIGHT × aspect × SAFE_W), (spanU + 2 × AXIS_PAD) / (AXIS_HEIGHT × SAFE_H)))`,
 `spanR`·`spanU` = 내 탱크와 선택 표적의 화면 오른쪽·위 축 방향 거리(m), `AXIS_PAD` 20 m. 넓히기만 하고, 넓힌 값은 줌 기억(Rule 5)에 저장하지 않는다.
 
 **Example:** 16:9 Z 시점, 내 탱크–표적 X 거리 200 m, 높이 차 10 m → (240) / (140 × 1.778 × 0.8 = 199.1) = 1.205 → 줌 1.21.
@@ -403,7 +403,7 @@
 | `FOLLOW_YAW_RATE_RM` | 90°/s | 45–180 | feel | 움직임 줄이기의 추적 회전 상한 |
 | spread 기준 / 상한 | 60 m / ×1.5 | 30–120 / 1.2–2 | feel | 여러 발 줌아웃 |
 | `AXIS_PAD` / `SAT_PAD` | 20 m / 6 m | 10–40 / 3–12 | gate | 축 시점·위성 여백 |
-| `SAFE_X0`–`SAFE_X1` / `SAFE_Y0`–`SAFE_Y1` | 0.10–0.90 / 0.30–0.86 | HUD 배치에 따름 | gate | 안전 사각형(Contextual HUD가 데이터로 줌) |
+| `SAFE_X0`–`SAFE_X1` / `SAFE_Y0`–`SAFE_Y1` | 0.10–0.90 / 0.30–0.86 | 고정(HUD 편집 제약이 지킴 — Contextual HUD Rule 1b) | gate | 안전 사각형(Contextual HUD가 데이터로 줌) |
 | `CAM_SUBSTEP` | 240 Hz | 120–480 | gate | 평활 하위 스텝 |
 | 자유 시점 pitch | −11°–86° | — | gate | 회전 제한 |
 | 축 격자 | 10 m(숫자 50 m) | — | feel | 읽기 보조 |
@@ -452,6 +452,7 @@
 - **GIVEN** 축 시점, **WHEN** 착탄 흔들림 요청, **THEN** 직교 카메라는 흔들리지 않는다.
 - **GIVEN** 정산이 크레이터 공개보다 먼저 옴(로컬), **THEN** 카메라 충돌은 아직 공개되지 않은 크레이터를 쓰지 않는다.
 - **GIVEN** 코드 검사, **THEN** 카메라 어셈블리는 `MatchState`를 쓰지 않고 네트워크 메시지를 보내지 않는다.
+- **GIVEN** 휴대폰 960 × 432 dp(노치 없음), HUD 사각형 (0.175, 0.825, 0.333, 0.870), Z 시점, X 거리 200 m, 높이 차 10 m, **THEN** `SAFE_W` 0.65, `SAFE_H` 0.537, 줌 = 240 / (140 × aspect 2.222 × 0.65) = 1.19, 바라보는 점은 정규 좌표 (0.5, 0.602).
 - **GIVEN** Tutorial 2단계 조준 중 X 키 → Y 버튼, **THEN** `CameraViewUsed(X)`, `CameraViewUsed(Y)`; 자동 추적·복귀·S0 전환은 이벤트를 내지 않는다.
 - **GIVEN** 탈락 후 관전, **THEN** T 버튼 비활성, O로 시작, S1 없음. **GIVEN** `Manual(T)`에서 비행 중 내 탱크가 탈락, **THEN** 비행 뒤 O.
 - **GIVEN** 카메라 앞이 +Z를 향함, **THEN** `YawDeg` 90; Y 시점이면 화면 위쪽(+Z) 기준 90.

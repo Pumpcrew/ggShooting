@@ -21,4 +21,4 @@ Fixes 2026-11-30: F2 rewritten (integer powerTenths bisection, TANK_HIT_CENTER_Y
 - Recommended adopted: `name`/`theme` excluded from `arenaContentHash`; validation cache key = content hash + ballistics tuning hash; (−50, 100) practice point pinned as golden.
 
 ## Reduced-scope check round 3 — 2026-11-30 — PASS (systems-designer, lead-programmer; qa-lead passed round 2)
-Status → Approved 2026-11-30. Related changes: practice-mode.md (Rule 5 (e), F1 example, AC), deterministic-simulation-core.md (TestState wind), character-weapon-archetypes.md Rule 3a and ballistics.md tuning constraint → F5, registry arena_* constants. Commit hash: pending.
+Status → Approved 2026-11-30. Related changes: practice-mode.md (Rule 5 (e), F1 example, AC), deterministic-simulation-core.md (TestState wind), character-weapon-archetypes.md Rule 3a and ballistics.md tuning constraint → F5, registry arena_* constants. Commit: 525b8c1.

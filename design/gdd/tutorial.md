@@ -160,7 +160,7 @@ The tutorial_time_target formula is defined as:
 
 ## Visual/Audio Requirements (시각/청각 요구사항)
 
-- 목표 문구는 화면 위 가운데 큰 글씨, 조작 강조는 해당 HUD 요소에 맥동 테두리.
+- 목표 문구는 C 구역(아래 가운데) 위쪽 줄 큰 글씨, 튜토리얼 동안 상시(Contextual HUD Rule 1a — 카메라 안전 사각형 밖), 조작 강조는 해당 HUD 요소에 맥동 테두리.
 - 단계 성공: 짧은 효과음 + 체크 표시(0.6초).
 
 ## UI Requirements (UI 요구사항)

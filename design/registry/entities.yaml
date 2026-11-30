@@ -333,6 +333,41 @@ constants:
     notes: "Stored with arenaId in match setup and replays; mismatch -> UnknownArena (Arena Rule 1a)."
     added: 2026-11-30
     revised: ""
+  - name: hud_area_budget
+    status: active
+    source: design/gdd/contextual-hud.md
+    value: 0.25
+    unit: fraction of device safe-area area
+    referenced_by: [design/gdd/settings-accessibility.md]
+    notes: "Persistent HUD elements per HUD state, reduced elements counted at 0.8^2 (HUD F1)."
+    added: 2026-11-30
+    revised: ""
+  - name: camera_safe_rect
+    status: active
+    source: design/gdd/contextual-hud.md
+    value: "x 0.10-0.90, y 0.30-0.86"
+    unit: safe-area normalized viewport coords
+    referenced_by: [design/gdd/camera.md]
+    notes: "Fixed constant; HUD edit/scale may not draw inside it except TL/TR corner boxes (HUD Rule 1b, Camera Rule 16a)."
+    added: 2026-11-30
+    revised: ""
+  - name: hud_fade_ms
+    status: active
+    source: design/gdd/contextual-hud.md
+    value: 150
+    unit: ms
+    referenced_by: [design/gdd/settings-accessibility.md]
+    notes: "HUD state transition fade; defense and cut-in entry are instant."
+    added: 2026-11-30
+    revised: ""
+  - name: hud_alert_ms
+    status: active
+    source: design/gdd/contextual-hud.md
+    value: 1000
+    unit: ms (setting 1000-3000); queued alerts dropped after 2000 ms except grades
+    referenced_by: [design/gdd/settings-accessibility.md]
+    added: 2026-11-30
+    revised: ""
   - name: range_max_flat_m
     status: active
     source: design/gdd/ballistics.md

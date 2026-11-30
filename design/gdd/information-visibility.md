@@ -254,7 +254,7 @@ The public_turn_order formula is defined as:
 
 **Rule 6 — Enforcement**
 - **GIVEN** a packet capture of an enemy client during a full 4:4 online match, **WHEN** searched for the other team's gauge, delay, power, pre-aim, weapon selection or move budget, **THEN** none appears before the match ends.
-- **GIVEN** an offline match, **WHEN** the HUD renders, **THEN** every value it shows for an enemy comes from the local player's `ViewFor` (enemy gauge/delay shown as "?").
+- **GIVEN** an offline match, **WHEN** the HUD renders, **THEN** every value it shows for an enemy comes from the local player's `ViewFor` (enemy gauge shown as "?"; no delay slot exists for anyone but the local player — Contextual HUD Rule 7, 2026-11-30).
 
 **Rule 7 — CPU fairness**
 - **GIVEN** an enemy CPU and a human whose hidden power and gauge differ between two runs (all public data equal), **WHEN** the CPU decides, **THEN** its command is identical over 100 runs.
