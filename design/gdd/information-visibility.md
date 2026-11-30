@@ -115,7 +115,7 @@ the upcoming turn order is public while the delay values that produce it are not
 9. **Match end.** When the match reaches `Ended`, everything becomes Public for the result
    screen and the replay, including the seed — **except turn delay values, costs and
    hit-discount results, which stay Self even after the match** (Turn Delay Economy Rules
-   11–15: the formula stays internal; revised 2026-11-12).
+   11–15: the formula stays internal; revised 2026-11-12), **and defense input error / calibration, which stay Self** (Defense Timing Judgement Rule 14; Menus Rule 9a, added 2026-11-30). Defense grades are Public.
 10. **One human per device.** A device shows exactly one human participant's view; local
     hot-seat play (two humans on one screen) is not supported because Team data could not be
     kept from the other human.

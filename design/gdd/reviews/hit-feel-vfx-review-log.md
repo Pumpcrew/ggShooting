@@ -16,4 +16,4 @@ Prior verdict resolved: First review
 - Fixes: elimination presentation and HUD ✕ at max(playback tick, settlement receipt); Fall/RingOut use settled dealt; non-judge devices show no number until settlement; RoundHalfAwayFromZero; ring-out shake with distF/effective; practice ring-out shake only; reduce motion removes the fixed parry stop only.
 - R2 FAIL: late-elimination stop length (Rule 2a vs AC) → same moment min(200, F1 + 50), late +50 only; judge-device kill check → min(Σ judged, capEff).
 - Cascades: defense-timing-judgement (Rule 9 note), camera (11a), contextual-hud (3a numbers/HP/✕, Rule 3/14/AC one judgement per flight), audio (F1 variable), destructible-terrain (AC prebuild), settings-accessibility (Rule 1 quality auto, Rule 9 parry), registry (max_time_stretch_s, parry_stop_ms, late_hitstop_max_ms, max_particles).
-Status → Approved 2026-11-30. Commit: pending.
+Status → Approved 2026-11-30. Commit: 789fbfb.

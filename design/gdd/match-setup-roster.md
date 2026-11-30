@@ -32,7 +32,7 @@ and fills empty ones with CPUs at a matching tier.
 
 1. **Match configuration.** A setup request contains: `mode` (Local | Online), `guideMode`
    (Assist | Competitive | Off — Aiming Rule 11; Local = Assist, matchmaking = Competitive,
-   friendly room = host's choice, practice = player's choice — Menus Rule 15; added 2026-11-12), `teamSize`
+   friendly room = host's choice, practice = player's choice — Menus Rule 12; added 2026-11-12), `teamSize`
    s ∈ {1, 2, 3, 4}, `arenaId`, `arenaContentHash` (uint64, Arena Rule 1a — a mismatch with the loaded arena is rejected as `UnknownArena`), `matchSeed` (uint64), and for each team an ordered list of s
    **slots**. Each slot has `controller` (Local | Cpu | Remote | Target — `Target` only in practice matches, Rule 14; in an Online configuration, built by the server, every human slot is `Remote`; `MatchState` stores the kind device-neutrally as `Human`, `Cpu` or `Target` — core Rule 3), `displayName` (player profile name or CPU name tag; roster data, not `MatchState`), `characterId`, `position` (x, z — `Target` slots only, Rule 14), `loadout` (0–5
    item ids — Items Rule 8, added 2026-11-12; empty in no-item modes), and for CPUs a
@@ -233,7 +233,7 @@ The spawn_candidate formula is defined as:
 - **If every candidate for a participant is rejected** (crowded zone, large footprint): it takes the first free fallback slot from `fallback[slotIndex]` on (Rule 8). Arena data must provide 4 fallback slots per team, ≥ 20 m apart and outside every possible field footprint; Arena validation rejects arena data that does not.
 - **If N = 6** (standard frames): maxHp = 833 and each team totals 2,499 HP, not 2,500. Both teams lose the same remainder, so no team is advantaged.
 - **If a slot's `characterId` exists but is disabled** (e.g., removed for balance): setup is rejected (Rule 2); the lobby/matchmaking must not offer it.
-- **If an Online match has no Remote or Local players left after CPU fill** (everyone else left before start): Matchmaking cancels the match; this system never builds a CPU-only Online match. Local CPU-only matches are allowed (testing, spectating); with no human there is no `Surrender`, so the lobby's stop action ends the match outside the core (Menus & Local Match Lobby).
+- **If an Online match has no Remote or Local players left after CPU fill** (everyone else left before start): Matchmaking cancels the match; this system never builds a CPU-only Online match. Local CPU-only matches are allowed for the test harness only — the MVP lobby always has a human slot (Menus Rule 5, user decision 2026-11-30); with no human there is no `Surrender`, so the harness ends the match outside the core.
 - **If an Online configuration contains a `Local` slot**: rejected `ControllerNotAllowed` — the server sees every human as `Remote`; "Local" is the device's own participant, derived per recipient.
 - **If two teams' spawn zones overlap in arena data**: arena validation rejects the arena; this system assumes disjoint zones.
 - **If the same seed and configuration are submitted twice**: both produce byte-identical initial `MatchState` and the same setup hash (core Rule 12).
