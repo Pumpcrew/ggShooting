@@ -150,6 +150,8 @@ The map_resolution formula is defined as:
 - Arena & Level Rules 16–17: 온라인은 맵 밴 후 방장 선택(매칭은 밴 후 Random), Random은 직전 맵 포함.
 - Systems Index: 새 시스템 #33 Ban/Pick Phase(Alpha).
 
+**튜토리얼 로컬 스크립트 모드 (Alpha, Tutorial 강좌 F — 2026-12-01 요구):** 서버 없이 기기에서 같은 규칙(20초, 밴 1·픽 1, 맵 밴, 방장 선택, Ready 취소 불가, 자동 Ready)을 돌리고 가상 참가자 3명을 스크립트가 움직이는 연습 모드. 세부는 이 GDD 개정 때.
+
 ## Visual/Audio Requirements (시각/청각 요구사항)
 
 - 밴: 초상화에 붉은 X와 금속 잠금 효과음. 픽: 팀색 테두리. Ready: 초상화 고정 연출(되돌릴 수 없다는 느낌의 무거운 소리).

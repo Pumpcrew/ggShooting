@@ -262,7 +262,7 @@ The cpu_grade formula is defined as:
 | `MIN_CUE_LEAD_MS` | 700 | 500–900 | 짧은 비행의 최소 안내 |
 | `EARLY_LOCK_MS` | 400 | 250–600 | 성급한 입력의 벌칙 구간 |
 | `DEF_GRACE_MS` | 2,000 | 1,000–3,000 | 온라인 결과 지연 여유 |
-| `TRACK_DISPLAY_SCALE` | 1.0 | 1.0–2.0 | 트랙 표시만 늘림: 트랙을 `CUE_LEAD_MS × scale` 전에 보이고 표식 속도를 ÷ scale로 늦춘다; PERFECT·GREAT 구간 폭은 실제 ms 그대로, 판정 창(`judgeOpenAt` 포함)은 불변(튜토리얼 4단계 1.5) |
+| `TRACK_DISPLAY_SCALE` | 1.0 | 1.0–2.0 | 트랙 표시만 늘림: 트랙을 `CUE_LEAD_MS × scale` 전에 보이고 표식 속도를 ÷ scale로 늦춘다; PERFECT·GREAT 구간 폭은 실제 ms 그대로, 판정 창(`judgeOpenAt` 포함)은 불변. **비행마다 정하는 표시 매개변수**(기본 1.0) — 튜토리얼 4단계 스크립트가 판정이 열린 처음 3번의 비행에 1.5(Tutorial Rule 9a); Camera 6b·HUD는 그 비행의 값을 읽는다 |
 
 **조정 제약:** 위성 레이저의 표식→레이저 간격(`SAT_BEAM_DELAY_TICKS` 하한 45 tick = 750 ms, Character & Weapon Archetypes)은 `EARLY_LOCK_MS` 상한(600 ms)보다 커야 한다 — 그래야 표식탄에 반응한 입력이 항상 무시 구간에 든다.
 

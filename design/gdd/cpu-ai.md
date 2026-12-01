@@ -227,6 +227,7 @@ CPU의 착탄 오차 척도는 Character & Weapon Archetypes의 무기 예산 �
 14b. **솔버 모드 (연습 사수·튜토리얼).** Practice Mode Rule 15의 표적 사격과 14a가 쓴다: 바람·필드 지식 1, 착탄 오차 0, 보정 없음, 이동 없음, 아이템 없음,
      주무기만, 본 탐색 격자(1,058회), 동률 처리 Rule 13, 스트림 미사용. **명중** = 전 탄 모드 `TrialOutcome`으로 계산한 대상 탱크 피해 > 0(Rule 13). 명중 후보가 없으면
      `CannotShoot`을 돌려준다(Practice Mode가 "사격 불가"를 표시). 계산은 앞 비행 재생 동안 프레임당 8 ms로 나눠 한다(Camera Rule 11c).
+     **매개변수 (Tutorial 힌트 3, 2026-12-01):** 사수 index(기본 = 표적 사수, 튜토리얼 힌트는 0), 무기 슬롯(기본 주무기, 강좌 E는 원형 슬롯), 성공 판정(기본 피해 > 0; 튜토리얼은 단계 성공 조건 — 단계 1 수평 3.0 m 이내 또는 피해 > 0, 강좌 A `Fall` 피해). 해가 없으면 `CannotShoot`; 튜토리얼은 14a의 `conditionMet = false` 결과를 표시하지 않는다.
 15. **지식 제한.** 시험 사격 상태의 바람 세기를 `windKnowledge`로 줄이고(코어 trial context의 `windScaleBp = rhu(windKnowledge × 10,000)`), 필드 슬롯마다
      스트림 순서 (4)에서 `fieldKnowledgeBp` 확률로 포함 여부를 정해 비활성 슬롯 마스크로 넘긴다(코어 Rule 13 확장). 그래서 낮은 티어는 바람·필드를 "덜 읽는"
      사람처럼 빗나간다 — 바람이 셀수록 더 틀린다.

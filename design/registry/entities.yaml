@@ -259,7 +259,7 @@ formulas:
       - participant_count
     output_range: [14, 25]
     expression: "ceil((50 + 10 * (participant_count - 2)) / participant_count)"
-    notes: "Rounds completed before the team-HP-ratio decision; a round ends when every alive participant has acted (core Rule 8). Replaces turn_limit (50 + 10*(N-2) turns) — user decision 2026-11-13, stops stalling by repeated skips. Local roundLimitOverride 5..100 (Tutorial step 6 = 10). Practice stores 0."
+    notes: "Rounds completed before the team-HP-ratio decision; a round ends when every alive participant has acted (core Rule 8). Replaces turn_limit (50 + 10*(N-2) turns) — user decision 2026-11-13, stops stalling by repeated skips. Local roundLimitOverride 5..100 (Tutorial step 6 = 6, revised 2026-12-01). Practice stores 0."
     added: 2026-11-16
     revised: ""
   - name: turn_delay
@@ -419,6 +419,22 @@ constants:
     referenced_by: [design/gdd/damage-health-elimination.md]
     notes: "Round condition: roundLimit > 0 and L - n + 1 <= 3 (latches). Off in practice; tutorial HP condition only (Audio Rule 11a, F2)."
     added: 2026-11-30
+    revised: ""
+  - name: tutorial_gold_core
+    status: active
+    source: design/gdd/tutorial.md
+    value: 300
+    unit: gold, once per account (core 6 steps)
+    referenced_by: [design/gdd/items.md]
+    added: 2026-12-01
+    revised: ""
+  - name: tutorial_gold_lesson
+    status: active
+    source: design/gdd/tutorial.md
+    value: 50
+    unit: gold per optional lesson (A-F), once per account
+    referenced_by: [design/gdd/items.md]
+    added: 2026-12-01
     revised: ""
   - name: range_max_flat_m
     status: active

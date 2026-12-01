@@ -15,4 +15,4 @@ Prior verdict resolved: First review
 - R1 FAIL: Rule 7 judge-device impact loudness raw vs Rule 5 judged; AC track-open silence impossible when the track opens at playbackAnchor; preRoll flights give a fixed 700 ms warning (count-in); explosion budget needed future knowledge.
 - Fixes: impact uses feelPct at that moment (raw before / judged after confirmation); no separate track-open sound, preRollMs > 0 flights get no warning; online explosion budget (window max rule, cut smallest voice); elimination sound at Hit Feel Rule 13 time; firing per spawn tick; allied charge −6 dB; F2 example with real max HP; music/UI ignoreListenerPause; memory measurement; loop spec; engine checks → implementation ADR.
 - Cascades: game-concept Audio Needs, settings-accessibility Rule 1 sound tab, registry max_voices / crisis_hp_gap.
-Status → Approved 2026-11-30. Commit: pending.
+Status → Approved 2026-11-30. Commit: 3979df8.

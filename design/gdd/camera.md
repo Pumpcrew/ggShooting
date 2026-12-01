@@ -87,7 +87,7 @@
    위성 단계로의 구도 전환은 없고, 기준점이 표식탄에서 레이저 지점으로 **이어진다**(방어 시점의 `incoming`, 탄 추적이면 레이저
    지점에 머묾 — Rule 6b).
 6b. **판정 창 보호.** 보호 구간 = [`protectFrom`, `judgeCloseAt`], `protectFrom = max(playbackAnchor, impactAt − CUE_LEAD_MS ×
-   TRACK_DISPLAY_SCALE)`(트랙이 보이기 시작하는 때 — Defense Timing Judgement Rules 2a, 11a, Tuning Knobs). S1의 자동 자세는 재생
+   TRACK_DISPLAY_SCALE)`(트랙이 보이기 시작하는 때 — Defense Timing Judgement Rules 2a, 11a, Tuning Knobs; `TRACK_DISPLAY_SCALE`은 그 비행의 표시 배율, 기본 1.0 — Tutorial Rule 9a). S1의 자동 자세는 재생
    tick 0 전에 잡는다: 컷인이 있으면 컷인 동안(오버레이 밑에서), `Open.PreRoll`이면 멈춘 tick 0 화면에서 이미 그 자세다. 둘 다 없으면
    `playbackAnchor`부터 `CAM_BLEND`(움직임 줄이기면 `CAM_FADE_MS`) 동안 보간하되, `protectFrom`이 그 끝보다 이르면(기준 착탄까지
    `CUE_LEAD_MS × TRACK_DISPLAY_SCALE + CAM_BLEND` 미만 — 기본 1.5초) 보간 없이 바로 그 자세로 바꾼다. **보호 구간 안에서는 자동

@@ -63,7 +63,7 @@
 **실행 (코어 Rule 15의 스위치 세부)**
 
 7. **(a) 항상 내 차례.** 내 탱크가 언제나 행동자다. 딜레이 비용·명중 할인·다음 행동자 선택·정규화는 건너뛰고
-   `delay = 0`을 유지한다. 턴 타이머가 없어 `Timeout`은 발행되지 않고, 제출되면 거부한다. 턴 tick 상한은 `PRACTICE_TURN_TICK_MAX`(36,000 = 10분)이고, 그보다 큰 tick의 명령은 일반 매치처럼 거부한다(코어 Rule 4a). 남은 tick이 60 이하가 되면 연습 컨트롤러가 권위로서 `PracticeSet(TurnRestart)`를 낸다: 턴 tick이 0으로 돌아가고, 위치와 현재 이동 입력은 이어지며(이동 중이면 tick 0부터 같은 방향으로 계속), 이동한 거리는 0이 된다(연습에는 딜레이가 없으므로 불이익 없음). 워터마크도 0이 되며(코어 Rule 4a 계약 표), 아이템 사용 여부와 "이번 턴 행동 명령 받음" 여부는 그대로 유지된다. 턴 종료 단계(바람·필드)는 실행하지 않는다(2026-11-16 설계 리뷰 — 이전의 "잘라서 받기"는 10분 뒤 탱크를 영구히 멈추게 했다).
+   `delay = 0`을 유지한다. 턴 타이머가 없어 `Timeout`은 발행되지 않고, 제출되면 거부한다. 턴 tick 상한은 `PRACTICE_TURN_TICK_MAX`(36,000 = 10분)이고, 그보다 큰 tick의 명령은 일반 매치처럼 거부한다(코어 Rule 4a). 남은 tick이 60 이하가 되면 연습 컨트롤러가 권위로서 `PracticeSet(TurnRestart)`를 낸다(튜토리얼 4단계 스크립트도 Rule 15a로 낸다): 턴 tick이 0으로 돌아가고, 위치와 현재 이동 입력은 이어지며(이동 중이면 tick 0부터 같은 방향으로 계속), 이동한 거리는 0이 된다(연습에는 딜레이가 없으므로 불이익 없음). 워터마크도 0이 되며(코어 Rule 4a 계약 표), 아이템 사용 여부와 "이번 턴 행동 명령 받음" 여부는 그대로 유지된다. 턴 종료 단계(바람·필드)는 실행하지 않는다(2026-11-16 설계 리뷰 — 이전의 "잘라서 받기"는 10분 뒤 탱크를 영구히 멈추게 했다).
 8. **(b) 종료.** 승리·라운드 검사를 건너뛴다. 매치는 나가기(`Surrender`, 사유 `PracticeExit`) 또는 튜토리얼 스크립트의 `ScriptEnd`(사유 `ScriptEnd`, 사용자 결정 2026-11-16)로 끝나며, 어느 쪽이든 outcome이 없고 아무 기록도 남지 않는다(Damage, Health & Elimination Rule 13).
 9. **(c) 체력이 줄지 않음.** 피해 단계에서 내 탱크와 표적에 대한 피격은 평소대로 계산되어 **피해 이벤트(숫자)와 게이지**는
    그대로 나오지만 `hp`는 깎지 않는다. 따라서 아무도 탈락하지 않고, Damage Rule 8a의 "HP 0 이후 버림"도 일어나지 않아 한
@@ -122,6 +122,8 @@
     - **턴을 쓰지 않음:** 이 비행의 Finalize는 피해 단계(Rule 9–10 적용 — 크레이터는 실제로 생김)와 게이지(내 방어 판정
       보너스, Special Gauge)만 실행하고, 딜레이·승리·라운드·턴 카운터·바람·필드 수명·다음 행동자·턴 시작 단계는 건너뛴다.
       바람과 필드는 조준하던 그대로다(Pillar 4). 해시를 만들지 않으며 턴 경계가 아니다(코어 Rule 12).
+15a. **튜토리얼 반복 사격 (Tutorial 단계 4, 2026-12-01).** 튜토리얼 4단계 스크립트는 이번 턴에 행동 명령을 받지 않은 채로 표적 사격을 되풀이한다: 직전 표적 비행의 `FlightPresentationEnded` 1.5초 뒤(입력 잠금이 풀린 뒤) `PracticeSet(TurnRestart)`(Rule 7 — 턴 tick·워터마크 0, "행동 명령 받음" 없음 유지)를 내고, 이어서 같은 tick 0에 `PracticeSet(표적 사격)`을 낸다(Rule 15의 받는 시점 조건을 그대로 만족). 표적 사격이 "사격 불가"로 끝나 비행이 없으면 그 표시 1.5초 뒤 같은 방식으로 다시 낸다. 이 단계에서는 입력 계층이 행동 입력을 막는다(Tutorial Rule 5).
+- **GIVEN** 튜토리얼 4단계, 행동 없음, **WHEN** 표적 비행 연출 종료 + 1.5초, **THEN** `TurnRestart` 뒤 tick 0 표적 사격이 받아들여진다(`TickBackwards` 없음).
 
 ### States and Transitions (상태와 전이)
 
@@ -132,7 +134,7 @@
 | `AwaitingCommand(local)` | 행동자는 항상 index 0. `PracticeSet`을 받음. `PracticeSet(표적 사격)` → `Resolving` |
 | `Resolving` → `AwaitingDefense` | 표적 사격이 내 탱크를 맞힐 때만 열림. 표적에는 방어 단계가 없다(피해 감소 없이 계산) |
 | `Finalizing` | 내 사격: 스위치 (a)(b) 적용. 표적 사격: Rule 15의 축소 Finalize |
-| `Ended` | `Surrender`(사유 `PracticeExit`) 또는 튜토리얼 1–4단계 스크립트의 `ScriptEnd`(사유 `ScriptEnd`) |
+| `Ended` | `Surrender`(사유 `PracticeExit`) 또는 튜토리얼 1–4단계·강좌 A–E 스크립트의 `ScriptEnd`(사유 `ScriptEnd`) |
 
 ### Interactions with Other Systems (다른 시스템과의 상호작용)
 
@@ -229,7 +231,7 @@ Tank Movement, Items, CPU AI(솔버).
 - **GIVEN** 이번 턴에 `MoveInput`을 이미 받음, **WHEN** `PracticeSet(표적 사격)`, **THEN** `WrongPhase`로 거부.
 - **GIVEN** 아이템 "실드" 1개, **WHEN** 3턴 연속 사용, **THEN** 3번 모두 받아들여지고 loadout 개수는 1 그대로다.
 - **GIVEN** 연습 매치, **WHEN** `Surrender`, **THEN** `Ended`, 사유 `PracticeExit`, 승패 기록 없음; **WHEN** `Timeout` 제출, **THEN** `ModeNotAllowed`로 거부.
-- **GIVEN** 튜토리얼 1–4단계의 연습 매치, **WHEN** 스크립트가 `ScriptEnd`, **THEN** `Ended`, 사유 `ScriptEnd`, outcome·기록 없음.
+- **GIVEN** 튜토리얼 1–4단계·강좌 A–E의 연습 매치, **WHEN** 스크립트가 `ScriptEnd`, **THEN** `Ended`, 사유 `ScriptEnd`, outcome·기록 없음.
 - **GIVEN** 연습 매치, 아무 명령 없이 턴 tick이 35,940에 닿음, **WHEN** 진행, **THEN** 연습 컨트롤러가 `TurnRestart`를 내고 턴 tick과 워터마크는 0, 위치는 그대로, 바람·필드 카운트다운도 그대로이며, 이어지는 `MoveInput(t = 10)`은 받아들여진다; **GIVEN** turnTick 36,001인 명령, **THEN** `TickAboveMax`로 거부.
 - **GIVEN** 표적 사격이 내 탱크를 맞힘, **WHEN** 해결, **THEN** 공격자는 쏜 표적이고 내 탱크에 방어 단계가 열린다.
 - **GIVEN** n = 2 기본 배치(표적 (20, −10), (20, 10)), 내 탱크가 원점, **WHEN** 방어 연습을 켬, **THEN** 사수는 index 1.

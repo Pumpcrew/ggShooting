@@ -112,7 +112,7 @@ MVP 가설("3D 조준·방어 판정·턴 딜레이가 들어간 팀 턴제 포�
 **일시정지·나가기·결과**
 
 8. **일시정지(로컬만 실제 정지).**
-   - **원인 `PauseReason`:** 상태형 {Menu(Esc·P·일시정지 버튼), Hidden(탭 숨김 `visibilitychange`), Blur(창 포커스 잃음), Portrait(터치 기기에서 `screen.orientation`이 세로, 없으면 화면 높이 > 폭 — PC 창은 해당 없음)},
+   - **원인 `PauseReason`:** 상태형 {Menu(Esc·M·일시정지 버튼 — P는 턴 넘기기, Input Rule 4), Hidden(탭 숨김 `visibilitychange`), Blur(창 포커스 잃음), Portrait(터치 기기에서 `screen.orientation`이 세로, 없으면 화면 높이 > 폭 — PC 창은 해당 없음)},
      일회형 {FullscreenExit(전체 화면이 풀림 — 일시정지 메뉴를 연 순간 풀린다, 창 모드로 계속할 수 있음)}. 상태형이 하나라도 남아 있거나 일회형이 걸리면 정지.
    - **멈추는 것:** 로컬 턴 시계(코어 Rule 4a), 판정 시계 `pausedMs`(Defense Rule 11b), 비행 재생·연출 시계(Hit Feel F4), 매 프레임 나눠 도는 CPU 계산, 소리(Audio). 코어 `MatchState`는 바뀌지 않는다(정지는 표시 계층).
      충전 중이었으면 충전은 취소(Input Rule 13).
@@ -120,10 +120,13 @@ MVP 가설("3D 조준·방어 판정·턴 딜레이가 들어간 팀 턴제 포�
    - **메뉴:** 계속 / 설정 / 항복 / 메인 메뉴로 나가기. 항복·나가기는 확인 한 번. **항복** = 코어 `Surrender`(나, 탈락해 관전 중이어도 사람이면 가능 — 코어 Rule 4) → 결과 화면(사유 `Surrender` — Damage Rule 13).
      **나가기(사용자 결정 2026-11-30)** = 같은 `Surrender`를 보내 결과를 기록한 뒤 결과 화면 없이 메인 메뉴로.
    - **사격장:** 메뉴는 계속 / 설정 / 나가기. 나가기 = `Surrender` → `PracticeExit`(Practice Mode Rule 8, 기록 없음) → 사격장 설정 화면.
+   - **튜토리얼 안에서는** 이 메뉴 대신 Tutorial Rule 3의 전용 메뉴(계속 / 설정 / 이 단계 건너뛰기 / 튜토리얼 나가기 — 기록 없이 끝냄, 2026-12-01).
+   - **원인 `TutorialPanel` (튜토리얼 안내 패널, 2026-12-01):** 위 원인들과 따로, 로컬 턴 시계만 멈춘다(판정·비행 재생·소리·CPU 계산은 그대로, 충전 취소 없음). 일시정지 메뉴를 열지 않고 패널을 접으면 저절로 재개한다(Tutorial Rule 4a).
    - 온라인(Alpha)에서는 정지가 없고 같은 버튼이 설정 창만 연다(Network Turn Sync).
 9. **결과 화면 (첫 페이지는 짧게).**
    - 승/패/무승부, 사유(전멸 · 라운드 제한 · 항복), 라운드 제한이면 양 팀 체력 비율 %(Damage UI 요구사항).
    - 내 핵심 3개: 적에게 준 피해, 받은 피해, 내 판정(PERFECT/GREAT/MISS 수). 큰 버튼 **다시 하기**(기본 포커스) · 로비로 · 메인 메뉴 · **상세 통계**(Rule 9a).
+   - 튜토리얼 단계 6(`tutorialScript`)의 결과 화면: 다시 하기 = 단계 6 다시 · "로비로" 대신 **튜토리얼 메뉴로**(Tutorial Rule 5, 2026-12-01).
 9a. **상세 통계 (MVP).**
     - **참가자 표:** 적에게 준 피해, 아군·자신에게 준 피해, 받은 피해, 회복(Damage Rule 13 — 정의는 그쪽 하나), 그리고 이 GDD의 파생 값(F3): 사격 수, 명중률, 평균 피해, 최대 한 방, 연속 턴 횟수,
       판정 등급 수. **공개 범위(매치 종료 — Information Visibility Rule 9):** 위 값은 모든 참가자 Public. **본인 행에만:** 내 딜레이 합계(Turn Delay Rule 11), 평균 판정 오차 ms(Defense Rule 14 —
@@ -151,7 +154,7 @@ MVP 가설("3D 조준·방어 판정·턴 딜레이가 들어간 팀 턴제 포�
 
 15. **전체 화면·가로 고정.** 타이틀 첫 입력(Rule 3a)에서 요청한다. 브라우저가 지원하지 않거나 거부하면(예: iPhone Safari는 Fullscreen API·화면 방향 고정이 없음) Rule 16 회전 안내만으로 대신하고,
     iOS에서는 메인 메뉴에 "홈 화면에 추가하면 전체 화면" 안내를 한 번 띄운다. 메인 메뉴에 전체 화면 버튼(지원할 때만). PC 웹 전체 화면에서 Esc는 브라우저가 먼저 써서 전체 화면을 풀므로
-    `fullscreenchange`로 `FullscreenExit` 정지를 건다(Rule 8); 일시정지는 P 키로도 연다.
+    `fullscreenchange`로 `FullscreenExit` 정지를 건다(Rule 8); 일시정지는 M 키로도 연다.
 16. **가로 회전 안내.** 세로면 화면 전체에 "가로로 돌려 주세요"(HUD Edge Case와 같음) overlay, 매치·사격장은 `Portrait` 정지.
 17. **탭 전환.** `visibilitychange` 숨김 → `Hidden`, 창 `blur` → `Blur` 정지(Input Rule 13). 로딩 중이면 로딩은 계속하고, 로딩이 끝나 매치가 시작될 때 정지 상태로 연다.
 
