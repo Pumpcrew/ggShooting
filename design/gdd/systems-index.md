@@ -46,7 +46,7 @@ VECTOR DUEL은 1:1~4:4 팀 턴제 3D 포격전이다. 기계적 범위는 세 �
 | 19 | Menus & Local Match Lobby (inferred) | UI | MVP | Approved | design/gdd/menus-local-lobby.md | Match Setup & Roster, Character & Weapon Archetypes |
 | 20 | Audio | Audio | Vertical Slice | Approved | design/gdd/audio.md | Hit Feel & VFX, Defense Timing Judgement |
 | 21 | Tutorial | Meta | Vertical Slice | Approved | design/gdd/tutorial.md | Aiming, Camera, Defense Timing Judgement, Turn Delay Economy |
-| 22 | Settings & Accessibility (inferred) | Meta | Vertical Slice | In Review | design/gdd/settings-accessibility.md | Input, Contextual HUD |
+| 22 | Settings & Accessibility (inferred) | Meta | Vertical Slice | Approved | design/gdd/settings-accessibility.md | Input, Contextual HUD |
 | 23 | Account & Authentication | Persistence | Alpha | Not Started | — | — |
 | 24 | Network Turn Sync (inferred) | Online | Alpha | Not Started | — | Deterministic Simulation Core, Turn Delay Economy, Defense Timing Judgement, Information Visibility |
 | 25 | Rank Tiers | Progression | Alpha | Not Started | — | Account & Authentication |

@@ -75,11 +75,11 @@ X/Y/Z 축과 전체 시점을 오가며 확인한다. 파워는 포트리스처�
    초기화된다. 턴 비용은 생기지 않는다. 창이 포커스를 잃어도 충전은 취소된다(Input Rule 13). 연습
    매치의 `TurnRestart`(Practice Mode Rule 7)도 진행 중인 충전을 취소한다.
 8. **마감 자동 발사 (사용자 결정 2026-11-23).** 충전 중 턴 시계가 `TURN_TICK_MAX − AUTO_FIRE_MARGIN`
-   (1,800 − 30 = **1,770**, 0.5초 전) 이상이 된 첫 프레임에 클라이언트가 그 순간 파워로 `Fire`를 보낸다(시간초과가
-   아니라 발사로 친다). `turnTick`은 그 프레임의 턴 tick(`max(1,770, 현재 tick)`, ≤ 1,800 — 프레임당 최대 4 tick이 오르므로
-   1,770–1,773일 수 있다)이고 `heldMs`는 그 프레임 시각 − 누름 이벤트 시각이다. 1,770 tick 이후에 충전을 시작하면
+   (1,800 − 30 = **1,770**, 0.5초 전; `TURN_TICK_MAX`는 매치의 `turnTickMax` — 턴 시간 넉넉히면 2,700 − 30 = **2,670**, Settings Rule 11a) 이상이 된 첫 프레임에 클라이언트가 그 순간 파워로 `Fire`를 보낸다(시간초과가
+   아니라 발사로 친다). `turnTick`은 그 프레임의 턴 tick(`max(autoFireTick, 현재 tick)`, ≤ `TURN_TICK_MAX` — 프레임당 최대 4 tick이 오르므로
+   기본 1,770–1,773, 넉넉히 2,670–2,673일 수 있다)이고 `heldMs`는 그 프레임 시각 − 누름 이벤트 시각이다. `autoFireTick` 이후에 충전을 시작하면
    그 즉시 그 tick으로 5.0 발사된다.
-   HUD는 충전 중 1,710 tick부터 자동 발사 경고를 띄운다. 로컬 권위는 같은 프레임 큐의 `Fire`를
+   HUD는 충전 중 1,710 tick(`TURN_TICK_MAX` − 90 — 턴 시간 넉넉히면 2,610; `TURN_TICK_MAX`는 매치의 `turnTickMax`, 코어 Rule 4a)부터 자동 발사 경고를 띄운다. 로컬 권위는 같은 프레임 큐의 `Fire`를
    `Timeout`보다 먼저 처리한다. 온라인 지연 유예(마감 전 tick이 찍힌 `Fire`를 얼마나 기다리는지)는
    Network Turn Sync가 정한다. 충전하지 않은 채 마감이면 Turn Delay의 시간초과(`Timeout`, 코어 Rule 4a).
    연습 매치에는 `Timeout`이 없으므로(코어 Rule 15) 자동 발사도 없다.
@@ -161,7 +161,7 @@ X/Y/Z 축과 전체 시점을 오가며 확인한다. 파워는 포트리스처�
     시뮬레이션이 쓰는 발사 값은 언제나 `Fire` 명령의 값이다.
 17. **`Fire` 명령 형식** (코어 Rule 4 그대로): `Fire{participant, turnTick, weaponSlot (Main/Sub/Special),
     angleTenths (0–890), azimuthTenths (0–3599), powerTenths (50–1000), itemSlot?}`. `turnTick`은 발사 키를 뗀
-    순간(토글 충전은 두 번째 누름, 자동 발사는 1,770)의 턴 tick이다. `itemSlot`은 Rule 3a로 고른 공격형·텔레포트
+    순간(토글 충전은 두 번째 누름, 자동 발사는 `autoFireTick`, 기본 1,770)의 턴 tick이다. `itemSlot`은 Rule 3a로 고른 공격형·텔레포트
     아이템이다. 검증과 거부 코드는 코어 Rule 5를 따른다(`NotActor`, `TickBackwards`, `TickAboveMax`,
     `ValueOutOfRange`, `WeaponUnavailable`, `ItemUnavailable`, `WrongPhase`). 거부되면 `Aiming`으로 돌아가
     파워를 초기화하고 사유를 표시한다 — 단 턴이 이미 넘어갔으면(온라인에서 `Timeout` 뒤에 도착해 `WrongPhase`) 턴 전환을
@@ -221,12 +221,12 @@ The power_charge formula is defined as:
 
 The auto_fire formula is defined as:
 
-`autoFireTick = TURN_TICK_MAX − AUTO_FIRE_MARGIN` = 1,800 − 30 = 1,770; 자동 발사의 `heldMs`는 그 tick의 로컬 시각과 누름 시각의 차이.
+`autoFireTick = TURN_TICK_MAX − AUTO_FIRE_MARGIN` = 1,800 − 30 = 1,770(턴 시간 넉넉히: 2,700 − 30 = 2,670); 자동 발사의 `heldMs`는 그 tick의 로컬 시각과 누름 시각의 차이.
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| TURN_TICK_MAX | int32 | 1,800 | core | 턴 tick 상한(30초) |
+| TURN_TICK_MAX | int32 | 1,800 / 2,700 | core | 턴 tick 상한(30초, 턴 시간 넉넉히 45초 — 매치의 `turnTickMax`) |
 | AUTO_FIRE_MARGIN | int32 | 30 (15–60) | data file | 마감 전 여유(0.5초) |
 
 **Output Range:** 충전 중 마감 전 0.5초에 발사.
@@ -247,8 +247,8 @@ The guide_length formula is defined as:
 ## Edge Cases (예외 상황)
 
 - **충전 시작 직후 떼기**: 파워 5.0으로 발사(거의 제자리).
-- **100 도달 후 계속 누름**: 100에서 머문다. 1,770 tick이 되면 100으로 자동 발사.
-- **1,770 tick 이후 충전 시작**: 즉시 5.0으로 발사(Rule 8).
+- **100 도달 후 계속 누름**: 100에서 머문다. `autoFireTick`(기본 1,770)이 되면 100으로 자동 발사.
+- **`autoFireTick`(기본 1,770) 이후 충전 시작**: 즉시 5.0으로 발사(Rule 8).
 - **충전 중 방어 판정 창**: 일반 매치의 내 턴에는 나를 향한 탄이 없으므로 발생하지 않는다. 연습의 표적 사격(Practice Mode Rule 15)이 내 턴에 예정·진행 중이면 충전을 시작할 수 없고 Space는 방어로만 쓰인다; 끝나면 `Aiming`.
 - **연결이 충전 중 끊김**: 서버는 `Fire`를 받지 못했으므로 시간초과 처리(Turn Delay).
 - **방위가 359.9°에서 +0.1**: 0.0°로 넘어간다.
@@ -293,7 +293,7 @@ The guide_length formula is defined as:
 ## Visual/Audio Requirements (시각/청각 요구사항)
 
 - 충전음: 파워에 따라 음높이가 오르는 소리, 100 도달 시 다른 음.
-- 자동 발사 경고: 1,710 tick부터 게이지 테두리가 깜박이고 짧은 경고음.
+- 자동 발사 경고: `TURN_TICK_MAX` − 90 tick(기본 1,710)부터 게이지 테두리가 깜박이고 짧은 경고음.
 - 가이드 선: 고채도 발광(컨셉 Visual Anchor 1). 안내형의 바람 영향 구간은 색을 달리한다.
 
 ## UI Requirements (UI 요구사항)
@@ -340,6 +340,7 @@ The guide_length formula is defined as:
 - **GIVEN** 24 fps(프레임당 2–3 tick)로 턴 시계가 1,769에서 1,771로 넘어감, **THEN** 자동 발사 `Fire`는 `turnTick` 1,771로 찍혀 수락된다(`TickBackwards` 아님). **GIVEN** tick 1,785에 충전 시작, **THEN** 즉시 `Fire(turnTick 1,785, powerTenths 50)`가 수락된다.
 - **GIVEN** 연습 매치, 내 턴에 표적 사격이 예정됨, **WHEN** Space, **THEN** 충전이 시작되지 않고 방어 입력으로 처리된다.
 - **GIVEN** 충전하지 않은 채 tick 1,800, **THEN** `Timeout`이 적용된다(비용 50, 이동 0일 때).
+- **GIVEN** `turnTimePct` 150 매치, 충전 중, **THEN** 경고는 tick 2,610, 자동 발사 `Fire`는 tick 2,670–2,673, 충전하지 않으면 `Timeout`은 2,700.
 - **GIVEN** 이동 키를 누른 채 Space, **THEN** 충전되지 않는다; **GIVEN** 충전 중 이동 키, **THEN** 탱크 위치가 그대로다.
 - **GIVEN** 이동 키를 뗀 프레임에 Space, **THEN** `MoveInput(Stop, t)`이 `Fire`보다 먼저 전송된다.
 - **GIVEN** 연습 매치에서 충전 중 `TurnRestart`, **THEN** 충전이 취소되고 이전 tick의 `Fire`는 전송되지 않는다.

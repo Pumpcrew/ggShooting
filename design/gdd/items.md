@@ -220,7 +220,7 @@ The teleport_landing formula is defined as:
 
 ## Visual/Audio Requirements (시각/청각 요구사항)
 
-- 사용 시 아이템 아이콘이 탱크 위에 크게 뜨고 종류별 색(공격 빨강, 방어 파랑, 이동 초록) + 효과음.
+- 사용 시 아이템 아이콘이 탱크 위에 크게 뜨고 종류별 색(공격 빨강, 방어 파랑, 이동 초록) + **아이콘 모양**(색약 대응 — Settings Rules 6–7) + 효과음.
 - 실드: 반투명 막, 앵커: 바닥 고정 고리, 텔레포트: 사라짐·나타남 섬광.
 
 ## UI Requirements (UI 요구사항)

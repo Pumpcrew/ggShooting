@@ -863,6 +863,14 @@ constants:
     unit: Hz
     added: 2026-11-12
     revised: ""
+  - name: turn_time_extended_pct
+    status: active
+    source: design/gdd/settings-accessibility.md
+    value: 150
+    unit: percent of turn timer (Local only; turnTickMax 2,700)
+    referenced_by: [design/gdd/match-setup-roster.md, design/gdd/deterministic-simulation-core.md]
+    added: 2026-12-01
+    revised: ""
   - name: turn_tick_max
     status: active
     source: design/gdd/deterministic-simulation-core.md
@@ -871,7 +879,7 @@ constants:
       - design/gdd/tank-movement.md
     value: 1800
     unit: ticks
-    notes: "Upper bound of a command's turnTick = 30 s turn timer x 60 Hz; Timeout is stamped with it (core Rule 4a)."
+    notes: "Upper bound of a command's turnTick = 30 s turn timer x 60 Hz; Timeout is stamped with it (core Rule 4a). Per-match turnTickMax = 1800 x turnTimePct/100 (2,700 with the Local turn-time option, Settings Rule 11a)."
     added: 2026-11-16
     revised: ""
   - name: practice_turn_tick_max

@@ -17,3 +17,5 @@ Prior verdict resolved: First review
 - [FIXED] Practice Mode Rule 15a (TurnRestart + tick-0 repeat fire, CannotShoot fallback), core Rule 4 table source; Match Setup `tutorialScript` (codes 7, 15); Menus Rule 8 `TutorialPanel` cause, pause key P→M (P is Skip Turn — Input Rule 4), Menus Rule 9 tutorial result buttons; step 5 failure → alert + ScriptEnd + restart, move boundary 9,499/9,500 mm, tuning 25–35; round limit 6 propagated; CPU AI 14b params; Input Rule 9a last-used device.
 - Round 2: PASS ×4.
 - Verdict: APPROVED 2026-12-01.
+
+- Commit: 3e3f0b6

@@ -95,7 +95,7 @@ VECTOR DUEL은 웹 우선(PC 브라우저와 모바일 브라우저)으로 출�
    - 저장: 로그인 전에는 브라우저 저장소(실패해도 기본값으로 동작), 로그인 후에는 계정 설정에 저장
      (Account System, Alpha).
    - 설정 창이 열려 있는 동안 게임 입력은 `Menu` 컨텍스트로 바뀐다. **온라인 매치는 멈추지 않는다**
-     (턴 시간은 계속 흐름 — 설정 버튼 옆에 남은 턴 시간을 표시). 로컬 AI 대전은 일시정지된다.
+     (턴 시간은 계속 흐름 — 설정 버튼 옆에 남은 턴 시간을 표시; 내 판정 트랙·내 차례가 시작되면 설정 창이 저절로 닫힌다). 로컬 매치·사격장·튜토리얼은 정지 원인 `Settings`로 멈추고 닫으면 재개한다(Settings Rule 5c, Menus Rule 8).
    - 마우스 버튼·휠도 지정 가능, 단 왼쪽 클릭은 UI 조작용으로 예약.
 
 **터치 (모바일 웹, 가로 화면 고정)**
@@ -196,6 +196,8 @@ The aim_pad_drag formula is defined as:
 |----------|------|-------|--------|-------------|
 | dragX_cm, dragY_cm | float32 (cm) | — | calculated (화면 dpi로 환산) | 드래그 거리 |
 | PAD_DEG_PER_CM | float32 | 5(설정 2–10) | data file / 설정 | 감도 |
+| ROTATE_DEG_PER_CM | float32 | 30 × 회전 감도(설정 50–200%, 기본 100%) | data file / 설정 | 마우스 오른쪽·한 손가락 드래그 1 cm당 시점 회전(2026-12-01, Settings Rule 1) |
+| ROTATE_KEY_DEG_PER_S | float32 | 90 × 회전 감도 | data file / 설정 | Q/E 누르고 있을 때 초당 회전 |
 
 **Output Range:** 기본 감도에서 화면 위 2 cm 드래그 = 10°.
 **Example:** 오른쪽으로 0.3 cm → 방위 +1.5°.
