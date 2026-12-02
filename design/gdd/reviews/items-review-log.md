@@ -21,3 +21,5 @@ Blocking (merged): B1 Position Swap target field; B2 teleport landing algorithm 
 - [FIXED] Archetypes interactions / F output / edge case → special + Dual Shot rejected; F4 OffStage(P) always fails, int64 floorDiv push, axis-aligned 7 m AC, hole drop = OutOfBounds; F1 range wording; AFK = no Fire or timeouts + skips ≥ 50%; registry gold bp constants; Match Setup AC duplicate cap; core AC targetIndex; DT F4 cell = floor(x + 128); earth-wall notch escape AC; price-cap tuning range ≥ 400 + Alpha metric.
 - Round 2: systems PASS. All four PASS.
 - Verdict: APPROVED 2026-12-02.
+
+- Commit: d1d94cb

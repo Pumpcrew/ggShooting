@@ -675,6 +675,38 @@ constants:
     referenced_by: [design/gdd/items.md]
     added: 2026-12-02
     revised: ""
+  - name: banpick_phase_seconds
+    status: active
+    source: design/gdd/ban-pick-phase.md
+    value: 20
+    unit: "s"
+    referenced_by: [design/gdd/tutorial.md]
+    added: 2026-12-02
+    revised: ""
+  - name: banpick_ready_hold_ms
+    status: active
+    source: design/gdd/ban-pick-phase.md
+    value: 500
+    unit: "ms"
+    referenced_by: [design/gdd/tutorial.md]
+    added: 2026-12-02
+    revised: ""
+  - name: banpick_disconnect_cancel_ms
+    status: active
+    source: design/gdd/ban-pick-phase.md
+    value: 5000
+    unit: "ms"
+    referenced_by: [design/gdd/tutorial.md]
+    added: 2026-12-02
+    revised: ""
+  - name: banpick_last_warning_s
+    status: active
+    source: design/gdd/ban-pick-phase.md
+    value: 5
+    unit: "s"
+    referenced_by: [design/gdd/tutorial.md]
+    added: 2026-12-02
+    revised: ""
   - name: tutorial_gold_core
     status: active
     source: design/gdd/tutorial.md
