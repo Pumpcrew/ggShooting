@@ -271,7 +271,7 @@ The cpu_grade formula is defined as:
 ## Visual/Audio Requirements (시각/청각 요구사항)
 
 - 타이밍 트랙: 착탄 선을 향해 표식이 다가오고, PERFECT·GREAT 구간이 색과 **높이·모양**으로 함께 구분된다(색약 모드 팔레트 — Settings Rules 6–7). "움직임 줄이기"에서도 트랙 애니메이션은 유지한다.
-- 등급 표시: PERFECT 금색, GREAT 녹색, MISS 붉은색 큰 글자 + 아이콘 + 등급별 효과음과 방패 이펙트.
+- 등급 표시: PERFECT Gold 28 dp 글자 + ◆ 아이콘(◆만 발광 ≤ 0.5 s, 글자는 비발광 — Art Bible §8.10), GREAT Neutral Light 22 dp, MISS Neutral Light 22 dp 글자 + Miss Grey ✕ 아이콘(Art Bible §4.4, 2026-12-02) + 등급별 효과음과 방패 이펙트.
 - 판정 순간 진동(모바일).
 - 오디오 카운트인은 두지 않는다(블루투스 오디오 지연 150–250 ms가 보정 범위를 넘는다).
 

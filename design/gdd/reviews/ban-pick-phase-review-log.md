@@ -20,3 +20,5 @@ Blocking (merged): B1 time/authority + message protocol; B2 leave vs disconnect;
 - [FIXED] Rule 14 + Tutorial lesson F row: pick + Ready within 20 s, ban optional; demo only for a highlighted-not-picked character (ACs); keyboard Ready = hold R 0.5 s (Enter only on the Ready button), repeat ignored (AC); phone 800×360 / textScale 150% AC; "Ready(밴 없음)" only when a ban is possible; Leave not guaranteed on tab close → 5 s rule; Resolving waits for a disconnected participant's window (AC); 8,000 ms exact AC.
 - Round 2: ux PASS. All four PASS.
 - Verdict: APPROVED 2026-12-02.
+
+- Commit: a3957ef

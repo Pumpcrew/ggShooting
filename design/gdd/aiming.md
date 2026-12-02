@@ -294,7 +294,7 @@ The guide_length formula is defined as:
 
 - 충전음: 파워에 따라 음높이가 오르는 소리, 100 도달 시 다른 음.
 - 자동 발사 경고: `TURN_TICK_MAX` − 90 tick(기본 1,710)부터 게이지 테두리가 깜박이고 짧은 경고음.
-- 가이드 선: 고채도 발광(컨셉 Visual Anchor 1). 안내형의 바람 영향 구간은 색을 달리한다.
+- 가이드 선: 고채도 발광(컨셉 Visual Anchor 1). 안내형의 바람 영향 구간은 점선 간격으로 표시한다(색 불변 — Art Bible §4.3).
 
 ## UI Requirements (UI 요구사항)
 
