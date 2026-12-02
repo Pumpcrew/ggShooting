@@ -64,7 +64,9 @@ shot changes the map a little, and the player who reads the ground best wins the
      the tank along the barrel's horizontal azimuth — the azimuth is carried in the `UseItem`
      command (`azimuthTenths`, core Rule 4; the client sends the current barrel azimuth) — long side perpendicular to it, every vertex
      inside raised by 8 m from **its own height** (follows the ground — same cover height on a
-     slope), capped at `ARENA_MAX_HEIGHT_CM`. `Hmax` is updated at once. Holes stay holes.
+     slope), capped at `ARENA_MAX_HEIGHT_CM`. **The four vertices of any cell that contains another
+     tank's centre are not raised** (user decision 2026-12-02 — the wall cannot be used to lift enemies
+     for fall damage). `Hmax` is updated at once. Holes stay holes.
      A shooter's own wall can block the shooter's own shot.
    - **Terrain-shaping archetype #12 (Full Vision):** mounds applied in Damage step 8(b) in the
      impact total order (Rule 6), with the same raise-and-cap rule; its mound shape is owned by
@@ -76,7 +78,7 @@ shot changes the map a little, and the player who reads the ground best wins the
    heightmap footprint (`|x| ≥ 128` or `|z| ≥ 128` — so x = 127.999 is on stage and 128.0 is off)
    or over a hole (Rule 3's nearest-vertex test). A tank whose centre becomes `OffStage` (pushed
    by a shockwave, driven off the edge — Tank Movement Rule 5(c), or landing there — Items
-   teleport / position swap check `OffStage` at their landing point, Items) **falls off the stage
+   position swap checks `OffStage` at its new points; a teleport landing that would be `OffStage` **fails instead** — Items F4) **falls off the stage
    and is eliminated**, whatever its HP (user decision 2026-11-12); the HP loss and elimination
    happen only in Damage, Health & Elimination step 8(d) (kind `RingOut`).
 5. **Crater per explosion.** Each impact record with `explodes = true` (kind `Terrain` or `Tank` —
@@ -256,7 +258,7 @@ wx = cx + EW_DIST_MM × ux / 10000;  wz = cz + EW_DIST_MM × uz / 10000   // flo
 for each vertex v (vx, vz mm) with |vx − wx| ≤ 7,000 and |vz − wz| ≤ 7,000:   // bounding square; all products below in int64
     along  = floorDiv((vx − wx) × ux + (vz − wz) × uz, 10000)
     across = floorDiv((vx − wx) × uz − (vz − wz) × ux, 10000)
-    if |along| ≤ EW_HALF_THICK_MM and |across| ≤ EW_HALF_LEN_MM and not hole(v):
+    if |along| ≤ EW_HALF_THICK_MM and |across| ≤ EW_HALF_LEN_MM and not hole(v) and v is not a corner of the cell (floor(x + 128), floor(z + 128)) containing another tank's centre:
         h ← min(h + EW_RAISE_CM, ARENA_MAX_HEIGHT_CM)
 ```
 
@@ -284,7 +286,7 @@ for each vertex v (vx, vz mm) with |vx − wx| ≤ 7,000 and |vz − wz| ≤ 7,0
 - **Two craters overlap**: applied in the total order; the result is the same either way (`min`).
 - **A crater and an archetype mound in the same finalize**: order binding (Rule 6).
 - **Earth Wall on a hole**: hole vertices are not raised (still `OffStage`).
-- **Earth Wall built where an enemy tank stands**: the tank is lifted onto the wall top, no damage (Rule 4).
+- **Earth Wall built where another tank stands**: the four corners of that tank's cell stay as they are, so the tank is not lifted (a notch in the wall — Rule 4).
 - **Own wall blocks own shot**: allowed (the player chose the azimuth).
 - **A tank is killed by explosion damage on the same turn its ground is dug**: eliminated, not settled (Rule 9).
 - **A tank's own shot digs under itself**: it falls and takes fall damage credited to itself (Self, no gauge).
@@ -365,7 +367,7 @@ for each vertex v (vx, vz mm) with |vx − wx| ≤ 7,000 and |vz − wz| ≤ 7,0
 - **GIVEN** a tank at (0, 0), `UseItem` azimuth 900, flat 1,000 cm, **WHEN** Earth Wall is used, **THEN** at once vertices x ∈ [−6, 6], z ∈ [7, 9] are 1,800 cm, `Hmax` is updated, and the same turn's `Fire` aimed through the wall hits it.
 - **GIVEN** Earth Wall on a 30° slope, **THEN** each wall vertex is its old height + 800 cm (capped at 6,000); **GIVEN** a wall vertex at 5,500 cm, **THEN** 6,000.
 - **GIVEN** azimuth 450, **THEN** exactly 26 vertices rise; **GIVEN** azimuth 0, **THEN** x ∈ [7, 9], z ∈ [−6, 6].
-- **GIVEN** an enemy tank whose centre is inside the wall rectangle or on a border cell (`y < H` after the raise), **THEN** it is lifted onto the new surface with no damage event.
+- **GIVEN** an enemy tank whose centre is inside the wall rectangle, **THEN** the four corners of its cell are not raised, its height is unchanged and no damage event exists; **GIVEN** a tank on a border cell left below the new surface (`y < H`), **THEN** it is lifted with no damage.
 - **GIVEN** replaying the same command log, **THEN** the wall is rebuilt at the same vertices (azimuth from `UseItem`).
 - **GIVEN** a hole vertex inside the wall rectangle, **THEN** it is not raised.
 

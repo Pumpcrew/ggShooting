@@ -55,7 +55,7 @@ and fills empty ones with CPUs at a matching tier.
    | 8 | `ControllerNotAllowed` | `Remote` in a Local match, `Local` in an Online match, `Target` in a non-practice match; a slot carrying a field its controller does not use (`position` on a non-Target slot, `cpuTier` on a non-Cpu slot) or a `Target` slot without `position` |
    | 9 | `TooManyLocal` | more than one `Local` slot (one human per device — Information Visibility Rule 10) |
    | 10 | `InvalidCpuTier` | a `Cpu` slot's `cpuTier` missing or not a valid tier |
-   | 11 | `LoadoutInvalid` | more than 5 entries, an unknown item id, or non-empty while `itemsEnabled` is false (Items Rules 8, 11) |
+   | 11 | `LoadoutInvalid` | more than 5 entries, an unknown item id, the same item id in 3 or more entries (added 2026-12-02), or non-empty while `itemsEnabled` is false (Items Rules 8, 11) |
    | 12 | `QueueMismatch` | an Online match without `queue`, or a Local match with one |
    | 13 | `GuideModeNotAllowed` | Local non-practice ≠ Assist; Online Matchmaking ≠ Competitive (Local practice and Online Friendly: any) |
    | 14 | `DuplicateCharacter` | an Online match has the same `characterId` in two slots, same team or not (Rule 3) |
@@ -275,9 +275,10 @@ The lobby must show: team size selector (1–4), each slot's controller/characte
 
 **Rule 1–2 — Configuration and validation** *(one test case per listed input; each expects exactly the code shown and no `MatchState`)*
 - **GIVEN** team A 2 slots and team B 3 slots with `teamSize` 2, **WHEN** submitted, **THEN** `SlotCountMismatch`.
+- **GIVEN** a loadout with the same item id in 3 entries, **THEN** `LoadoutInvalid`; 2 entries are accepted (added 2026-12-02).
 - **GIVEN** each of: teamSize 0 or 5 → `TeamSizeOutOfRange`; an empty slot → `EmptySlot`; an unknown characterId → `UnknownCharacter`; a disabled characterId → `DisabledCharacter`; an unknown arenaId → `UnknownArena`; a Remote slot in a Local match, a Local slot in an Online match, or a Target slot in a non-practice match → `ControllerNotAllowed`; two Local slots in a Local match → `TooManyLocal`; a Cpu slot without a valid `cpuTier` → `InvalidCpuTier`; 6 loadout entries, an unknown item id, or a non-empty loadout with `itemsEnabled` false → `LoadoutInvalid`; an Online configuration without `queue`, or a Local one with it → `QueueMismatch`; `guideMode` Competitive in a Local non-practice match, or Assist with `queue` Matchmaking → `GuideModeNotAllowed`; `roundLimitOverride` in an Online match, or 4, or 101, or `initialGaugeOverride` 10,001 → `OverrideNotAllowed`; `practice` true in an Online match → `PracticeShape`; **WHEN** submitted, **THEN** the code shown.
 - **GIVEN** a configuration failing both check 5 and check 9 (an unknown characterId and two Local slots), **WHEN** submitted, **THEN** the code is `UnknownCharacter` (first in order).
-- **GIVEN** each boundary — `roundLimitOverride` 5 and 100, `initialDelayOverride` 0 and 200, 5 loadout entries of the same item with `itemsEnabled` true, an empty loadout with `itemsEnabled` false, `guideMode` Off in an Online Friendly match — **WHEN** submitted, **THEN** setup succeeds.
+- **GIVEN** each boundary — `roundLimitOverride` 5 and 100, `initialDelayOverride` 0 and 200, 5 loadout entries (2 of the same item at most) with `itemsEnabled` true, an empty loadout with `itemsEnabled` false, `guideMode` Off in an Online Friendly match — **WHEN** submitted, **THEN** setup succeeds.
 
 **Rule 3 — Duplicate characters**
 - **GIVEN** a Local 4:4 configuration where all 8 slots pick the same character, **WHEN** submitted, **THEN** setup succeeds.

@@ -120,7 +120,7 @@ X/Y/Z 축과 전체 시점을 오가며 확인한다. 파워는 포트리스처�
 
 12. **계산과 그리기.** 가이드는 Ballistics `PredictPath(shot, ticks, includeFields, buffer)`(Rule 16 —
     호출자 버퍼, 할당 0; 버퍼 크기는 `max(GUIDE_TICKS_*)`)로 그린다.
-    - 안내형: `includeFields = true`, 결과의 `count`까지 그리고 착탄 지점에 표식. 관통탄은 `endPoint`까지
+    - 안내형: `includeFields = true`, 결과의 `count`까지 그리고, **탄이 `ticks` 안에 착탄할 때만** 착탄 지점에 표식(정밀 조준 150 tick도 같음 — Items Rule 1, 사용자 결정 2026-12-02). 관통탄은 `endPoint`까지
       그리고 지형 속 구간은 점선, `pierceEntry`에 "관통 소진" 표식(Ballistics Rule 16).
     - 경쟁형: `includeFields = false`, 바람 0. **`count`까지만 그리고 착탄 표식은 달지 않는다**(사용자 결정
       2026-11-23 — 0.6초 안의 충돌은 화면에서도 보이므로 더 새는 정보가 거의 없다).

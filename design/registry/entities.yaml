@@ -94,7 +94,142 @@ entities: []
 # Attribute fields: value_gold, weight, stackable, category, and any stat
 #   modifiers that another system (e.g., economy, crafting) might reference.
 
-items: []
+items:
+  - name: dual_shot
+    id: 0
+    status: active
+    source: design/gdd/items.md
+    referenced_by: [design/gdd/deterministic-simulation-core.md, design/gdd/cpu-ai.md]
+    kind: attack
+    item_bp: 1000
+    price_gold: 150
+    added: 2026-12-02
+  - name: power_up
+    id: 1
+    status: active
+    source: design/gdd/items.md
+    referenced_by: [design/gdd/deterministic-simulation-core.md, design/gdd/cpu-ai.md]
+    kind: attack
+    item_bp: 1000
+    price_gold: 120
+    added: 2026-12-02
+  - name: big_boom
+    id: 2
+    status: active
+    source: design/gdd/items.md
+    referenced_by: [design/gdd/deterministic-simulation-core.md, design/gdd/cpu-ai.md]
+    kind: attack
+    item_bp: 1000
+    price_gold: 120
+    added: 2026-12-02
+  - name: piercing_shell
+    id: 3
+    status: active
+    source: design/gdd/items.md
+    referenced_by: [design/gdd/deterministic-simulation-core.md, design/gdd/cpu-ai.md]
+    kind: attack
+    item_bp: 1000
+    price_gold: 120
+    added: 2026-12-02
+  - name: wind_breaker
+    id: 4
+    status: active
+    source: design/gdd/items.md
+    referenced_by: [design/gdd/deterministic-simulation-core.md, design/gdd/cpu-ai.md]
+    kind: attack
+    item_bp: 1000
+    price_gold: 100
+    added: 2026-12-02
+  - name: precision_aim
+    id: 5
+    status: active
+    source: design/gdd/items.md
+    referenced_by: [design/gdd/deterministic-simulation-core.md, design/gdd/cpu-ai.md]
+    kind: attack
+    item_bp: 1000
+    price_gold: 80
+    added: 2026-12-02
+  - name: shield
+    id: 6
+    status: active
+    source: design/gdd/items.md
+    referenced_by: [design/gdd/deterministic-simulation-core.md, design/gdd/cpu-ai.md]
+    kind: defense
+    item_bp: 500
+    price_gold: 80
+    added: 2026-12-02
+  - name: repair_kit
+    id: 7
+    status: active
+    source: design/gdd/items.md
+    referenced_by: [design/gdd/deterministic-simulation-core.md, design/gdd/cpu-ai.md]
+    kind: defense
+    item_bp: 500
+    price_gold: 80
+    added: 2026-12-02
+  - name: anchor
+    id: 8
+    status: active
+    source: design/gdd/items.md
+    referenced_by: [design/gdd/deterministic-simulation-core.md, design/gdd/cpu-ai.md]
+    kind: defense
+    item_bp: 500
+    price_gold: 80
+    added: 2026-12-02
+  - name: earth_wall
+    id: 9
+    status: active
+    source: design/gdd/items.md
+    referenced_by: [design/gdd/deterministic-simulation-core.md, design/gdd/cpu-ai.md]
+    kind: defense
+    item_bp: 500
+    price_gold: 80
+    added: 2026-12-02
+  - name: team_repair
+    id: 10
+    status: active
+    source: design/gdd/items.md
+    referenced_by: [design/gdd/deterministic-simulation-core.md, design/gdd/cpu-ai.md]
+    kind: defense
+    item_bp: 500
+    price_gold: 120
+    added: 2026-12-02
+  - name: teleport
+    id: 11
+    status: active
+    source: design/gdd/items.md
+    referenced_by: [design/gdd/deterministic-simulation-core.md, design/gdd/cpu-ai.md]
+    kind: movement
+    item_bp: 1500
+    price_gold: 100
+    added: 2026-12-02
+  - name: booster
+    id: 12
+    status: active
+    source: design/gdd/items.md
+    referenced_by: [design/gdd/deterministic-simulation-core.md, design/gdd/cpu-ai.md]
+    kind: movement
+    item_bp: 1500
+    price_gold: 100
+    added: 2026-12-02
+  - name: jump_pack
+    id: 13
+    status: active
+    source: design/gdd/items.md
+    referenced_by: [design/gdd/deterministic-simulation-core.md, design/gdd/cpu-ai.md]
+    kind: movement
+    item_bp: 1500
+    price_gold: 100
+    added: 2026-12-02
+  - name: position_swap
+    id: 14
+    status: active
+    source: design/gdd/items.md
+    referenced_by: [design/gdd/deterministic-simulation-core.md, design/gdd/cpu-ai.md]
+    kind: movement
+    item_bp: 1500
+    price_gold: 100
+    added: 2026-12-02
 
 # Example:
 #
@@ -419,6 +554,126 @@ constants:
     referenced_by: [design/gdd/damage-health-elimination.md]
     notes: "Round condition: roundLimit > 0 and L - n + 1 <= 3 (latches). Off in practice; tutorial HP condition only (Audio Rule 11a, F2)."
     added: 2026-11-30
+    revised: ""
+  - name: loadout_slots_max
+    status: active
+    source: design/gdd/items.md
+    value: 5
+    unit: "slots"
+    referenced_by: [design/gdd/match-setup-roster.md]
+    added: 2026-12-02
+    revised: ""
+  - name: loadout_same_item_max
+    status: active
+    source: design/gdd/items.md
+    value: 2
+    unit: "slots per item id"
+    referenced_by: [design/gdd/match-setup-roster.md]
+    added: 2026-12-02
+    revised: ""
+  - name: loadout_price_cap
+    status: active
+    source: design/gdd/items.md
+    value: 450
+    unit: "gold, ranked item queue (Alpha)"
+    referenced_by: [design/gdd/match-setup-roster.md]
+    added: 2026-12-02
+    revised: ""
+  - name: gold_base
+    status: active
+    source: design/gdd/items.md
+    value: 20
+    unit: "gold"
+    referenced_by: [design/gdd/match-setup-roster.md]
+    added: 2026-12-02
+    revised: ""
+  - name: gold_per_player
+    status: active
+    source: design/gdd/items.md
+    value: 15
+    unit: "gold per human participant"
+    referenced_by: [design/gdd/match-setup-roster.md]
+    added: 2026-12-02
+    revised: ""
+  - name: gold_perf_cap
+    status: active
+    source: design/gdd/items.md
+    value: 30
+    unit: "gold"
+    referenced_by: [design/gdd/match-setup-roster.md]
+    added: 2026-12-02
+    revised: ""
+  - name: friendly_gold_daily_cap
+    status: active
+    source: design/gdd/items.md
+    value: 200
+    unit: "gold per account per UTC day"
+    referenced_by: [design/gdd/match-setup-roster.md]
+    added: 2026-12-02
+    revised: ""
+  - name: teleport_clear_m
+    status: active
+    source: design/gdd/items.md
+    value: 10
+    unit: "m horizontal clearance"
+    referenced_by: [design/gdd/match-setup-roster.md]
+    added: 2026-12-02
+    revised: ""
+  - name: teleport_push_step_m
+    status: active
+    source: design/gdd/items.md
+    value: 0.5
+    unit: "m, 10 steps max"
+    referenced_by: [design/gdd/match-setup-roster.md]
+    added: 2026-12-02
+    revised: ""
+  - name: precision_aim_guide_ticks
+    status: active
+    source: design/gdd/items.md
+    value: 150
+    unit: "ticks"
+    referenced_by: [design/gdd/match-setup-roster.md]
+    added: 2026-12-02
+    revised: ""
+  - name: gold_result_win_bp
+    status: active
+    source: design/gdd/items.md
+    value: 10000
+    unit: "bp"
+    referenced_by: [design/gdd/items.md]
+    added: 2026-12-02
+    revised: ""
+  - name: gold_result_draw_bp
+    status: active
+    source: design/gdd/items.md
+    value: 7000
+    unit: "bp"
+    referenced_by: [design/gdd/items.md]
+    added: 2026-12-02
+    revised: ""
+  - name: gold_result_loss_bp
+    status: active
+    source: design/gdd/items.md
+    value: 5000
+    unit: "bp"
+    referenced_by: [design/gdd/items.md]
+    added: 2026-12-02
+    revised: ""
+  - name: friendly_gold_bp
+    status: active
+    source: design/gdd/items.md
+    value: 5000
+    unit: "bp (half, after the total)"
+    referenced_by: [design/gdd/items.md]
+    added: 2026-12-02
+    revised: ""
+  - name: friendly_same_opponents_daily_max
+    status: active
+    source: design/gdd/items.md
+    value: 5
+    unit: "matches per UTC day before gold 0"
+    referenced_by: [design/gdd/items.md]
+    added: 2026-12-02
     revised: ""
   - name: tutorial_gold_core
     status: active

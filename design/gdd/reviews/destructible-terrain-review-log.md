@@ -20,3 +20,5 @@ Blocking (merged): B1 float crater math vs byte-identical AC; B2 craterR vs R na
 - [FIXED] core UseItem gains azimuthTenths (ValueOutOfRange; clients always send current azimuth), Items Rule 5; F4 cos/sin per Ballistics Rule 1, ±7 m bounding square, int64; lift every tank with y < H after a raise (Damage 8(e) below-surface line); crater centre H before 8(b), no terrain → no crater; F2 example vertex (3, 0) = 1,367 cm, exact counts 145 / 437 / 1,005; Big Boom (c × 3 + 1) / 2; reveal frame ≤ 33 ms; wall / practice restore presentation; core DetMath ISqrt + roundHalfUp; CPU AI Earth Wall azimuth.
 - Round 2: PASS ×4.
 - Verdict: APPROVED 2026-12-02.
+
+- Commit: 76d9893

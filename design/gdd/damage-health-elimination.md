@@ -99,6 +99,7 @@ off the edge is final.
 **Finalize damage step** (the first step of core Rule 8, expanded here)
 
 8. **Order inside the step:**
+   (a0) a teleport shell's landing (Items F4 — move or fail; no damage) before anything else (added 2026-12-02);
    (a) apply pending hits sorted by (tick, attacker, projectile, target) — a total order. Each
        one: if the target's HP is already 0, drop it (no damage, no credit); otherwise apply the
        one-`Fire` cap (Rule 7a), `dealt = min(damage, hp)`, `hp −= dealt`, and record a damage

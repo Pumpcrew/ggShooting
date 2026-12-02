@@ -187,7 +187,7 @@ MVP는 원형 4종(강타·다연발·위성 레이저·화살)과 캐릭터 4�
 | Turn Delay Economy | `delayCost`(Self), 텔레포트 턴은 주무기 `delayCost` |
 | Match Setup & Roster | 기체 등급 `hpBp` → 최대 체력 |
 | Tank Movement | 등급별 이동량·이동 속도 |
-| Items | 빅 붐(빔은 직격 반경·크레이터 모두 × 1.5), 듀얼 샷(패턴 두 번 — 프리즘은 표식 6발), 파워 업, 텔레포트(주무기 탄도), 앵커(충격파 면제) |
+| Items | 빅 붐(빔은 직격 반경·크레이터 모두 × 1.5), 듀얼 샷(패턴 두 번; 필살기와는 함께 쓸 수 없음 — Items Rule 6, 2026-12-02), 파워 업, 텔레포트(주무기 탄도), 앵커(충격파 면제) |
 | Field Effects | 증폭(위성 레이저는 표식탄을 따른다 — Rule 14) |
 | Defense Timing Judgement | 위성 레이저의 판정 tick = 레이저 tick |
 | Special Gauge | 필살기 사용 조건(가득 = 10,000) |
@@ -286,7 +286,7 @@ strikeTick = impactTick + SAT_BEAM_DELAY_TICKS
 
 **이벤트 상한:** 표식 기록당 위성 이벤트 2개(`satelliteArrived`, `beamStruck`). 한 `Fire`의 표식은 탄 수 상한
 (24)을 넘지 않으므로 위성 이벤트는 `Fire`당 최대 48개다(Ballistics Rule 11의 "capped by Archetypes"). MVP 최대는
-프리즘 + 듀얼 샷의 표식 6발 = 12개.
+(필살기 + 듀얼 샷은 거부되므로 — Items Rule 6, 2026-12-02 — 필살기 한 사격의 위성 이벤트는 듀얼 샷으로 두 배가 되지 않는다.)
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
@@ -310,7 +310,7 @@ strikeTick = impactTick + SAT_BEAM_DELAY_TICKS
 - **표식탄이 경계 밖이거나 비행 한계(`TickLimit`)**: 레이저 없음.
 - **표식탄이 포신 앞에서 막힘(`atLaunch`)**: 지형에 막히면 그 접점 아래, 탱크에 막히면 그 탱크 중심 아래로 레이저 — 자기 피해 가능(F3).
 - **빅 붐 + 위성 레이저**: 직격 반경과 크레이터 모두 × 1.5(포톤 3.5 → 5.25 m).
-- **프리즘 + 듀얼 샷**: 표식 6발, 레이저 6개, 위성 이벤트 12개; 한 사격 상한이 적용된다.
+- **프리즘(필살기) + 듀얼 샷**: 함께 쓸 수 없다 — `ItemUnavailable`(Items Rule 6, 2026-12-02).
 - **텔레포트 + 루멘**: 텔레포트 탄은 주무기 탄도만 쓰고 원형 효과가 없으므로 레이저 없음(Ballistics Rule 12).
 - **메테오 레인을 파워 100으로**: 패턴의 +Δpow는 100에서 잘려(Ballistics Rule 3) 위쪽 퍼짐이 없어진다 — 그대로 둔다.
 - **분열 원형이 최고점 전에 착탄**: 분열하지 않고 원탄이 폭발(정의: 분열은 비행 중에만).
