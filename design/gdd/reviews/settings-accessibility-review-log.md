@@ -20,3 +20,5 @@ Blocking (merged): B1 in-match entry path via gear (no PauseReason, resume targe
 - [FIXED] Aiming Rule 8 / F / AC autoFireTick = TURN_TICK_MAX − 30; HUD Rules 6, 11 + tables + ACs per-match; HUD Rule 1d deviceClass phone | standard, Rules 18–19 per class; Settings Rule 10 visual cue per Audio Rule 8, photosensitivity text canonical, load clamp-then-round, storage-failure detection on the backing store, turn-time ACs; Menus Rule 9 marker; Audio AC 2,610.
 - Round 2: PASS ×4.
 - Verdict: APPROVED 2026-12-01.
+
+- Commit: 11645df

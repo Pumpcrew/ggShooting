@@ -26,7 +26,7 @@ VECTOR DUEL은 1:1~4:4 팀 턴제 3D 포격전이다. 기계적 범위는 세 �
 | # | System Name | Category | Priority | Status | Design Doc | Depends On |
 |---|-------------|----------|----------|--------|------------|------------|
 | 1 | Deterministic Simulation Core (inferred) | Core | MVP | Approved | design/gdd/deterministic-simulation-core.md | — |
-| 2 | Input | Core | MVP | In Review | design/gdd/input.md | — |
+| 2 | Input | Core | MVP | Approved | design/gdd/input.md | — |
 | 3 | Match Setup & Roster (inferred) | Core | MVP | Approved | design/gdd/match-setup-roster.md | — |
 | 4 | Information Visibility | Core | MVP | Approved | design/gdd/information-visibility.md | Deterministic Simulation Core, Match Setup & Roster |
 | 5 | Ballistics | Gameplay | MVP | Approved | design/gdd/ballistics.md | Deterministic Simulation Core, Destructible Terrain |

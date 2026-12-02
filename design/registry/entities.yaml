@@ -1378,6 +1378,70 @@ constants:
     referenced_by: [design/gdd/hit-feel-vfx.md, design/gdd/practice-mode.md]
     added: 2026-11-24
     revised: ""
+  - name: key_repeat_delay_ms
+    status: active
+    source: design/gdd/input.md
+    value: 300
+    unit: "ms before the first auto-repeat"
+    referenced_by: [design/gdd/settings-accessibility.md]
+    added: 2026-12-01
+    revised: ""
+  - name: key_repeat_start_interval_ms
+    status: active
+    source: design/gdd/input.md
+    value: 100
+    unit: "ms, first repeat interval"
+    referenced_by: [design/gdd/settings-accessibility.md]
+    added: 2026-12-01
+    revised: ""
+  - name: key_repeat_accel_ms
+    status: active
+    source: design/gdd/input.md
+    value: 5
+    unit: "ms shorter per repeat"
+    referenced_by: [design/gdd/settings-accessibility.md]
+    added: 2026-12-01
+    revised: ""
+  - name: key_repeat_min_interval_ms
+    status: active
+    source: design/gdd/input.md
+    value: 25
+    unit: "ms minimum repeat interval (40/s)"
+    referenced_by: [design/gdd/settings-accessibility.md]
+    added: 2026-12-01
+    revised: ""
+  - name: dp_per_cm
+    status: active
+    source: design/gdd/input.md
+    value: 63
+    unit: "dp per nominal cm (160 dp/inch; web has no physical dpi)"
+    referenced_by: [design/gdd/settings-accessibility.md]
+    added: 2026-12-01
+    revised: ""
+  - name: pad_deg_per_cm
+    status: active
+    source: design/gdd/input.md
+    value: 5
+    unit: "degrees per nominal cm of aim-pad drag (setting 2-10)"
+    referenced_by: [design/gdd/settings-accessibility.md]
+    added: 2026-12-01
+    revised: ""
+  - name: rotate_deg_per_cm
+    status: active
+    source: design/gdd/input.md
+    value: 30
+    unit: "degrees per nominal cm of rotate drag x rotateSensitivity 0.5-2.0"
+    referenced_by: [design/gdd/settings-accessibility.md]
+    added: 2026-12-01
+    revised: ""
+  - name: rotate_key_deg_per_s
+    status: active
+    source: design/gdd/input.md
+    value: 90
+    unit: "degrees per second Q/E x rotateSensitivity"
+    referenced_by: [design/gdd/settings-accessibility.md]
+    added: 2026-12-01
+    revised: ""
   - name: touch_rotate_threshold_dp
     status: active
     source: design/gdd/input.md
