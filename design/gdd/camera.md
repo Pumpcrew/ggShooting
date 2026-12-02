@@ -398,7 +398,7 @@
 | `CAM_BLEND` | 0.3 s | 0.15–0.5 | feel | 자동 전환·복귀 보간 |
 | `CAM_FADE_MS` | 150 ms | 100–300 | feel | 움직임 줄이기 페이드 |
 | `ROTATE_THRESHOLD_DP` / `DEFENSE_DEADZONE_DP` | 10 / 24 dp | 6–16 / 16–32 | gate | 터치 오조작 방지(Input 소유) |
-| `TERRAIN_CLEARANCE` | 1.5 m | 1–3 | gate | 카메라 지형 충돌 |
+| `TERRAIN_CLEARANCE` | 1.5 m | 1–3 | gate | 카메라 지형 충돌(화면 지형 `displayHeights` 기준 — Destructible Terrain Rule 11) |
 | 줌 범위 | T 0.2–4 · O 0.6–3.5 · X/Y/Z 0.25–3 · F 5–400 m · 추적 0.5–2 · 방어 1–1.5 | — | — | 시점별 |
 | `FOLLOW_YAW_RATE_RM` | 90°/s | 45–180 | feel | 움직임 줄이기의 추적 회전 상한 |
 | spread 기준 / 상한 | 60 m / ×1.5 | 30–120 / 1.2–2 | feel | 여러 발 줌아웃 |

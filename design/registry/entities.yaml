@@ -746,14 +746,63 @@ constants:
     referenced_by: [design/gdd/ballistics.md]
     added: 2026-11-12
     revised: ""
-  - name: terrain_grid_size
+  - name: chunk_cells
     status: active
+    source: design/gdd/destructible-terrain.md
+    value: 32
+    unit: "cells per terrain chunk side (8x8 = 64 chunks); Hmax derived, not hashed"
+    referenced_by: [design/gdd/items.md, design/gdd/hit-feel-vfx.md]
+    added: 2026-12-02
+    revised: ""
+  - name: reveal_wait_max_ms
+    status: active
+    source: design/gdd/destructible-terrain.md
+    value: 250
+    unit: "max crater-reveal wait for mesh prebuild"
+    referenced_by: [design/gdd/items.md, design/gdd/hit-feel-vfx.md]
+    added: 2026-12-02
+    revised: ""
+  - name: earth_wall_distance_m
+    status: active
+    source: design/gdd/destructible-terrain.md
+    value: 8
+    unit: "m in front of the tank along barrel azimuth"
+    referenced_by: [design/gdd/items.md, design/gdd/hit-feel-vfx.md]
+    added: 2026-12-02
+    revised: ""
+  - name: earth_wall_length_m
+    status: active
+    source: design/gdd/destructible-terrain.md
+    value: 12
+    unit: "m, long side perpendicular to azimuth"
+    referenced_by: [design/gdd/items.md, design/gdd/hit-feel-vfx.md]
+    added: 2026-12-02
+    revised: ""
+  - name: earth_wall_thickness_m
+    status: active
+    source: design/gdd/destructible-terrain.md
+    value: 2
+    unit: "m"
+    referenced_by: [design/gdd/items.md, design/gdd/hit-feel-vfx.md]
+    added: 2026-12-02
+    revised: ""
+  - name: earth_wall_raise_m
+    status: active
+    source: design/gdd/destructible-terrain.md
+    value: 8
+    unit: "m added to each vertex (follows ground), capped at arena_max_height_m"
+    referenced_by: [design/gdd/items.md, design/gdd/hit-feel-vfx.md]
+    added: 2026-12-02
+    revised: ""
+  - name: terrain_grid_size
+    status: deprecated
     source: design/gdd/destructible-terrain.md
     value: 257
     unit: vertices per side
     referenced_by: [design/gdd/deterministic-simulation-core.md]
+    notes: "Deprecated 2026-12-02 — use arena_grid_size (same value)."
     added: 2026-11-12
-    revised: ""
+    revised: 2026-12-02
   - name: safe_fall_m
     status: active
     source: design/gdd/destructible-terrain.md

@@ -37,7 +37,7 @@ variable that will affect a shot is fixed and known before the shot is fired (Pi
 1. **Assembly boundary.** The core is one C# assembly (`VectorDuel.Simulation`, asmdef with
    *No Engine References* on). It may not reference `UnityEngine`, PhysX, wall-clock time
    (`DateTime`, `Time`), `System.Random`, threads, or any I/O. Transcendental math (sin, cos, atan2,
-   sqrt, pow, ln) goes through the core's own `DetMath` implementations, never `UnityEngine.Mathf` or a
+   sqrt, pow, ln — plus the integer helpers `DetMath.ISqrt` (floor of the exact square root of an int64) and `roundHalfUp` (float32 → int32 = `floor(x + 0.5)` evaluated in double — added 2026-12-02, Destructible Terrain F2/F4)) goes through the core's own `DetMath` implementations, never `UnityEngine.Mathf` or a
    platform/browser math library, so one Web build gives the same answer in every browser (the determinism unit is defined in Rule 10). Every external input arrives as
    a command or as match setup data. Presentation, camera, input, networking and AI live
    outside and talk to it only through commands in and events/state out.
@@ -57,7 +57,7 @@ variable that will affect a shot is fixed and known before the shot is fired (Pi
    - `Fire(participant, turnTick, weaponSlot, angle, azimuth, power, itemSlot?)` — weaponSlot ∈ {main, sub,
      special}; angle, azimuth and power are integers ×10 (Aiming Rule 1); `itemSlot` optionally
      names an attack item or Teleport for this shot (Items Rule 5).
-   - `UseItem(participant, turnTick, slot)` — defensive and movement items, and Precision Aim (Items Rule 5); at most one item
+   - `UseItem(participant, turnTick, slot, azimuthTenths)` — defensive and movement items, and Precision Aim (Items Rule 5); `azimuthTenths` (0–3599, the barrel azimuth at use — range-checked by `ValueOutOfRange`; only Earth Wall reads it, Destructible Terrain F4; clients always send the current barrel azimuth — added 2026-12-02); at most one item
      per turn (Items Rule 4). An accepted `UseItem` immediately produces the Public command result `ItemUsed{participant, turnTick, slot, heals[]}` (heals per Damage, Health & Elimination Rule 10a); results totals read `TurnResolved` and `ItemUsed` (added 2026-11-18, design review).
    - `SkipTurn(participant, turnTick)`
    - `Surrender(participant)` — Local matches at MVP (Menus Rule 8): accepted from a human
@@ -479,7 +479,7 @@ None directly. Contextual HUD reads state through `ViewFor(localParticipant)`.
 - **GIVEN** a Local match in `AwaitingCommand`, `AwaitingDefense` or mid-turn, **WHEN** the human participant submits `Surrender`, **THEN** the state is `Ended`, the outcome is a loss for that participant's team with reason `Surrender`, and no pending hit was applied.
 
 **Core Rule 5 — Validation**
-- **GIVEN** `AwaitingCommand(actor=0)`, **WHEN** each of: `Fire` from participant 1, `Fire` angle 891 (above 89.0°), azimuth 3600, power 1001, power 49, `Fire(special)` with gauge 1 below full, a second `UseItem` in one turn is submitted, **THEN** they return `NotActor`, `ValueOutOfRange` (× 4), `WeaponUnavailable` (gauge 9,999) and `ItemUnavailable` respectively, and canonical bytes are unchanged (one test case per input).
+- **GIVEN** `AwaitingCommand(actor=0)`, **WHEN** each of: `Fire` from participant 1, `Fire` angle 891 (above 89.0°), azimuth 3600, power 1001, power 49, `UseItem` azimuth 3600 (→ `ValueOutOfRange`), `Fire(special)` with gauge 1 below full, a second `UseItem` in one turn is submitted, **THEN** they return `NotActor`, `ValueOutOfRange` (× 4), `WeaponUnavailable` (gauge 9,999) and `ItemUnavailable` respectively, and canonical bytes are unchanged (one test case per input).
 - **GIVEN** `AwaitingDefense(f)`, **WHEN** `DefenseResults` for another flightId arrives, **THEN** it is rejected `UnknownFlight`.
 - **GIVEN** `AwaitingDefense`, **WHEN** a `MoveInput` or `Fire` from the attacker is submitted, **THEN** it is rejected `WrongPhase` and canonical bytes are unchanged.
 - **GIVEN** 10,000 fuzzed invalid commands, **WHEN** each is applied to a copy of one state, **THEN** 0 change the hash.
@@ -559,7 +559,7 @@ None directly. Contextual HUD reads state through `ViewFor(localParticipant)`.
 - ~~Position quantization~~ — 1 mm evaluated in F5 (accepted).
 - **`Surrender` online** — whether a single player's surrender ends the match for the team, needs a team vote, or converts the slot to a CPU → Network Turn Sync (Alpha).
 - ~~Practice rule details~~ — resolved 2026-11-13 (user decisions) and moved to Practice Mode.
-- **Online contract (PROVISIONAL, Alpha)** — view-hash content; terrain sync (integer crater math or server cell deltas — the current float crater math conflicts with Destructible Terrain Rule 1's platform-independence claim); seed secrecy (PCG32 is not cryptographic and stream outputs are visible through spawns and wind — consider a server-secret CSPRNG before Alpha, security review); version and data-hash handshake; mid-turn sync messages; `Forfeit` / `SetController` for disconnects → Network Turn Sync.
+- **Online contract (PROVISIONAL, Alpha)** — view-hash content; terrain sync (resolved 2026-12-02: Destructible Terrain F2/F4 are integer functions of quantised impact records and commands; cross-runtime float equality of the inputs remains part of the numeric-type ADR); seed secrecy (PCG32 is not cryptographic and stream outputs are visible through spawns and wind — consider a server-secret CSPRNG before Alpha, security review); version and data-hash handshake; mid-turn sync messages; `Forfeit` / `SetController` for disconnects → Network Turn Sync.
 - **Replay format** — authoritative per-turn record vs re-simulation (Rule 10) → Replay GDD. A replay corpus for the cross-browser AC must be generated in the same Web build; Safari and the PC macOS universal binary (FMA contraction) are open risks.
 - **Cross-runtime guide accuracy** — no AC yet measures the server-vs-Web landing difference (Pillar 1 "looked right lands right"); spike before Alpha → numeric type ADR.
 - **Dual build, data pipeline and data hash, Web test harness, reference devices, trial-context API, local turn clock** → Technical Setup ADRs.

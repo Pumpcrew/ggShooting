@@ -56,7 +56,7 @@ VECTOR DUEL은 1:1~4:4 팀 턴제 3D 포격전이다. 기계적 범위는 세 �
 | 29 | Character Mastery & Stats | Progression | Full Vision | Not Started | — | Profile & Save, Character & Weapon Archetypes |
 | 30 | Season Pass, Skins & Payments | Economy | Full Vision | Not Started | — | Account & Authentication, Character & Weapon Archetypes |
 | 31 | Analytics & Telemetry (inferred) | Meta | Full Vision | Not Started | — | Account & Authentication |
-| 32 | Destructible Terrain | Core | MVP | In Review | design/gdd/destructible-terrain.md | Deterministic Simulation Core, Match Setup & Roster |
+| 32 | Destructible Terrain | Core | MVP | Approved | design/gdd/destructible-terrain.md | Deterministic Simulation Core, Match Setup & Roster |
 | 33 | Ban/Pick Phase (밴픽, added 2026-11-12) | Online | Alpha | In Review | design/gdd/ban-pick-phase.md | Match Setup & Roster, Character & Weapon Archetypes, Arena & Level, Matchmaking Queue |
 | 34 | Items (아이템 — 효과·로컬 MVP / 골드·상점 Alpha, 2026-11-12) | Gameplay | MVP | In Review | design/gdd/items.md | Turn Delay Economy, Damage, Health & Elimination, Character & Weapon Archetypes |
 | 35 | Practice Range / Practice Mode (사격장·연습 모드, added 2026-11-12; rules split out 2026-11-16) | Meta | MVP | Approved | design/gdd/practice-mode.md (UI: menus-local-lobby.md Rules 14–18) | Deterministic Simulation Core, Match Setup & Roster, Ballistics, Field Effects |

@@ -23,3 +23,5 @@ Blocking (merged): B1 context state machine (own flight, defense-only target fir
 - [FIXED] base context Waiting from Fire sent to next presented turn start; AC.
 - Round 4: qa PASS. All four PASS.
 - Verdict: APPROVED 2026-12-02.
+
+- Commit: 356d2c1

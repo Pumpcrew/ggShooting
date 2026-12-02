@@ -116,7 +116,7 @@ off the edge is final.
    (e) settle every tank with HP > 0 (not an `Inactive` practice target, and in practice not a
        tank that left the stage in (d)), in ascending index; for each tank, first the cliff falls
        recorded during this turn's movement (Tank Movement Rule 7, credited Self, in recorded
-       order), then its settle fall (Destructible Terrain Rules 7–8, credited to the attacker of the
+       order), then its settle fall (Destructible Terrain Rules 7–8; a tank below the surface after a push or raise is placed on it with no damage; credited to the attacker of the
        `Fire` being finalized — craters and pushes all come from it; Self if the tank is the actor's own). A
        tank taken to HP 0 by a cliff fall is not processed further. Fall damage comes from
        Destructible Terrain F3 (integer mm), is a damage event of kind `Fall`, grade `None`, never
